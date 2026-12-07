@@ -13,6 +13,9 @@ O RCF fixa o escopo e distribui a autoridade normativa pelas áreas abaixo. A no
 | [Rotas e particionamento](_RCF/arquitetura/rotas.md) | URI curta, modalidades, namespaces, perfil de códigos e derivação do arquivo. |
 | [Dados e canonização](_RCF/arquitetura/dados.md) | Formato do JSON, equivalência de destinos, integridade e consulta reversa. |
 | [Resolvedor](_RCF/arquitetura/resolvedor.md) | Consulta HTTP, validação da resposta, navegação e interface do `404.html`. |
+| [Gestão de cadastros](_RCF/operacao/cadastros.md) | Autorização, edição manual, processamento de Issues e transações. |
+| [Build, publicação e documentação](_RCF/operacao/publicacao.md) | Estrutura do projeto, configuração, entrega por Actions e independência do produto. |
+| [Verificação e aceite](_RCF/verificacao.md) | Critérios de aceite automatizados e operacionais. |
 
 ## Base examinada
 
