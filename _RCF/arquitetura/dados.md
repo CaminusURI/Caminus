@@ -10,7 +10,7 @@ O formato inicial de dados é JSON compacto, UTF-8, com envelope `["to.jcem", ve
 ["to.jcem",1,1,[["amendoa/plus","https://example.org/guia#inicio"]]]
 ```
 
-O JSON DEVE conter o destino completo para resolução direta. Índice reverso e metadados de propriedade pertencem à gestão e não são incluídos no artefato de runtime. A consulta inversa DEVE aplicar a canonização ativa e devolver o código pela comparação da URL canônica completa. O índice pode ser refeito de uma leitura integral do repositório ou materializado de modo determinístico. Se persistido, DEVE ser conferido por recomputação a cada mutação e build. Hash, se utilizado para localizar uma entrada, nunca substitui a igualdade exata. Dados públicos e seu histórico devem ser tratados como públicos mesmo quando o índice reverso fica fora do Pages.
+O JSON DEVE conter o destino completo para resolução direta. Índice reverso e [associação de autoria ao código](../operacao/cadastros.md#identidade-e-autoria) pertencem à gestão e ficam fora do artefato de runtime. A consulta inversa DEVE aplicar a canonização ativa e devolver o código pela comparação da URL canônica completa. O índice pode ser refeito de uma leitura integral do repositório ou materializado de modo determinístico. Se persistido, DEVE ser conferido por recomputação a cada mutação e build. Hash, se utilizado para localizar uma entrada, nunca substitui a igualdade exata. Dados públicos e seu histórico devem ser tratados como públicos mesmo quando o índice reverso fica fora do Pages.
 
 ## Canonização de destinos
 

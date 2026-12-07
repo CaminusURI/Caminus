@@ -2,9 +2,9 @@
 
 ## Base pública e caminho curto
 
-Cada build DEVE embutir a base pública absoluta do pathname (com barras inicial e final), os aliases de publicação e os perfis de rota aceitos. Exemplos de base são `/` para domínio próprio e `/to.jcem/` para um site de projeto. A base é configuração de implantação. O segmento do repositório, a origem dos dados e a modalidade nunca são deduzidos por sondagem ou por busca relativa à página de erro.
+Cada build DEVE embutir, a partir da [configuração centralizada](../operacao/publicacao.md#configuração-centralizada), a base pública absoluta do pathname (com barras inicial e final), os aliases de publicação e a projeção dos perfis e caminhos públicos. Exemplos de base são `/` para domínio próprio e `/to.jcem/` para um site de projeto. O segmento do repositório, a origem dos dados e a modalidade nunca são deduzidos por sondagem ou por busca relativa à página de erro.
 
-1. Ler apenas `location.pathname` e comparar a base completa com fronteira de segmento. A raiz da base, acesso direto a `404.html`, caminhos fora da base e recursos internos ficam fora do resolvedor. Query e fragmento de entrada não identificam códigos e não são anexados ao destino.
+1. Ler apenas `location.pathname` e comparar a base completa com fronteira de segmento. A raiz da base, os pontos de entrada do host, os caminhos fora da base e os recursos internos ficam fora do resolvedor. Query e fragmento de entrada não identificam códigos e não são anexados ao destino.
 2. Separar em segmentos nas barras literais. Remover uma única barra terminal como alias. Rejeitar segmentos vazios internos, barra terminal repetida, qualquer `%` no caminho curto e caracteres fora da gramática. Assim, escapes de ponto, barra ou contrabarra nunca são reinterpretados pelo resolvedor como partes de um código.
 3. Selecionar a modalidade e a versão por regra local, antes de normalizar seus segmentos e compor o caminho de dados. Para rotas publicáveis, gerador, resolvedor e administrador usam o mesmo validador e as mesmas equivalências. A validação do navegador começa pelo caminho que ele expõe: o navegador pode já ter eliminado segmentos-ponto antes de carregar a página. Nunca cadastrar essas grafias nem prometer que o script pode recuperar os bytes originais da requisição.
 
@@ -14,20 +14,20 @@ Os caracteres `.` e `\` são proibidos em qualquer segmento de código. O litera
 
 | Modalidade | Caminho de dados |
 | --- | --- |
-| Manual | `_m/<segmentos canônicos>/data.json`. Cada segmento é um diretório real, inclusive o último. Um diretório intermediário pode conter seu próprio cadastro e subdiretórios. A presença do JSON estabelece o cadastro daquele caminho. |
-| Banco distribuído | `_s/<perfil>/<caminho-do-shard>.json`. Cada shard pode reunir vários códigos. Um código resolve diretamente para um shard, inclusive quando ele ainda não existe. |
+| Manual | Raiz e nome do JSON configurados, com os segmentos canônicos do código entre eles. Cada segmento é um diretório real, inclusive o último. Um diretório intermediário pode conter seu próprio cadastro e subdiretórios. A presença do JSON estabelece o cadastro daquele caminho. |
+| Banco distribuído | Raiz, identificador de layout e modelo de caminho configurados. Cada shard pode reunir vários códigos. Um código resolve diretamente para um shard, inclusive quando ele ainda não existe. |
 
-`data.json` é um nome fixo, legível no checkout e compartilhado entre a estrutura fonte e a publicação. Ele evita que o nome do arquivo concorra com segmentos do código e dispensa escolhas por diretório. Por exemplo, a base `/to.jcem/` e o código `amendoa/plus` levam ao arquivo `/to.jcem/_m/amendoa/plus/data.json`.
+Se a configuração usar `_m` como raiz manual e `data.json` como nome do arquivo, a base `/to.jcem/` e o código `amendoa/plus` levam a `/to.jcem/_m/amendoa/plus/data.json`.
 
 O perfil DEVE expressar duas gramáticas disjuntas mesmo para códigos de segmento único e reservar a área interna na **primeira** posição da rota pública. A publicação DEVE manter diretórios de dados sob raízes internas reservadas. Nenhum arquivo, diretório, página de documentação ou redirect do host pode ocupar a URL curta de um código válido ou causar uma nova requisição para chegar ao JSON. Em particular, publicar os diretórios manuais diretamente na raiz dos códigos pode provocar canonicalização de caminho pelo host antes de carregar a 404.
 
-Reservar, em qualquer variante de caixa no primeiro segmento, todos os nomes iniciados por `_` para uso interno, incluindo `_m`, `_s` e `_docs`. A reserva vale antes da classificação entre modalidades e inclui variantes percentuais que representem o mesmo nome. `index.html` e `404.html` já estão fora do alfabeto de códigos pelo ponto. O resolvedor não consulta dados para caminhos reservados.
+Aplicar as reservas configuradas antes de classificar o código, considerando equivalências de caixa e codificação do host. A configuração de referência reserva os primeiros segmentos iniciados por `_` para os caminhos internos, como `_m`, `_s` e `_docs`. O resolvedor não consulta dados para caminhos reservados.
 
 O build DEVE confrontar a gramática e suas equivalências com a árvore pública inteira, incluindo raízes, páginas `index`, aliases, caminhos normalizados, caixa, codificação e combinações arquivo/diretório. DEVE também verificar portabilidade da árvore-fonte e da árvore publicada. Rejeitar nomes de dispositivos reservados no Windows, pontos ou espaços finais, componentes que colidam sob comparação sem caixa e links simbólicos em entradas publicáveis. Um alfabeto sensível a caixa requer uma representação física que preserve a distinção mesmo em sistemas sem sensibilidade a caixa. O perfil DEVE reservar margem para nomes e caminhos no checkout do Windows. [Regras de nomes no Windows](https://learn.microsoft.com/en-us/windows/win32/fileio/naming-a-file)
 
 ## Alfabeto e codificação
 
-A configuração versionada DEVE declarar o conjunto **ordenado** de símbolos, distinção de caixa, normalização somente ASCII quando aplicável, sintaxe das versões, limites e convenções de alocação. Se houver conversão posicional, o índice no array define o dígito. A forma canônica DEVE distinguir zero de uma entrada vazia, proibir representações alternativas do mesmo número (por exemplo, zeros iniciais) e preservar inteiros grandes sem perda de precisão. O resolvedor precisa apenas da identidade canônica e da função de shard. O alocador DEVE validar toda emissão contra os cadastros existentes e contra as reservas.
+A gramática de cada modalidade DEVE ser derivada dos limites e conjuntos do perfil ativo. Para conversão posicional, o índice no alfabeto ordenado define o dígito e o tamanho do alfabeto define a base. Validar que os dígitos sejam únicos após a normalização configurada. A forma canônica DEVE distinguir zero de uma entrada vazia, proibir representações alternativas do mesmo número (por exemplo, zeros iniciais) e preservar inteiros grandes sem perda de precisão. O alocador DEVE validar toda emissão contra os cadastros existentes e contra as reservas.
 
 | Candidato para o banco | Capacidade com seis símbolos, sem contar prefixo | Consequência |
 | --- | ---: | --- |
@@ -40,13 +40,17 @@ São combinações teóricas de seis posições livres. Em uma codificação pos
 
 ### Perfil inicial de códigos
 
+Os valores a seguir descrevem a configuração inicial de referência. A validação e a alocação são determinadas pelo perfil carregado.
+
 - **Manual.** De um a quatro segmentos de 1 a 32 caracteres. Cada segmento DEVE corresponder a `[A-Za-z0-9][A-Za-z0-9_-]*`. Normalizar somente `A–Z` para minúsculas antes de comparar, armazenar e derivar o caminho. Aplicar as reservas de nomes da árvore, inclusive em segmentos aninhados. `fulodetal` e `Amendoa/Plus` são exemplos válidos, sendo `amendoa/plus` a forma canônica do segundo.
 - **Banco.** Um único segmento `~` seguido de um identificador posicional base 64. Usar, nesta ordem, `ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_` como array de dígitos. A marca `~` discrimina a modalidade e fica fora do alfabeto numérico. Qualquer segmento inicial que comece por `~` e não satisfaça uma gramática publicada é inválido. O formato reserva `~~` para futura identificação explícita de versão. Usar a ordem de símbolos de base64url, com interpretação de inteiro posicional, sem padding e sem conversão de bytes. [Alfabeto base64url](https://www.rfc-editor.org/rfc/rfc4648#section-5)
-- **Alocação.** Emitir em sequência crescente a partir de zero, com inteiro sem sinal de 64 bits e aritmética exata. A menor representação é `~A` para zero. Demais códigos usam 1 a 11 dígitos, sem zero inicial `A`. Com 11 dígitos, o primeiro deve estar entre `B` e `P`. Por exemplo, `~Z` vale 25, `~a` vale 26, `~BA` vale 64 e `~P__________` é o maior valor. Preservar a caixa dos códigos emitidos e o contador monotônico para evitar reatribuição. A emissão e o avanço do contador fazem parte da mesma transação de cadastro.
+- **Alocação.** O contador inicial emite em sequência crescente a partir de zero, com inteiro sem sinal de 64 bits e aritmética exata. Nesse alfabeto, `~A` representa zero e `~P__________` é o maior valor. Com 11 dígitos, o primeiro está entre `B` e `P`. Calcular o limite da representação a partir da base e do intervalo numérico configurados. Preservar a identidade dos códigos emitidos e o contador monotônico para evitar reatribuição. A emissão e o avanço do contador fazem parte da mesma transação de cadastro.
 
 ## Derivação e escala dos shards
 
 O perfil DEVE fixar entradas, algoritmo, parâmetros, representação dos componentes de caminho, extensão de arquivo e vetores de teste. O mesmo cálculo DEVE ser usado no build, no resolvedor e no cadastro. A derivação deve depender somente do código canônico e do perfil embutido. É proibido calcular profundidade por tentativa de acesso, carregar manifestos em runtime ou inferir o formato pelo sucesso de um GET.
+
+No particionamento por resto, calcular o módulo `M` em base `N` aplicando `resto = (resto × N + dígito) mod M` a cada dígito, a partir de zero e com aritmética exata. Usar apenas um sufixo de `k` dígitos se `N^k` for múltiplo de `M`. A base e os índices dos dígitos vêm do alfabeto ativo. O modelo de caminho e a representação dos buckets vêm do layout ativo.
 
 | Particionamento | Benefício | Custo e condição de uso |
 | --- | --- | --- |
@@ -65,11 +69,11 @@ Exemplo de estimativa com 100.000 registros, distribuição uniforme e média de
 
 A média não limita o maior shard. Comparar com uma amostra real ou simulada explicitando comprimento das URLs, distribuição dos códigos, maior shard, P50/P95 de bytes por **consulta**, quantidade de arquivos e fan-out. Medir compressão no host e custo de Git, build, deploy e manutenção. Como referências externas, o GitHub recomenda até 3.000 entradas por diretório no repositório. O Pages documenta limite de 1 GB publicado, timeout de deploy de 10 minutos e limite flexível de 100 GB de banda mensal. Esses valores precisam ser reverificados ao implementar e operar. [Limites do repositório](https://docs.github.com/en/repositories/creating-and-managing-repositories/repository-limits) · [Limites do Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits)
 
-O perfil escolhido DEVE definir um teto de corpo para o cliente, um teto operacional de shard para o build e como ampliar capacidade. Ambos devem comportar os registros válidos existentes. Um novo perfil pode preservar códigos antigos reempacotando todo o banco junto com o resolvedor num mesmo artefato, desde que a transição com caches antigos seja comprovada. Se for necessário manter layouts lado a lado, o código já aceito deve continuar classificável localmente, por exemplo com uma nova marca de versão reservada para códigos novos. Nenhuma migração autoriza descobrir a versão com outra consulta.
+O perfil escolhido DEVE definir um teto de corpo para o cliente, um teto operacional de shard para o build e como ampliar capacidade. Ambos devem comportar os registros válidos existentes. Alterações de prefixo, alfabeto, normalização ou caminho DEVEM preservar a classificação de códigos emitidos e o destino associado. O build deve rejeitar combinações ambíguas. Para alterações de gramática, a configuração pode manter os perfis anteriores em paralelo e reservar um prefixo disjunto para novas emissões. Para alterações apenas de layout, o build pode reempacotar todo o banco junto com o resolvedor num mesmo artefato, desde que preserve os caminhos usados por bundles anteriores durante a transição de caches. Nenhuma migração autoriza descobrir a versão com outra consulta.
 
 ### Perfil inicial de shards
 
-Para a fase de até 10 mil cadastros adotar `p1` com 256 buckets. Como o alocador inicial é sequencial, os bits baixos distribuem as inclusões sem hash. Obter o índice dos dois últimos dígitos base 64, tomando zero para o penúltimo quando não houver. Calcular `bucket = (penultimo × 64 + ultimo) mod 256`. Renderizar o resultado em dois dígitos hexadecimais minúsculos, preservando zero à esquerda. O primeiro é o diretório, o segundo é o nome-base do JSON. A árvore tem até 16 diretórios com até 16 arquivos cada.
+Para a fase de até 10 mil cadastros, o layout de referência `p1` usa 256 buckets. Como `64²` é múltiplo de 256, bastam os índices dos dois últimos dígitos, com zero na ausência do penúltimo. Calcular `bucket = (penultimo × 64 + ultimo) mod 256`. Nesse layout, a raiz é `_s` e o resultado usa dois dígitos hexadecimais minúsculos, preservando zero à esquerda. O primeiro é o diretório, o segundo é o nome-base do JSON. A árvore tem até 16 diretórios com até 16 arquivos cada.
 
 | Código | Bucket | Arquivo relativo à base |
 | --- | --- | --- |
