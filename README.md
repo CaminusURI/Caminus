@@ -1,4 +1,4 @@
-# Caminus
+# <img src="_i.caminus/site/marca.png" alt="" width="32" height="32"> Caminus
 
 [![Build e testes do Caminus](https://github.com/JeanCarloEM/Caminus/actions/workflows/blindagem.yml/badge.svg?branch=main)](https://github.com/JeanCarloEM/Caminus/actions/workflows/blindagem.yml) [![Release do produto](https://img.shields.io/github/v/release/JeanCarloEM/Caminus?label=release)](https://github.com/JeanCarloEM/Caminus/releases/latest)
 

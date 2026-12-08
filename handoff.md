@@ -1,5 +1,13 @@
 # Implementação em andamento
 
+## Apresentação institucional e documentação
+
+O LocalWorker editou o README no job `28b2f727-7389-4883-b30b-f3e8ebbd5aa3`. O verificador saiu com código 1 pela ausência do badge de CI. A revisão encontrou também instrução de instalação por npm e exemplos de nomes de shards incompatíveis com a entrega. Q8S registrada em 3/10. O supervisor aproveitou o exemplo e os links corretos, corrigiu a instalação e conferiu os dois badges e o download por HTTP. O símbolo do README e a paisagem institucional são capturas da interface de processamento aprovada.
+
+Os commits `9b091ed`, `b8ad57d` e `7758cbf` entregaram os guias, o gerador e a composição. A [publicação no Pages](https://github.com/JeanCarloEM/Caminus/actions/runs/48179539094) e a [CI](https://github.com/JeanCarloEM/Caminus/actions/runs/48179503352) passaram. A [página institucional](https://caminus.jcem.pro/_i.docs/) entrega 11 documentos renderizados e o link direto para o arquivo oficial. A conferência no domínio percorreu 12 páginas, 65 referências a âncoras e os dois recursos visuais e de estilo. No Chrome, a [demo](https://caminus.jcem.pro/projeto/) abriu o repositório do projeto. A revisão visual verificou a apresentação em 390 e 1280 pixels e o RCF em 320 pixels, sem transbordamento horizontal da página. O SHA-256 da 404 continuou igual ao do release.
+
+O GitHub confirmou a nova descrição do About com 213 caracteres e o endereço institucional. Para a classificação, foram sugeridos `url-shortener`, `github-pages`, `static-hosting`, `client-side-routing` e `typescript`.
+
 ## Primeiro release público do Caminus
 
 O [release v0.1.0](https://github.com/JeanCarloEM/Caminus/releases/tag/v0.1.0) distribui a revisão `2c9927ded269725fc5ee8407511b9fa441fac71c`. A [execução de montagem e distribuição](https://github.com/JeanCarloEM/Caminus/actions/runs/48173155569) concluiu as duas etapas. O [pacote publicado](https://github.com/JeanCarloEM/Caminus/releases/download/v0.1.0/caminus-0.1.0.tar.gz) tem 24.194 bytes e SHA-256 `6df89266bdde34f4924caabeea4d865e0471fe1c15e8b4abc0bf0d8b0cb9a119`. O download independente coincidiu com o digest do asset e com as notas do release. A extração em um novo repositório Git continha somente `index.html` e `404.html`, ambos com os hashes publicados.
