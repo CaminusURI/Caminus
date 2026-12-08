@@ -6,6 +6,7 @@ import { deflate } from 'pako';
 import { codificarPosicional } from '../src/codigo-posicional.ts';
 import { lerDestinoShard } from '../src/dados-shard.ts';
 import { canonizarDestino } from '../src/destino.ts';
+import { expandirZlib } from '../src/expandir-zlib.ts';
 import { gerarArquivoShard } from '../src/gerar-arquivo-shard.ts';
 
 const { dados, banco } = JSON.parse(readFileSync(new URL('../../config/caminus.json', import.meta.url)));
@@ -43,7 +44,8 @@ function medir(urls, quantidade) {
   for (const registros of grupos.filter(grupo => grupo.length)) {
     const arquivo = gerarArquivoShard(registros, dados, banco);
     const zlib = arquivo[0] !== 0x5b; // JSON compacto produzido pelo gerador inicia com '['.
-    const json = zlib ? inflateSync(arquivo, { maxOutputLength: dados.limiteBuildBytes }) : arquivo;
+    const json = zlib ? expandirZlib(arquivo, dados.limiteLeituraBytes) : arquivo;
+    if (zlib) assert.deepEqual(Buffer.from(json), inflateSync(arquivo, { maxOutputLength: dados.limiteBuildBytes }));
     const envelope = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(json));
     for (const [codigo, url] of registros) assert.equal(lerDestinoShard(envelope, codigo, dados, banco), url);
     const secao = Buffer.from(JSON.stringify(envelope[3].map(([, url]) => url)));
