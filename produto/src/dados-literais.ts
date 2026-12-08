@@ -16,9 +16,15 @@ export function lerRegistrosLiterais(dado: unknown, perfil: PerfilDadosLiterais)
   return registros;
 }
 
-export function lerParLiteral(registro: unknown): [string, string] {
-  if (!Array.isArray(registro) || registro.length !== 2 || typeof registro[0] !== 'string') {
+export function lerParTexto(registro: unknown): [string, string] {
+  if (!Array.isArray(registro) || registro.length !== 2 ||
+      typeof registro[0] !== 'string' || typeof registro[1] !== 'string') {
     throw new TypeError('Esperado um par de código e destino.');
   }
-  return [registro[0], validarDestinoCanonico(registro[1])];
+  return [registro[0], registro[1]];
+}
+
+export function lerParLiteral(registro: unknown): [string, string] {
+  const [codigo, valor] = lerParTexto(registro);
+  return [codigo, validarDestinoCanonico(valor)];
 }

@@ -7,7 +7,7 @@ export function criarCodecAliases(prefixos: Tabela, segmentos: Tabela) {
   const mapaPrefixos = new Map(Object.entries(prefixos));
   const mapaSegmentos = new Map(Object.entries(segmentos));
 
-  function decodificar(valor: string, limiteBytes: number): string {
+  function decodificarComTamanho(valor: string, limiteBytes: number) {
     if (!Number.isSafeInteger(limiteBytes) || limiteBytes < 0) {
       throw new RangeError('Orçamento de bytes inválido.');
     }
@@ -50,8 +50,12 @@ export function criarCodecAliases(prefixos: Tabela, segmentos: Tabela) {
     }
 
     if (codificar(resultado) !== valor) throw new TypeError('Representação não canônica.');
-    return resultado;
+    return { destino: resultado, bytes };
   }
 
-  return { codificar, decodificar };
+  function decodificar(valor: string, limiteBytes: number): string {
+    return decodificarComTamanho(valor, limiteBytes).destino;
+  }
+
+  return { codificar, decodificar, decodificarComTamanho };
 }
