@@ -2,6 +2,13 @@
 
 O despacho único `a1a78782-2126-46e3-a04f-7e96e6570fd9` levou os controles positivo e negativo do badge no argumento público selecionado por `acceptance_arg=2`. A admissão retornou `NEEDS_SUPERVISOR` em razão da estagnação do job anterior e exigiu recuperação por `command_sequence` autorizada. O Worker iniciou zero ações. O resultado não continha seção de Git; a verificação direta mostrou a árvore limpa em `63e7646` e o alvo ausente. Q8S 0/10 registrada para a entrega, revisão 1. O teste e seus controles continuam pendentes para o Worker.
 
+### Recuperação do teste do badge
+
+A conferência direta do Supervisor na revisão `73c9d1a` verificou que a imagem e o link do README apontam para o workflow de blindagem. A política instalada aceitou um contrato mínimo com o critério público em `acceptance_arg=2` e recusou a mesma chamada inline quando esse campo foi omitido. Ambos os controles da política passaram com saída 0. O arquivo do teste permanente continua ausente.
+
+1. A recuperação indicada pela guarda exige um despacho determinístico de leitura, vinculado por `recovery.previous_job_id` a `2d46960d-6241-4abf-b2de-f95476292e4b`, último job estagnado identificado pelo provedor. O comando que comprova a correção do contrato deve constar em `required_command_ids` e em `command_sequence`. A conferência direta acima não gerou um recibo dessa etapa.
+2. Após a recuperação, a edição fica a cargo do Worker, com um único alvo e `expect_changes=true`. O aceite funcional deve passar com o README real e detectar a troca de apenas sua imagem para `ci.yml`, preservando o link correto e a URL boa em texto avulso. O despacho único autorizado foi consumido na admissão de `a1a78782`.
+
 ## Validação da instalação RevezorAÍ 1b7f33b
 
 A ponte, o servidor, a política de delegação e o executor instalados coincidiram por SHA-256, após normalização de CRLF, com `1b7f33b02724b5881bcc9ccf347107f3f8beab53`. No Caminus, o README continha o badge correto e a CI executava a suíte, sem um teste permanente para o caminho da imagem. O supervisor despachou uma única edição para o Worker, job `2d46960d-6241-4abf-b2de-f95476292e4b`, na revisão limpa `06ddb49`. O alvo exclusivo era `_i.caminus/testes/links-documentacao.test.mjs`, com `finish_after_validation`, `expect_changes`, commit do supervisor e literais obrigatórios no comando autorizado.
