@@ -1,6 +1,13 @@
 {
   "basePublica": "/",
   "prefixosInternos": ["_"],
+  "dados": {
+    "identificador": "to.jcem",
+    "versaoLiteral": 1,
+    "versaoCanonizacao": 1,
+    "limiteBuildBytes": 16384,
+    "limiteLeituraBytes": 32768
+  },
   "manual": {
     "arquivo": "data.json",
     "maxSegmentos": 4,
