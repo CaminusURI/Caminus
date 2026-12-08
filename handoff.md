@@ -1,5 +1,7 @@
 # Implementação em andamento
 
+O despacho único `a1a78782-2126-46e3-a04f-7e96e6570fd9` levou os controles positivo e negativo do badge no argumento público selecionado por `acceptance_arg=2`. A admissão retornou `NEEDS_SUPERVISOR` em razão da estagnação do job anterior e exigiu recuperação por `command_sequence` autorizada. O Worker iniciou zero ações. O resultado não continha seção de Git; a verificação direta mostrou a árvore limpa em `63e7646` e o alvo ausente. Q8S 0/10 registrada para a entrega, revisão 1. O teste e seus controles continuam pendentes para o Worker.
+
 ## Validação da instalação RevezorAÍ 1b7f33b
 
 A ponte, o servidor, a política de delegação e o executor instalados coincidiram por SHA-256, após normalização de CRLF, com `1b7f33b02724b5881bcc9ccf347107f3f8beab53`. No Caminus, o README continha o badge correto e a CI executava a suíte, sem um teste permanente para o caminho da imagem. O supervisor despachou uma única edição para o Worker, job `2d46960d-6241-4abf-b2de-f95476292e4b`, na revisão limpa `06ddb49`. O alvo exclusivo era `_i.caminus/testes/links-documentacao.test.mjs`, com `finish_after_validation`, `expect_changes`, commit do supervisor e literais obrigatórios no comando autorizado.
