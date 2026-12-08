@@ -1,6 +1,9 @@
 {
   "basePublica": "/",
   "prefixosInternos": ["_"],
+  "resolvedor": {
+    "marcador404": "<meta name=\"to-jcem-entry\" content=\"resolver-404-v1\">"
+  },
   "dados": {
     "identificador": "to.jcem",
     "versaoLiteral": 1,
