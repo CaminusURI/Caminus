@@ -1,6 +1,8 @@
-# RCF do to.jcem
+# RCF do Caminus
 
-O to.jcem é um encurtador de URLs sem servidor de aplicação. O GitHub Pages entrega arquivos estáticos e o navegador resolve o código e abre o destino. O cadastro manual por diretórios reais e o banco distribuído em shards coexistem. O cliente determina o arquivo de dados localmente e faz um único GET por tentativa de resolução de uma rota válida. A entrega inicial do `404.html` e a navegação ao destino são operações distintas desse GET.
+Caminus é um encurtador de URLs sem servidor de aplicação. O GitHub Pages entrega arquivos estáticos e o navegador resolve o código e abre o destino. O nome oficial foi escolhido pelo desenvolvedor em 8 de dezembro de 2026 pela associação criativa com caminhos até um destino. A [avaliação nominal](_RCF/planejamento.md#avaliação-de-caminus) registra os usos homônimos encontrados. O identificador de formato `to.jcem` identifica o envelope de dados especificado. Não há formato legado publicado a suportar.
+
+O cadastro manual corresponde a diretórios reais contados desde a raiz do domínio e exige a URL canônica escrita por extenso no JSON configurado. Um diretório com filhos e sem esse arquivo reserva o caminho sem autorizar redirecionamento. Uma pasta totalmente vazia não gera reserva persistente. O banco distribuído agrupa registros em shards com compactação própria. O perfil de referência distingue as modalidades localmente e faz um único GET de dados por tentativa de rota válida. A entrega do `404.html` e a navegação ao destino são operações distintas desse GET. As condições para avaliar um perfil excepcional estão na [norma do resolvedor](_RCF/arquitetura/resolvedor.md#exceção-condicional-para-rotas-ambíguas).
 
 ## Como ler esta especificação
 
@@ -19,7 +21,9 @@ O RCF fixa o escopo e distribui a autoridade normativa pelas áreas abaixo. A no
 
 ## Base examinada
 
-O repositório contém três protótipos, um README inicial e a licença MPL 2.0. Esta revisão especifica a evolução desses artefatos.
+O [planejamento consolidado](_RCF/planejamento.md#pendências-para-decisão) reúne as perguntas em aberto e remete às normas responsáveis. A descrição abaixo corresponde ao inventário inicial.
+
+A revisão inicial continha as três propostas HTML abaixo, um README inicial e a licença MPL 2.0. As novas [prévias de interface e seu contrato](_RCF/arquitetura/resolvedor.md#idiomas-e-prévias-visuais) são exclusivamente para avaliação.
 
 | Artefato | O que orienta a especificação |
 | --- | --- |

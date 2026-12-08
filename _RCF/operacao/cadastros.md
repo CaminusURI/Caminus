@@ -6,7 +6,27 @@ Somente mantenedores podem criar, alterar ou remover [cadastros manuais por dire
 
 GitHub Issues é o canal preferencial do banco distribuído. A automação cria códigos pela [política de alocação](../arquitetura/rotas.md#perfil-inicial-de-códigos) e modifica apenas registros do banco. Se a consulta administrativa encontrar um cadastro manual, a resposta aponta para a edição por Git. Busca inversa, detecção de colisões e integridade abrangem as duas modalidades.
 
+### Raízes com acervo anterior
+
+O cadastro por Git exige a [URL canônica literal](../arquitetura/dados.md#arquivo-de-cadastro-manual) no JSON da pasta. A conferência administrativa deve distinguir caminho inexistente, pasta reservada sem registro, cadastro válido e arquivo inválido. Registrar a causa e a revisão examinada. A reserva de nome independe de autoria comprovada e, isoladamente, não autoriza navegação.
+
+Neste projeto, o **acervo anterior** é o conjunto de diretórios manuais já criados na raiz e seus aninhamentos. Distinguir existência da pasta, presença de um cadastro interpretável e prova de autoria para integrá-lo. Mesmo sem arquivo de cadastro ou sem autoria comprovada, o nome de uma pasta real na raiz é considerado na verificação de colisões. Uma pasta inteiramente vazia não gera registro ou reserva persistente. Uma pasta com filhos rastreados e sem JSON próprio reserva seu caminho enquanto integrar a árvore. A conferência global inclui os registros do banco se existirem. Descobrir uma pasta manual não exige histórico de emissão do banco e não prova que seu nome foi emitido pelo contador.
+
+A gestão DEVE admitir raízes configuradas tanto novas e vazias quanto já preenchidas com conteúdo reconhecível pelos contratos de [Rotas](../arquitetura/rotas.md) e [Dados](../arquitetura/dados.md). Antes de integrar ou emitir, DEVE determinar a cobertura do acervo das duas modalidades na mesma revisão da configuração e dos dados. Distinguir cadastro válido, diretório intermediário, conteúdo alheio ao cadastro, entrada conflitante ou inválida e parte que não foi possível examinar. Uma raiz inacessível ou examinada parcialmente NÃO DEVE ser tratada como vazia. A base pública de uma URI identifica caminhos de resolução. Sua simples existência não estabelece um contrato de enumeração remota.
+
+A descoberta DEVE preservar o conteúdo encontrado. Inconsistências de código, destino, caminho, versão ou proveniência exigida DEVEM ser identificadas antes de aceitar a integração afetada. É proibido atribuir titularidade por inferência, sobrescrever uma das cópias para resolver duplicidade ou converter automaticamente o desaparecimento de uma entrada em remoção autorizada. Nova conferência da mesma revisão DEVE produzir o mesmo inventário lógico, sem emitir códigos ou reaplicar operações. Se o acervo mudar, revalidar a revisão corrente conforme o contrato de transação abaixo. A descoberta é administrativa e não acrescenta consultas ao resolvedor.
+
+### Estado administrativo da emissão
+
+Para cada revisão e perfil aplicável, a gestão DEVE relacionar configuração, contador de emissão, reservas, códigos ativos, evidência de emissão anterior ou remoção, titularidade, operações e revisões de aceitação e publicação. O conjunto deve permitir explicar qual código pode ser emitido a seguir ou por que a emissão está impedida. O formato físico desses elementos permanece uma decisão de gestão. O [envelope público](../arquitetura/dados.md) contém apenas os dados de resolução previstos em sua versão.
+
+Ao pular um candidato ocupado na raiz, registrar o valor e o motivo da lacuna na mesma revisão que confirma o avanço da sequência. Distinguir valor pulado de código emitido e depois removido. Se o obstáculo desaparecer, o contador monotônico não retrocede para preencher a lacuna. Uma reexecução não avança duas vezes o contador. Se não houver valor elegível até o limite, informar esgotamento sem voltar a zero.
+
+Considerar disponível para emissão somente um valor elegível pela política do perfil, pela gramática e pelas reservas, com integridade e histórico suficientes para descartar colisão e reatribuição. Um valor ausente do conjunto ativo pode ter sido removido, reservado ou simplesmente não estar coberto pela leitura. A remoção autorizada encerra o vínculo ativo. No perfil sequencial de referência, ela preserva a identidade já emitida e a monotonicidade do contador. O maior valor ainda ativo, isoladamente, é insuficiente para recuperar um contador perdido. Aplicar a transação e a proteção contra reaplicação abaixo também às alterações do estado de emissão.
+
 ## Identidade e autoria
+
+A integração de acervo anterior deve correlacionar raiz e revisão cobertas, namespace, código, destino canônico, versão do perfil, evento de inclusão e estado atual. Para cada mutação relevante, identificar operação, revisão, agente e evidência temporal verificável. No banco, associar a emissão à Issue aceita. No manual, associá-la ao commit de inclusão comprovado. Distinguir autoria comprovada, inferida e desconhecida no diagnóstico. As duas últimas mantêm pendente a operação que exige titular comprovado.
 
 O GitHub é a autoridade exclusiva de identidade e permissões de repositório. O projeto DEVE apenas identificar a conta, registrar sua associação ao código curto e consultar essa associação para aplicar as regras de cadastro. É proibido implementar cadastro, alteração, autenticação ou monitoramento próprio de usuários e manter credenciais, perfis ou listas locais de usuários autorizados.
 

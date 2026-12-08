@@ -6,7 +6,7 @@ A estrutura abaixo define fronteiras. Os nomes de fontes e artefatos são refer�
 
 | Área | Organização | Responsabilidade |
 | --- | --- | --- |
-| Produto | `produto/src/`, `produto/dados/manual/`, `produto/dados/banco/` | HTML, TypeScript, SCSS, fragmento e invólucro de prévia do `noscript`, diretórios manuais reais e shards. O diretório manual fonte usa a estrutura relativa de segmentos e o nome de arquivo configurado. |
+| Produto | `produto/src/`, `produto/dados/manual/`, `produto/dados/banco/` | HTML, TypeScript, SCSS, página editável `noscript.html` e modelo visual opcional `404.model.html`, diretórios manuais reais e shards. O diretório manual fonte usa a estrutura relativa de segmentos e o nome de arquivo configurado. |
 | Gestão | `gestao/` e `.github/ISSUE_TEMPLATE/` | Comandos de cadastro, consulta reversa, metadados administrativos, registro de idempotência e formulário de Issue. |
 | Build | `build/`, `config/`, `package.json` e lockfile | Construtores, configuração compartilhada, manifesto de entradas e comandos npm. |
 | Automações | `.github/workflows/` | Validação, gestão de Issues, reconciliação e entrega de Pages. |
@@ -14,13 +14,45 @@ A estrutura abaixo define fronteiras. Os nomes de fontes e artefatos são refer�
 | Suporte | `prototipos/` e `testes/` | Referências históricas, fixtures e testes por domínio. |
 | Saídas geradas | `dist/produto/`, `dist/site/` e, quando composto, `dist/pages/` | Artefatos imutáveis por revisão, montados a partir de uma lista explícita de arquivos. |
 
+### Como navegar na árvore proposta
+
+A revisão examinada contém o RCF, suas normas, o README, a licença e as três propostas HTML históricas. Esta etapa acrescenta somente as prévias em `prototipos/interfaces/`. A árvore abaixo detalha as fronteiras já previstas para implementação futura. A raiz manual da fonte é configurável. Na publicação, cada pasta manual ocupa o próprio caminho desde `/` do domínio.
+
+```text
+produto/
+  src/                 resolvedor, validação e mensagens de interface
+    interfaces/        noscript.html, modelo visual opcional e estilos SCSS
+    idiomas/           fontes das mensagens por idioma
+  dados/
+    manual/            pastas reais e JSON de destino por extenso
+    banco/             fonte versionada dos registros distribuídos
+gestao/                edição, Issues, índice inverso e estado de emissão
+config/                perfis, caminhos, orçamento e projeção pública
+build/                 construtores do produto, dos guias e da composição
+site/                  apresentação institucional e navegação dos guias
+docs/
+  tecnica/             arquitetura, contratos, operação e manutenção
+  uso/                 abrir links, cadastrar, alterar e remover
+_RCF/                  fontes normativas já existentes
+prototipos/interfaces/ fontes visuais, compilador e 404 autocontida de avaliação
+testes/                verificações por domínio e fixtures controladas
+dist/
+  produto/             404 e índice de entrada, pastas manuais, shards
+  site/                site e guias gerados, publicáveis separadamente
+  pages/               composição opcional e validada por revisão
+```
+
+O banco é uma parte lógica própria com duas fontes de dados e um canal de gestão. O build entrega ao redirecionador apenas a projeção pública. Identidade, autorização, histórico e alocação ficam na gestão. A configuração central fornece ao build a mesma revisão de caminhos, perfis e dicionários usada na validação. O redirecionador recebe embutida a projeção necessária no navegador. Nenhuma página do site, serviço de gestão, fonte de documentação ou ferramenta de build é dependência de execução do produto extraído.
+
+Os Markdown em `docs/uso/`, `docs/tecnica/` e `_RCF/` são as fontes editoriais. O build do site renderiza e escapa o conteúdo, valida links e gera a navegação. A página institucional referencia as normas e guias gerados sem manter cópias editáveis. Conferir a independência servindo somente `dist/produto/` com sua base e serviço de 404, e depois repetir a mesma resolução no artefato composto. Comparar os arquivos de runtime das duas entregas e procurar colisões com a montagem do site.
+
 ## Configuração centralizada
 
 Manter em `config/` uma fonte de verdade versionada e validada por esquema. Todos os namespaces, alfabetos e conjuntos de caracteres e caminhos canônicos internos DEVEM ser personalizáveis em um único ponto de configuração. A troca de um valor suportado pelo contrato exige editar somente essa configuração e executar o build ou a migração aplicável. O código, os workflows e o RCF aplicam regras gerais. Os valores mostrados no RCF descrevem o perfil de referência e servem como exemplos.
 
 | Área | Valores configuráveis |
 | --- | --- |
-| Implantação e namespaces | Base pública, aliases, prefixos de modalidade e versão, reservas de caminhos e prefixos internos e montagem opcional do site. |
+| Implantação e namespaces | Base de implantação, aliases, prefixos de modalidade e versão, reservas e montagem opcional do site. A configuração de produção deve montar os códigos em `/` do domínio, com correspondência física direta para a modalidade manual. |
 | Caracteres e perfis | Conjuntos e posição de caracteres por modalidade, alfabeto ordenado de dígitos, conjuntos para representar buckets, distinção de caixa, normalização, limites de tamanho e profundidade, versões, alocação e parâmetros de particionamento. |
 | Caminhos canônicos internos | Raízes e modelos dos caminhos de fonte e publicação, nomes e extensões dos arquivos de dados, caminhos de metadados e índices administrativos, entradas de build e destinos de artefatos. |
 | Operação | Orçamentos, referência de publicação, vocabulário de Issues e chaves booleanas independentes `allowDestinationChanges` e `allowRemovals`, inicialmente desabilitadas. Permissões e proteção das referências são consultadas no próprio GitHub. |
@@ -37,9 +69,15 @@ O comando manual `npm run build` DEVE gerar e validar o produto, incluindo o `40
 
 Compilar e minificar HTML, CSS e JavaScript de forma compatível com o [resolvedor](../arquitetura/resolvedor.md). O pipeline DEVE validar sintaxe, HTML estrutural, continuidade do marcador 404, isolamento do fragmento `noscript`, tamanho e ausência de recursos externos. Tratar sequências que possam encerrar tags inline pelo escape apropriado ao contexto. As entradas do build do produto incluem fontes, fragmentos, assets, dados, scripts, configuração, workflows e dependências relevantes. CI e comando manual devem usar os mesmos construtores. Preferir disparar o build do artefato inteiro a cada revisão do branch publicado para evitar filtros incompletos. O resultado DEVE identificar a revisão e ser reconstruído em diretório limpo, sem reutilizar saídas de outro commit.
 
+### Entradas operacionais obrigatórias na primeira versão
+
+`dev-live` deve oferecer prévia local da revisão em trabalho, com a mesma configuração do produto, URI manual, 404 e leitura dos dados de ambas as modalidades. O aceite exige abrir as rotas e observar as respostas. A simples saída zero ou `DEV_LIVE_NAO_APLICAVEL` não atende a essa obrigação.
+
+`publish` deve ser uma entrada local autenticada para disparar o workflow autorizado do Pages e acompanhar o resultado para a revisão solicitada. Identificar execução, SHA do artefato e conclusão ou falha no host. Receber o identificador de despacho significa que o pedido foi encaminhado. A publicação material exige a confirmação prevista abaixo. A entrega continua por Actions.
+
 ## Artefatos e publicação no Pages
 
-O artefato do produto deve funcionar sozinho. No Pages, inclui `404.html`, uma entrada estática mínima `index.html` e exclusivamente as raízes de dados públicas necessárias. O site institucional e a documentação podem ir em outro host ou no caminho de montagem configurado para a composição. Sua remoção mantém o resolvedor e os dados utilizáveis. Para hospedar o produto noutro contexto, configurar a base e o serviço de 404 mantendo a URL solicitada, publicar os dados estáticos na mesma origem e validar a resolução.
+O artefato do produto deve funcionar sozinho. No Pages, inclui `404.html`, uma entrada estática mínima `index.html` na raiz do site, as pastas manuais diretamente na posição dos seus códigos e os dados públicos do banco sob a raiz interna configurada. A raiz-fonte dos cadastros continua configurável. O build deve preservar o formato escolhido para cada cadastro manual, excluir arquivos alheios da publicação e conferir novamente as ocupações de primeiro nível na árvore final, inclusive na composição com o site. A página institucional e a documentação podem ficar em outro host ou no caminho reservado de montagem. Sua remoção mantém o resolvedor e os dados utilizáveis. Para publicar o produto em outro host, manter a correspondência desde `/`, os dados na mesma origem e o serviço de 404 compatível com as rotas.
 
 O Pages DEVE ter GitHub Actions como fonte. O workflow gera e verifica a árvore pública por lista de inclusão, carrega o artefato e publica pelo fluxo de deploy do Pages. Usar `actions/configure-pages`, `actions/upload-pages-artifact` e `actions/deploy-pages` ou interfaces equivalentes do Pages com revisão controlada. Nunca enviar a raiz do checkout. Licença e links públicos podem integrar o site institucional sem expor fontes, protótipos, ferramentas, metadados de gestão ou índices reversos. A inspeção do tar deve provar que todas as raízes configuradas e os arquivos ocultos necessários estão presentes. Domínio personalizado, quando usado, é configuração do Pages. [Publicação por workflow](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages) · [Fonte de publicação e domínio](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
 
