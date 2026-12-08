@@ -1,5 +1,6 @@
 import { decodificarPosicional } from './codigo-posicional.ts';
 import { caminhoShard, type PerfilShard } from './shard.ts';
+import { normalizarCodigoManual, type PerfilManual } from './codigo-manual.ts';
 
 /** Configuração pública usada para validar um código emitido pelo banco. */
 export interface PerfilBanco {
@@ -7,6 +8,35 @@ export interface PerfilBanco {
   alfabeto: string;
   maximo: string;
   shard: PerfilShard;
+}
+
+export interface PerfilRotas {
+  basePublica: string;
+  prefixosInternos: readonly string[];
+  banco: PerfilBanco;
+  manual: PerfilManual & { arquivo: string };
+}
+
+export interface Rota {
+  modalidade: 'manual' | 'banco';
+  codigo: string;
+  arquivo: string;
+}
+
+/** Seleciona o único arquivo de dados que pode responder pelo pathname. */
+export function classificarRota(pathname: string, perfil: PerfilRotas): Rota | null {
+  const base = perfil.basePublica.endsWith('/') ? perfil.basePublica : perfil.basePublica + '/';
+  const entrada = codigoNaBase(pathname, base, perfil.prefixosInternos);
+  if (entrada === null) return null;
+
+  if (entrada.startsWith(perfil.banco.prefixo)) {
+    const arquivo = arquivoDoCodigoBanco(entrada, perfil.banco);
+    return arquivo === null ? null : { modalidade: 'banco', codigo: entrada, arquivo: base + arquivo };
+  }
+
+  const codigo = normalizarCodigoManual(entrada, perfil.manual);
+  if (codigo === null) return null;
+  return { modalidade: 'manual', codigo, arquivo: base + codigo + '/' + perfil.manual.arquivo };
 }
 
 /** Extrai a grafia relativa à base e preserva a barra terminal para a classificação. */
