@@ -13,6 +13,9 @@ const ler = nome => readFileSync(new URL(nome, import.meta.url), 'utf8');
 const html = ler('../../dist/produto/404.html');
 const perfil = JSON.parse(ler('../../config/caminus.json'));
 const compilador = fileURLToPath(new URL('compilar.mjs', import.meta.url));
+test('o documento de produção ocupa uma linha sem comentários HTML', () => {
+  assert.doesNotMatch(html, /[\r\n\t]|<!--/u);
+});
 const compilar = (cwd, ...args) => execFileSync(process.execPath, [compilador, ...args], {
   cwd, stdio: 'pipe', encoding: 'utf8',
 });
