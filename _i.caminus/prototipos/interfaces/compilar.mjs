@@ -91,7 +91,7 @@ const avisosPako = produto ? await Promise.all([
 ]) : [];
 const js = buildSync({
   entryPoints: [fileURLToPath(entrada)], bundle: true, write: false,
-  format: 'iife', target: 'es2023', minify: true, legalComments: 'none'
+  format: 'iife', target: 'es2023', charset: produto ? 'utf8' : 'ascii', minify: true, legalComments: 'none'
 }).outputFiles[0].text;
 if (/<\/style/i.test(css) || /<\/script/i.test(js)) throw new Error('Fechamento HTML em recurso inline');
 const licencas = avisosPako.map(texto => texto.trim().replace(/\s+/gu, ' ')

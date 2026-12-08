@@ -6,6 +6,8 @@ O verificador determinístico dos dois casos do módulo passou no LocalWorker (Q
 
 O supervisor corrigiu o caso reproduzido no módulo isolado. A compilação gerou uma 404 de 72.286 bytes, sem CR, LF, tabulações ou comentários HTML. Passaram os nove testes, incluindo as três fontes editáveis, o texto pré-formatado, os avisos e o bundle em estágio isolado. A referência inicial media 72.459 bytes.
 
+Com saída UTF-8 no JavaScript de produção, o mesmo documento passou a 71.077 bytes. O esbuild preserva os caracteres das traduções diretamente na codificação declarada no HTML. A economia acumulada sobre a referência é de 1.382 bytes. Os nove testes continuaram passando.
+
 O job `41c112b6-44e1-488e-aca2-a8b5e07d4581` leu o compilador e o teste do bundle. O comando tentado foi rejeitado e as releituras terminaram pela guarda de estagnação após 658 s. O último contexto passou de 16.338 para 12.334 tokens numa janela de 18.432. Havia 27 threads de CPU e 10.679 MiB livres na GPU. O Git permaneceu limpo, sem edição nem teste executado pelo Worker. Revisão Q8S registrada em 1/10.
 
 Na primeira parte da minificação, o compilador removeu os separadores externos do documento e passou os textos integrais dos avisos do pako para um único metadado HTML, normalizando os espaços. Cinco testes do bundle passaram, incluindo comparação dos avisos com as duas fontes e conferência das artes e dos textos do NOSCRIPT. O resultado intermediário tem 72.448 bytes, JavaScript em uma linha e 35 quebras ainda presentes nos fragmentos HTML.
