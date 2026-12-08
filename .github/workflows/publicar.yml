@@ -36,12 +36,16 @@ jobs:
           node-version: '24'
       - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b
       - id: produto
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           npm run verificar:raiz
           npm ci --prefix _i.caminus/produto
           npm ci --prefix _i.caminus/prototipos/interfaces
           mkdir "$RUNNER_TEMP/produto"
           node _i.caminus/build/montar-produto.ts "$RUNNER_TEMP/produto"
+          npm ci --prefix _i.caminus/site --ignore-scripts
+          npm run build:site -- "$RUNNER_TEMP/produto"
           digest=$(sha256sum "$RUNNER_TEMP/produto/404.html" | cut -d' ' -f1)
           echo "digest=$digest" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa

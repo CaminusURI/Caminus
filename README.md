@@ -20,6 +20,8 @@ Para criar o primeiro link, publique `guia/inicio/data.json` com o registro abai
 
 ## Documentação
 
+[Página do Caminus](https://caminus.jcem.pro/_i.docs/) · [Experimentar a demo](https://caminus.jcem.pro/projeto/)
+
 [Instalar e usar](_i.caminus/docs/uso/instalacao.md) · [Desenvolver e publicar](_i.caminus/docs/tecnica/arquitetura.md) · [RCF do Caminus](RCF.md)
 
 Autoria de [JeanCarloEM](https://www.jeancarloem.com). Distribuído sob a [Mozilla Public License 2.0](LICENSE.md).

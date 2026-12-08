@@ -28,6 +28,10 @@ O perfil está em `_i.caminus/config/caminus.json`; as fontes de montagem estão
 
 Com o GitHub CLI autenticado e permissão no repositório, `npm run publish` despacha o workflow do Pages para o SHA atual e acompanha sua conclusão. O workflow de release é separado. Em uma árvore limpa, `npm run release -- produto X.Y.Z --dry-run` verifica o nome do pacote. Retire `--dry-run` para solicitar a publicação da versão. O workflow compara o arquivo extraído com a montagem de referência, testa o resolvedor e publica o tar com seus hashes.
 
+## Gerar o site e a documentação
+
+Antes de publicar a apresentação, execute `npm ci --prefix _i.caminus/site --ignore-scripts` e `npm run build:site`. O segundo comando usa o GitHub CLI para consultar as versões e os arquivos de download. O gerador converte os guias e RCFs diretamente do Markdown, preserva as âncoras e confere as referências locais. A saída independente fica em `_i.caminus/dist/site/`. No Pages, o mesmo gerador monta o site dentro do caminho reservado por `site.montagem` depois que o produto passa pela validação. O pacote do release continua sendo montado separadamente.
+
 ## Diagnosticar uma resolução
 
 Nas ferramentas de rede do navegador, confira a requisição inicial da rota, a consulta ao JSON ou shard e a navegação final. Uma página HTML devolvida no lugar dos dados, destino incompatível ou código ausente encerra a tentativa na interface de erro. A política de laços impede voltar ao próprio resolvedor. Os comportamentos de erro e as mensagens têm [contrato próprio](../../../_i.rcf/arquitetura/resolvedor.md).

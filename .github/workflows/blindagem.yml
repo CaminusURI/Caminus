@@ -15,3 +15,9 @@ jobs:
       - run: npm ci --prefix _i.caminus/prototipos/interfaces
       - run: npm run build
       - run: node --test _i.caminus/testes/*.test.mjs
+      - name: Gerar documentação, validar referências e conferir os downloads
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          npm ci --prefix _i.caminus/site --ignore-scripts
+          npm run build:site
