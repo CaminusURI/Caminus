@@ -2,6 +2,8 @@
 
 ## Conformidade da 404 e distribuição independente
 
+O job `d5e3e29e-adeb-4638-b91e-fed9c6003214` parou na admissão com `NEEDS_SUPERVISOR`. A guarda indicou o predecessor `14b2460f`, enquanto o pedido citava `742b9dc8`. O recibo informa zero ações iniciadas. Não há seção de estado Git nesse retorno. A consulta direta mostrou somente o teste de acompanhamento preparado pelo supervisor. Q8S registrada em 0/10, sem aceite de edição ou teste pelo Worker.
+
 No job `742b9dc8-108c-467d-9f53-5aefa212347c` (instalação informada `40c58df`), o Worker leu, nesta ordem, o CLI (432 ms), o montador (420 ms) e o teste (431 ms), uma vez cada. A edição com caminho absoluto foi recusada e a edição relativa foi aplicada. O verificador saiu com código 1, com duas falhas antes da extração por referência a `demais` sem declaração. O Git registrou mudanças no CLI e no teste previamente preparado pelo supervisor. O job durou 544 s, com 15.583 de 24.576 tokens de contexto e zero compactações. Q8S registrada em 3/10. O aceite de edição e teste pelo próprio Worker segue pendente.
 
 O supervisor preservou a montagem e o empacotamento com tar da edição parcial, corrigiu os argumentos e usou um diretório privado no volume de destino. O pacote completo ganha seu nome final por hard link exclusivo. O sandbox recusou o hard link com EPERM. No NTFS do anfitrião, o mesmo teste passou nos dois casos, incluindo comparação de todos os caminhos e bytes depois da extração, preservação da saída anterior e limpeza dos temporários. A integração com publicação e release e o download do asset remoto seguem pendentes.

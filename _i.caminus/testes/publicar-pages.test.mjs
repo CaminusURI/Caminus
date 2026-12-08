@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { despacharPages } from '../build/publicar-pages.ts';
+import { despacharPages, publicarPages } from '../build/publicar-pages.ts';
 
 const revisao = '0123456789abcdef0123456789abcdef01234567';
 
@@ -24,4 +24,45 @@ test('recusa revisão inválida antes da rede e resposta sem identificador após
   assert.equal(chamadas, 0);
   await assert.rejects(despacharPages(revisao, 'main', gh));
   assert.equal(chamadas, 1);
+});
+
+test('só confirma o deploy do próprio despacho, concluído com sucesso para o SHA pedido', async () => {
+  for (const estado of [
+    { headSha: revisao, conclusion: 'success', status: 'completed' },
+    { headSha: 'a'.repeat(40), conclusion: 'success', status: 'completed' },
+    { headSha: revisao, conclusion: 'failure', status: 'completed' },
+    { headSha: revisao, conclusion: '', status: 'in_progress' },
+  ]) {
+    const chamadas = [];
+    const gh = async args => {
+      chamadas.push(args);
+      if (args[0] === 'api') return '{"workflow_run_id":42}';
+      assert.deepEqual(args.slice(0, 3), ['run', chamadas.length === 2 ? 'watch' : 'view', '42']);
+      if (args[1] === 'watch') {
+        assert.ok(args.includes('--exit-status'));
+        return '';
+      }
+      assert.deepEqual(args[args.indexOf('--json') + 1].split(',').sort(), Object.keys(estado).sort());
+      return JSON.stringify(estado);
+    };
+    const resultado = publicarPages(revisao, 'main', gh);
+    if (estado.headSha === revisao && estado.conclusion === 'success' && estado.status === 'completed') {
+      assert.equal(await resultado, 42);
+    } else {
+      await assert.rejects(resultado);
+    }
+    assert.equal(chamadas.length, 3);
+  }
+});
+
+test('propaga a falha de acompanhamento sem repetir o despacho', async () => {
+  const chamadas = [];
+  const gh = async args => {
+    chamadas.push(args);
+    if (args[0] === 'api') return '{"workflow_run_id":42}';
+    throw new Error('execução cancelada');
+  };
+  await assert.rejects(publicarPages(revisao, 'main', gh), /execução cancelada/);
+  assert.equal(chamadas.length, 2);
+  assert.equal(chamadas[1][1], 'watch');
 });
