@@ -1,0 +1,16 @@
+Release v0.1.16
+
+- da36c22 chore: aciona release v0.1.16
+- 1540853 chore: gera artefato v0.1.16
+- 8a087e9 chore: prepara release v0.1.16
+- 617cdd3 docs: vincula sete critérios do RCF à implementação verificada
+- 166f238 feat: entrega revisão editorial, reparo de consumidores e fila canônica
+- 526db8e docs: registra aceite das pendências e release 0.1.16
+- fc54ac2 chore: encerra controle temporário da FT-116
+- e4d9173 docs: registra adoção e resolução dos metadados FT-116
+- b581b23 ajuste: sincroniza governanca v0.1.15-rc2
+
+Issues corrigidas:
+- FT-106: github:jcempro/agents.md#13
+- FT-104: github:jcempro/agents.md#14
+- FT-105: github:jcempro/agents.md#14
