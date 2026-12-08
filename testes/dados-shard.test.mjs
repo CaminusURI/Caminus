@@ -25,7 +25,7 @@ test('seleciona a versão pelo envelope e preserva a entrada exclusivamente lite
   assert.equal(lerVersao(codificado), 'https://example.org/');
   assert.equal(lerVersao(codificado, '~EA'), null);
   assert.throws(() => ler(codificado, '~A'), TypeError);
-  assert.throws(() => lerDestinoShard(codificado, '~A', dados, banco), TypeError);
+  assert.throws(() => lerDestinoShard(codificado, '~A', { ...dados, aliases: undefined }, banco), TypeError);
   for (const dado of [['to.jcem', 3, 1, []], ['to.jcem', '2', 1, []],
     ['to.jcem', 2, 9, [['~A', '0!a']]], ['outro', 2, 1, [['~A', '0!a']]],
     ['to.jcem', 2, 1, []], [...codificado, 'autor']]) {

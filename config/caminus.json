@@ -11,7 +11,18 @@
     "versaoLiteral": 1,
     "versaoCanonizacao": 1,
     "limiteBuildBytes": 16384,
-    "limiteLeituraBytes": 32768
+    "limiteLeituraBytes": 32768,
+    "aliases": {
+      "versao": 2,
+      "limiteDestinosBytes": 32768,
+      "prefixos": { "0": "https://", "1": "http://", "2": "https://www.", "3": "http://www." },
+      "segmentos": {
+        "a": "github.com/", "b": "youtube.com/watch?v=", "c": "youtu.be/",
+        "d": "wikipedia.org/wiki/", "e": ".com/", "f": ".org/", "g": ".net/",
+        "h": "/articles/", "i": "/blog/", "j": "/posts/",
+        "k": "?utm_source=", "l": "&utm_medium="
+      }
+    }
   },
   "manual": {
     "arquivo": "data.json",

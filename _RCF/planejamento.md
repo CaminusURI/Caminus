@@ -174,6 +174,8 @@ O codec de produto foi revalidado em 08/12/2026 no commit `100f0eb` com as mesma
 
 ### Comparação física do mesmo DEFLATE
 
+A 404 compilada com o leitor e a tabela de aliases ocupa 41.393 bytes, contra 38.609 bytes antes da ativação do perfil. O acréscimo de 2.784 bytes incide na transferência fria do documento sem compressão HTTP. O teste local em Chromium confirmou um GET de dados em cada rota ensaiada (shard com aliases e diretório manual). Esta medição antecede a inclusão de um leitor DEFLATE no bundle.
+
 Na mesma amostra de 919 URLs, com os mesmos digests e a mesma distribuição acima, o JSON completo com aliases de cada shard foi compactado separadamente em DEFLATE raw nível 6. Comparamos os bytes binários com **exatamente o mesmo bloco** codificado em Base64 dentro de uma string JSON mínima, sem campos adicionais. Todas as expansões recuperaram os bytes de entrada. Totais de arquivo, sem cabeçalhos HTTP, dicionário comum ou leitor:
 
 | Fonte e ocupação | JSON direto com aliases | DEFLATE binário | Mesmo DEFLATE em string JSON Base64 |

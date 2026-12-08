@@ -8,6 +8,7 @@ import { DadosInvalidos, resolverRotaLiteral, resolverTentativa } from '../produ
 const perfil = JSON.parse(readFileSync(new URL('../config/caminus.json', import.meta.url), 'utf8'));
 const destino = 'https://example.org/a%2Fb?x=1&x=2#';
 const envelope = (...registros) => JSON.stringify(['to.jcem', 1, 1, registros]);
+const comAliases = (...registros) => JSON.stringify(['to.jcem', 2, 1, registros]);
 
 test('resolve ambas as modalidades pelo HTTP real e conta as consultas por tentativa', async t => {
   const pedidos = [];
@@ -37,6 +38,10 @@ test('resolve ambas as modalidades pelo HTTP real e conta as consultas por tenta
     ['/Guia/', manual, 200, 'application/json', envelope(['guia', destino]), { estado: 'destino', destino }],
     ['/guia', manual, 200, 'text/plain', envelope(['guia', destino]), { estado: 'destino', destino }],
     ['/~A', shard, 200, 'application/json', envelope(['~A', destino]), { estado: 'destino', destino }],
+    ['/~A', shard, 200, 'application/json', comAliases(['~A', '0example!fa%2Fb?x=1&x=2#']), { estado: 'destino', destino }],
+    ['/~EA', shard, 200, 'application/json', comAliases(['~A', '0example!fguia#']), { estado: 'codigo-ausente' }],
+    ['/~A', shard, 200, 'application/json', comAliases(['~A', '0example!fguia#'], ['~EA', '0!z']), TypeError],
+    ['/guia', manual, 200, 'application/json', comAliases(['guia', '0example!fguia#']), TypeError],
     ['/~EA', shard, 200, 'application/json', envelope(['~A', destino]), { estado: 'codigo-ausente' }],
     ['/guia/', manual, 404, 'text/plain', pagina, { estado: 'ausente', status: 404, pagina: 'projeto' }],
     ['/~A', shard, 410, 'text/plain', '', { estado: 'ausente', status: 410, pagina: null }],
