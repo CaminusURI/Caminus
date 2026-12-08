@@ -1,8 +1,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { inflateSync } from 'node:zlib';
-import { deflate } from 'pako';
+import { deflateSync, inflateSync } from 'node:zlib';
 import { codificarPosicional } from '../src/codigo-posicional.ts';
 import { lerDestinoShard } from '../src/dados-shard.ts';
 import { canonizarDestino } from '../src/destino.ts';
@@ -55,7 +54,7 @@ function medir(urls, quantidade) {
       esperados.delete(codigo);
     }
     const secao = Buffer.from(JSON.stringify(envelope[3].map(([, url]) => url)));
-    secaoUrlsBytes += zlib ? deflate(secao, { level: 6 }).length : secao.length;
+    secaoUrlsBytes += zlib ? deflateSync(secao, { level: 6 }).length : secao.length;
     arquivosBytes += arquivo.length;
     if (zlib) compactados++;
     if (envelope[1] === dados.aliases.versao) comAliases++;
