@@ -1,5 +1,11 @@
 # Implementação em andamento
 
+## Validação da instalação RevezorAÍ 1b7f33b
+
+A ponte, o servidor, a política de delegação e o executor instalados coincidiram por SHA-256, após normalização de CRLF, com `1b7f33b02724b5881bcc9ccf347107f3f8beab53`. No Caminus, o README continha o badge correto e a CI executava a suíte, sem um teste permanente para o caminho da imagem. O supervisor despachou uma única edição para o Worker, job `2d46960d-6241-4abf-b2de-f95476292e4b`, na revisão limpa `06ddb49`. O alvo exclusivo era `_i.caminus/testes/links-documentacao.test.mjs`, com `finish_after_validation`, `expect_changes`, commit do supervisor e literais obrigatórios no comando autorizado.
+
+O histórico registra uma leitura de `README.md` e uma de `.github/workflows/blindagem.yml`, ambas no passo 1. O Worker propôs quatro gravações. Nos passos 2 e 4, o provedor rejeitou a falta de `blindagem.yml/badge.svg`. Nos passos 3 e 5, bloqueou a repetição da estratégia. A execução durou 786.606 ms. Nenhuma gravação foi aceita. O controle positivo usaria o README real; o negativo trocaria a imagem para `ci.yml` em memória, mantendo o link clicável correto e a URL boa em texto avulso. Ambos ficaram sem execução. A árvore reportada ao término e a consulta independente estavam limpas. A revisão Q8S 1/10 foi registrada na revisão 1 com o recibo da única consulta de resultado. A guarda de literais foi observada; a edição, a cobertura permanente e o aceite funcional do Worker continuam pendentes.
+
 ## Apresentação institucional e documentação
 
 O LocalWorker editou o README no job `28b2f727-7389-4883-b30b-f3e8ebbd5aa3`. O verificador saiu com código 1 pela ausência do badge de CI. A revisão encontrou também instrução de instalação por npm e exemplos de nomes de shards incompatíveis com a entrega. Q8S registrada em 3/10. O supervisor aproveitou o exemplo e os links corretos, corrigiu a instalação e conferiu os dois badges e o download por HTTP. O símbolo do README e a paisagem institucional são capturas da interface de processamento aprovada.
