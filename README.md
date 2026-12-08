@@ -1,29 +1,25 @@
 # Caminus
 
-Caminus é um projeto de encurtador de URLs em HTML e JavaScript, sem servidor de aplicação. O nome oficial, escolhido pela associação com caminhos até um destino, foi confirmado pelo desenvolvedor em 8 de dezembro de 2026. [Fundamento e especificação](RCF.md)
+[![Build e testes do Caminus](https://github.com/JeanCarloEM/Caminus/actions/workflows/blindagem.yml/badge.svg?branch=main)](https://github.com/JeanCarloEM/Caminus/actions/workflows/blindagem.yml) [![Release do produto](https://img.shields.io/github/v/release/JeanCarloEM/Caminus?label=release)](https://github.com/JeanCarloEM/Caminus/releases/latest)
 
-O resolvedor abre códigos manuais e distribuídos. Para cadastrar manualmente o código `guia/inicio`, publique o arquivo de dados em `/guia/inicio/data.json` com a URL canônica escrita por extenso. Uma pasta intermediária sem JSON reserva o caminho enquanto contiver filhos. Os códigos automáticos usam arquivos compartilhados chamados *shards*. A 404 lê o JSON de cada shard diretamente ou após expandir DEFLATE com enquadramento zlib. O destino pode estar por extenso ou com aliases. Em ambas as modalidades, o resolvedor localiza o destino com um GET de dados.
+Caminus é um encurtador de URLs para quem publica um site estático e quer manter seus links no próprio domínio. O navegador encontra o destino com um único GET de dados. O site pode ser hospedado no GitHub Pages ou em outro host que sirva uma página 404 personalizada na URI solicitada.
 
-As fontes, ferramentas e saídas de build ficam sob `_i.caminus/`, e as normas sob `_i.rcf/`. O prefixo reservado contém um ponto, proibido em códigos. Os shards são publicados sob `/_i.s/`. A pasta manual `meu_guia/` e o código de banco `~D_` continuam válidos. Rode `npm run verificar:raiz` para conferir a estrutura do checkout.
+- **Cadastros manuais** usam nomes legíveis, como `/guia/inicio/`. O arquivo `guia/inicio/data.json` guarda o destino por extenso e pode ser editado junto com o site.
+- **Códigos distribuídos** compartilham arquivos chamados *shards*. O código determina qual arquivo consultar. O leitor de JSON e DEFLATE faz parte da própria `404.html`.
+- **Distribuição autônoma.** O pacote contém os arquivos públicos para hospedar o resolvedor. TypeScript, Sass e Node.js são usados durante o desenvolvimento.
 
-Consulte o [formato de cadastro manual](_i.rcf/arquitetura/dados.md#arquivo-de-cadastro-manual), as [regras de gestão](_i.rcf/operacao/cadastros.md) e os [critérios de aceite](_i.rcf/verificacao.md).
+## Instalação
 
-As prévias visuais permitem avaliar [processamento](_i.caminus/prototipos/interfaces/processamento.html), [erro](_i.caminus/prototipos/interfaces/404.model.html) e [orientação sem JavaScript](_i.caminus/prototipos/interfaces/noscript.html). A [404 autocontida de avaliação](_i.caminus/prototipos/interfaces/404.html) também abre com JavaScript desativado.
+Baixe o [pacote da versão 0.1.0](https://github.com/JeanCarloEM/Caminus/releases/download/v0.1.0/caminus-0.1.0.tar.gz), extraia-o na raiz publicada do domínio e configure o host para servir `404.html` nas rotas ausentes, preservando o endereço no navegador. Os hashes do pacote e dos arquivos acompanham as [notas da versão](https://github.com/JeanCarloEM/Caminus/releases/tag/v0.1.0).
 
-Estes comandos geram a 404 com o resolvedor real a partir da raiz do repositório.
+Para criar o primeiro link, publique `guia/inicio/data.json` com o registro abaixo. Ao abrir `/guia/inicio/`, o navegador buscará esse arquivo e seguirá para o repositório do Caminus.
 
-```sh
-npm ci --prefix _i.caminus/prototipos/interfaces
-npm ci --prefix _i.caminus/produto
-npm run build
+```json
+["to.jcem",1,1,[["guia/inicio","https://github.com/JeanCarloEM/Caminus"]]]
 ```
 
-O build escreve `_i.caminus/dist/produto/404.html` com o JavaScript, o CSS e as traduções incorporados. Cada recompilação lê as fontes editáveis das três interfaces. A gestão de cadastros por Issues segue em implementação.
+## Documentação
 
-Para hospedar o produto em outro repositório, extraia `caminus-X.Y.Z.tar.gz` na raiz publicada. Configure o host para servir `404.html` nas rotas ausentes preservando a URI solicitada. Mantenha o índice, os diretórios manuais e os shards da revisão nas posições em que foram extraídos. As notas de release incluem os hashes para conferência.
+[Instalar e usar](_i.caminus/docs/uso/instalacao.md) · [Desenvolver e publicar](_i.caminus/docs/tecnica/arquitetura.md) · [RCF do Caminus](RCF.md)
 
-Com o GitHub CLI autenticado, `npm run publish` publica a revisão no Pages e acompanha a conferência da 404 no domínio. Em uma árvore limpa, `npm run release -- produto X.Y.Z` solicita a distribuição do pacote para a versão estável indicada. Acrescente `--dry-run` para conferir a versão e o nome do arquivo sem publicar.
-
-Para editar, abra `_i.caminus/prototipos/interfaces/`. Os arquivos `404.model.html` e `noscript.html` podem ser abertos diretamente no navegador. Edite as interações em `previa.ts` e os estilos em `visual.scss`. Use `npm ci` e `npm run build` nesse diretório para reproduzir os artefatos. Durante a edição, `npm run watch` recompila as fontes a cada alteração.
-
-Autoria de JeanCarloEM. Licença MPL 2.0. [Autor](https://www.jeancarloem.com) · [Licença](LICENSE.md) · [Repositório](https://github.com/JeanCarloEM/to.jcem) · [Releases](https://github.com/JeanCarloEM/to.jcem/releases)
+Autoria de [JeanCarloEM](https://www.jeancarloem.com). Distribuído sob a [Mozilla Public License 2.0](LICENSE.md).

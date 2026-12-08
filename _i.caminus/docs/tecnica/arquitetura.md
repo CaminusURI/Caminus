@@ -1,0 +1,35 @@
+# Arquitetura e operação
+
+O Caminus usa a página de erro da hospedagem como ponto de entrada para links curtos. Em uma visita a uma rota válida, o host entrega o `404.html` preservando a URI. O resolvedor classifica o caminho no navegador, deriva o nome do arquivo na mesma origem e consulta seus dados. Depois de validar o registro e o destino, inicia a navegação. A entrega do HTML e a navegação final são operações distintas do GET de dados.
+
+| Rota de exemplo | Arquivo consultado no perfil inicial | Como o destino é localizado |
+| --- | --- | --- |
+| `/guia/inicio/` | `/guia/inicio/data.json` | A pasta e o código do registro devem coincidir. |
+| `/~A` | `/_i.s/p1/0/0.json` | O identificador determina o shard; o leitor busca o registro correspondente dentro dele. |
+
+Os shards agrupam destinos para equilibrar o tamanho do download e a quantidade de arquivos. Podem conter JSON compacto ou seus bytes comprimidos com DEFLATE no formato zlib. O JavaScript da 404 inclui o leitor necessário para ambientes sem descompactação nativa. O navegador recupera a URL canônica completa antes de navegar. O pacote público contém apenas os dados necessários ao redirecionamento. A gramática do perfil, a expansão de aliases e os limites de leitura estão nos [contratos de rota](../../../_i.rcf/arquitetura/rotas.md) e [de dados](../../../_i.rcf/arquitetura/dados.md).
+
+## Trabalhar no checkout
+
+Use Node.js 24, a versão usada pelo CI. Na raiz do checkout, instale as dependências das ferramentas e compile:
+
+```sh
+npm ci --prefix _i.caminus/produto
+npm ci --prefix _i.caminus/prototipos/interfaces
+npm run build
+node --test _i.caminus/testes/*.test.mjs
+```
+
+O compilador lê as fontes TypeScript e SCSS e os modelos de interface. Os arquivos `404.model.html` e `noscript.html` em `_i.caminus/prototipos/interfaces/` podem ser editados e visualizados separadamente. O build incorpora os fragmentos, o JavaScript, o CSS e as traduções em `_i.caminus/dist/produto/404.html`.
+
+## Preparar os dados e a publicação
+
+O perfil está em `_i.caminus/config/caminus.json`; as fontes de montagem estão em `_i.caminus/config/estrutura.json`. Coloque os arquivos manuais na raiz indicada em `fontesProduto.manual` e mantenha os registros do banco na fonte indicada em `fontesProduto.banco`. O construtor valida os dados e deriva os caminhos dos shards antes da publicação. Os espaços internos têm prefixo reservado com ponto. Consulte o [formato de cadastro manual](../../produto/dados/manual/README.md).
+
+Com o GitHub CLI autenticado e permissão no repositório, `npm run publish` despacha o workflow do Pages para o SHA atual e acompanha sua conclusão. O workflow de release é separado. Em uma árvore limpa, `npm run release -- produto X.Y.Z --dry-run` verifica o nome do pacote. Retire `--dry-run` para solicitar a publicação da versão. O workflow compara o arquivo extraído com a montagem de referência, testa o resolvedor e publica o tar com seus hashes.
+
+## Diagnosticar uma resolução
+
+Nas ferramentas de rede do navegador, confira a requisição inicial da rota, a consulta ao JSON ou shard e a navegação final. Uma página HTML devolvida no lugar dos dados, destino incompatível ou código ausente encerra a tentativa na interface de erro. A política de laços impede voltar ao próprio resolvedor. Os comportamentos de erro e as mensagens têm [contrato próprio](../../../_i.rcf/arquitetura/resolvedor.md).
+
+[Guia de instalação](../uso/instalacao.md) · [RCF do Caminus](../../../RCF.md) · [Publicação e documentação](../../../_i.rcf/operacao/publicacao.md)
