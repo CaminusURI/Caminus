@@ -165,7 +165,7 @@ type Release = {
 const releases: Release[] = JSON.parse(
   execFileSync(
     'gh',
-    ['api', '--paginate', '--slurp', 'repos/JeanCarloEM/Caminus/releases'],
+    ['api', '--paginate', '--slurp', 'repos' + new URL(repositorio).pathname + '/releases'],
     { cwd: raiz, encoding: 'utf8' },
   ),
 ).flat();

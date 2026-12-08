@@ -1,4 +1,4 @@
-const repo = 'https://github.com/JeanCarloEM/Caminus';
+const repo = 'https://github.com/CaminusURI/Caminus';
 export const repositorio = repo;
 export const escapar = (valor: string) =>
   valor.replace(
