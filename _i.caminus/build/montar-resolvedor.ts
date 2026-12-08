@@ -1,5 +1,5 @@
 import { execFile } from 'node:child_process';
-import { mkdir, readFile, realpath, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, realpath, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
@@ -12,6 +12,17 @@ import estrutura from '../config/estrutura.json' with { type: 'json' };
 const executar = promisify(execFile);
 const compilador = fileURLToPath(new URL('../prototipos/interfaces/compilar.mjs', import.meta.url));
 const configuracao = new URL('../config/caminus.json', import.meta.url);
+
+/** Monta as fontes versionadas desta revisão em um estágio privado já criado. */
+export async function montarProdutoConfigurado(estagio: string): Promise<number> {
+  if ((await readdir(estagio)).length) throw new Error('O estágio de montagem deve estar vazio.');
+  const fontes = estrutura.fontesProduto;
+  const banco = new URL('../' + fontes.banco, import.meta.url);
+  const manual = fileURLToPath(new URL('../' + fontes.manual, import.meta.url));
+  const registros = JSON.parse(await readFile(banco, 'utf8'));
+  if (!Array.isArray(registros)) throw new TypeError('O banco deve ser uma lista de registros.');
+  return montarResolvedorNoEstagio(estagio, registros, manual);
+}
 
 /** O chamador publica somente um estágio cuja montagem terminou com sucesso. */
 export async function montarResolvedorNoEstagio(
