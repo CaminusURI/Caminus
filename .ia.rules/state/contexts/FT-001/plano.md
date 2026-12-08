@@ -164,3 +164,15 @@ Na última medição havia 27 threads, 7.322.058.752 bytes de RAM disponível e 
 A supervisão separou a identificação das bases da classificação dos seus caminhos. O módulo montagens.ts converte a URL em caminhos relativos à publicação por origem atual e aliases fornecidos. Confere fronteira de segmento, portas e ponto DNS terminal e preserva os escapes do caminho. O mesmo endereço pode estar em mais de uma base configurada. Os 112 testes passaram em Node 22 e 24 e a verificação TypeScript estrita passou. No Chromium 148.0.7778.96 um alias de subpasta sob HTTP com porta padrão e ponto DNS terminal reproduziu o caminho esperado; uma subpasta vizinha e uma porta divergente ficaram fora; o caminho com %2F foi preservado. O ensaio usou aliases de teste.
 
 A próxima unidade fica restrita à classificação do caminho já relativo à publicação dentro de rotas.ts, com os auxiliares e tipos do próprio arquivo. A conexão entre essa classificação, a página atual e a navegação continua pendente. Esta entrega ainda não habilita redirecionamento.
+
+### Unidade 4 · bloqueio de laços no resolvedor literal
+
+O job 56339519-d598-40f6-993e-104210ec28e3 leu rotas.ts, shard.ts e codigo-manual.ts. Terminou em WORKER_INCOMPLETE no passo 5, após 444.567 ms. As quatro últimas ações repetiram leituras já concluídas. O Git determinístico e o diff local mostraram main limpa em cf27130 e a ausência de caminhoDoResolvedor. Q8S 2/10, revisão 1.
+
+A medição final registrou 27 threads, 7.604.817.920 bytes de RAM disponível e 3.113 MiB livres na GPU. A compactação passou de 17.570 a 14.474 tokens numa janela de 24.576. Restringir a edição a uma função em arquivo existente não evitou o bloqueio por repetição. A causa interna das releituras permanece desconhecida. A consulta na fonte retornou zero Issues acessíveis e o índice de decisões recusadas estava ausente.
+
+A supervisão separou a identificação de caminhos pela gramática existente da comparação com as bases já verificadas. O ponto de entrada literal aplica a decisão antes de oferecer a URL ao chamador. A consulta de gestão do Pages retornou o domínio caminus.jcem.pro. Uma consulta HEAD de verificação ao endereço padrão https://jeancarloem.github.io/Caminus/ recebeu 301 com Location http://caminus.jcem.pro/. Esses dois endereços-base constam na configuração central; essa verificação de implantação não faz parte da resolução no cliente.
+
+Os 114 testes passaram em Node 22 e 24 e o TypeScript passou em modo estrito. O ensaio HTTP local verificou um único GET também quando o registro manual retorna à própria rota e quando o shard aponta para dados de um alias. No Chromium 148.0.7778.96, com Fetch controlado, o ponto de entrada bloqueou os três destinos locais vedados e devolveu a raiz institucional e a URL integral de um PDF com query e fragmento. A navegação real em location.replace e a recuperação da interface ainda exigem integração.
+
+O próximo despacho isola o prazo total de uma tentativa com relógio monotônico, sinal de cancelamento e interrupção do processamento que ultrapasse o prazo. É uma unidade independente do roteamento e da interpretação das respostas.

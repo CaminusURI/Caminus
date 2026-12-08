@@ -24,6 +24,7 @@ test('resolve ambas as modalidades pelo HTTP real e conta as consultas por tenta
     servidor.closeAllConnections();
   }));
   const origem = 'http://127.0.0.1:' + servidor.address().port;
+  const montagem = { ...perfil, aliasesPublicacao: ['https://pages.example/projeto/'] };
   const shard = '/_s/p1/0/0.json';
   const manual = '/guia/data.json';
   const pagina = '<html>' + perfil.resolvedor.marcador404;
@@ -44,10 +45,12 @@ test('resolve ambas as modalidades pelo HTTP real e conta as consultas por tenta
     ['/guia', manual, 200, 'application/json', '{', TypeError],
     ['/guia', manual, 200, 'application/json', envelope(['outro', destino]), TypeError],
     ['/~A', shard, 200, 'application/json', envelope(['~A', destino], ['~B', destino]), TypeError],
+    ['/guia', manual, 200, 'application/json', envelope(['guia', origem + '/Guia/?x#y']), TypeError],
+    ['/~A', shard, 200, 'application/json', envelope(['~A', 'https://pages.example/projeto/guia/data.json']), TypeError],
   ]) {
     resposta = { status, tipo, corpo };
     const antes = pedidos.length;
-    const resultado = resolverRotaLiteral(caminho, origem, sinal, perfil);
+    const resultado = resolverRotaLiteral(caminho, origem, sinal, montagem);
     if (esperado === TypeError) await assert.rejects(resultado, TypeError);
     else assert.deepEqual(await resultado, esperado);
     assert.deepEqual(pedidos.slice(antes), [['GET', arquivo]]);

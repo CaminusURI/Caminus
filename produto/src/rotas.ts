@@ -39,6 +39,17 @@ export function classificarRota(pathname: string, perfil: PerfilRotas): Rota | n
   return { modalidade: 'manual', codigo, arquivo: base + codigo + '/' + perfil.manual.arquivo };
 }
 
+/** Recebe um caminho já relativo à base pública e identifica o resolvedor e seus dados. */
+export function caminhoDoResolvedor(caminho: string, perfil: PerfilRotas): boolean {
+  const shards = '/' + perfil.banco.shard.raiz;
+  if (caminho === '/404.html' || caminho === shards || caminho.startsWith(shards + '/')) return true;
+  const relativo = { ...perfil, basePublica: '/' };
+  if (classificarRota(caminho, relativo)) return true;
+  const arquivo = '/' + perfil.manual.arquivo;
+  return caminho.endsWith(arquivo) &&
+    classificarRota(caminho.slice(0, -arquivo.length), relativo)?.modalidade === 'manual';
+}
+
 /** Extrai a grafia relativa à base e preserva a barra terminal para a classificação. */
 export function codigoNaBase(
   pathname: string, basePublica: string, prefixosInternos: readonly string[],

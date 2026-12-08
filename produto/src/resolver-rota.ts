@@ -3,10 +3,12 @@ import type { PerfilDadosLiterais } from './dados-literais.ts';
 import { lerDestinoManual } from './dados-manual.ts';
 import { lerDestinoShardLiteral } from './dados-shard.ts';
 import { interpretarJsonPublico } from './json-publico.ts';
+import { validarDestinoSemLaco } from './lacos.ts';
 import { examinarRespostaDados } from './resposta-dados.ts';
 import { classificarRota, type PerfilRotas } from './rotas.ts';
 
 export interface PerfilResolucao extends PerfilRotas {
+  aliasesPublicacao?: readonly string[];
   dados: PerfilDadosLiterais & { limiteLeituraBytes: number };
   resolvedor: { marcador404: string };
 }
@@ -25,5 +27,6 @@ export async function resolverRotaLiteral(pathname: string, origem: string, sina
     ? lerDestinoManual(dado, rota.codigo, perfil.dados)
     : lerDestinoShardLiteral(dado, rota.codigo, perfil.dados, perfil.banco);
   if (destino === null) return { estado: 'codigo-ausente' } as const;
-  return { estado: 'destino', destino } as const;
+  const seguro = validarDestinoSemLaco(destino, new URL(pathname, origem).href, perfil, perfil.aliasesPublicacao ?? []);
+  return { estado: 'destino', destino: seguro } as const;
 }
