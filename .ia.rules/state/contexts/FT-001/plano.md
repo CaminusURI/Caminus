@@ -48,3 +48,11 @@ A próxima unidade implementa a leitura posicional canônica usando o alfabeto e
 O retorno do LocalWorker comprovou a execução de `aceite_leitura` e uma alteração em `produto/src/codigo-posicional.ts`, sem commit do Worker. A supervisão conferiu por cálculo independente os 4.096 primeiros valores, o máximo de 64 bits e o primeiro excedente. A entrega rejeitava um zero válido quando seu símbolo ocupava duas unidades UTF-16. Também duplicava a validação do alfabeto e copiava o código inteiro antes de testar o limite. Q8S 7/10, revisão 1.
 
 A supervisão corrigiu a comparação do zero por ponto de código, passou a iterar a string diretamente e compartilhou o mapa de dígitos entre escrita e leitura. Os 54 testes passaram em Node 22 e 24 e a verificação TypeScript estrita passou. A próxima unidade usa o valor decodificado para determinar o caminho público do shard.
+
+### Unidade 2 · perfil inicial dos shards
+
+Na tentativa de entregar o perfil e a função juntos, o Worker consultou a norma e o código posicional, tentou o comando de aceite e voltou a ler arquivos já inspecionados. O comando foi recusado por pré-condição. O Git determinístico de 8 de dezembro de 2026 às 07:30:47 UTC e a inspeção local confirmaram a árvore limpa e os dois arquivos ausentes. Q8S 2/10, revisão 1. A exploração identificou o perfil normativo e a função posicional já disponível.
+
+O encerramento foi `WORKER_INCOMPLETE` na etapa 12, após 16 min 51 s e quatro ações consecutivas sem progresso. A última medição registrou 27 threads, 7.608.516.608 bytes de RAM disponível e 3.089 MiB livres na GPU. A compactação anterior reduziu o contexto de 27.955 para 24.594 tokens em uma janela de 32.768. A causa interna da pré-condição não foi registrada. A hipótese é que o Worker tentou validar antes de escrever. Os dados disponíveis não demonstram esgotamento de recursos nem defeito da instalação. A fonte retornou zero Issues acessíveis e não tinha índice de recusas.
+
+A supervisão transcreveu o perfil `p1` do RCF em `config/caminus.json`. A retomada separa a função em um único arquivo novo e fornece uma suíte com caminhos esperados independentes. A publicação do resolvedor e o esquema completo da configuração seguem nas unidades de integração.

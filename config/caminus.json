@@ -1,0 +1,11 @@
+{
+  "banco": {
+    "shard": {
+      "raiz": "_s",
+      "layout": "p1",
+      "buckets": 256,
+      "digitos": "0123456789abcdef",
+      "extensao": "json"
+    }
+  }
+}
