@@ -42,5 +42,5 @@ try {
   if (await expandir(vazio, 0) !== '') throw new Error('Fluxo vazio divergente');
   saida.textContent = 'Validado';
 } catch (erro) { saida.textContent = String(erro); }
-finally { await fetch('/streams-concluido', { method: 'POST' }); }
+finally { await fetch('/streams-concluido', { method: 'POST', body: saida.textContent }); }
 </script>
