@@ -7,7 +7,8 @@ import { codificarPosicional } from '../src/codigo-posicional.ts';
 import { lerDestinoShard } from '../src/dados-shard.ts';
 import { canonizarDestino } from '../src/destino.ts';
 import { expandirZlib } from '../src/expandir-zlib.ts';
-import { gerarArquivoShard } from '../src/gerar-arquivo-shard.ts';
+import { distribuirShards } from '../src/distribuir-shards.ts';
+import { arquivoDoCodigoBanco } from '../src/rotas.ts';
 
 const { dados, banco } = JSON.parse(readFileSync(new URL('../../config/caminus.json', import.meta.url)));
 const { prefixos, segmentos } = dados.aliases;
@@ -34,26 +35,32 @@ async function hackerNews() {
 }
 
 function medir(urls, quantidade) {
-  const grupos = Array.from({ length: quantidade }, () => []);
-  urls.forEach((url, i) => {
+  const registros = urls.map((url, i) => {
     const bucket = i % quantidade;
     const valor = BigInt(banco.shard.buckets * Math.floor(i / quantidade) + bucket);
-    grupos[bucket].push([banco.prefixo + codificarPosicional(valor, [...banco.alfabeto], BigInt(banco.maximo)), url]);
+    return [banco.prefixo + codificarPosicional(valor, [...banco.alfabeto], BigInt(banco.maximo)), url];
   });
+  const esperados = new Map(registros);
+  const arquivos = distribuirShards(registros, dados, banco);
   let arquivosBytes = 0, secaoUrlsBytes = 0, compactados = 0, comAliases = 0;
-  for (const registros of grupos.filter(grupo => grupo.length)) {
-    const arquivo = gerarArquivoShard(registros, dados, banco);
+  for (const [caminho, arquivo] of arquivos) {
     const zlib = arquivo[0] !== 0x5b; // JSON compacto produzido pelo gerador inicia com '['.
     const json = zlib ? expandirZlib(arquivo, dados.limiteLeituraBytes) : arquivo;
     if (zlib) assert.deepEqual(Buffer.from(json), inflateSync(arquivo, { maxOutputLength: dados.limiteBuildBytes }));
     const envelope = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(json));
-    for (const [codigo, url] of registros) assert.equal(lerDestinoShard(envelope, codigo, dados, banco), url);
+    for (const [codigo] of envelope[3]) {
+      assert.equal(arquivoDoCodigoBanco(codigo, banco), caminho);
+      assert.ok(esperados.has(codigo));
+      assert.equal(lerDestinoShard(envelope, codigo, dados, banco), esperados.get(codigo));
+      esperados.delete(codigo);
+    }
     const secao = Buffer.from(JSON.stringify(envelope[3].map(([, url]) => url)));
     secaoUrlsBytes += zlib ? deflate(secao, { level: 6 }).length : secao.length;
     arquivosBytes += arquivo.length;
     if (zlib) compactados++;
     if (envelope[1] === dados.aliases.versao) comAliases++;
   }
+  assert.equal(esperados.size, 0);
   const originais = urls.reduce((n, url) => n + Buffer.byteLength(url), 0);
   const tabelaBytes = comAliases ? tabela : 0;
   const reducaoPercentual = 100 * (1 - (secaoUrlsBytes + tabelaBytes) / originais);

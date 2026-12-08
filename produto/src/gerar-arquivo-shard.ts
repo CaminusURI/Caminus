@@ -5,10 +5,12 @@ import { escolherArquivoShard } from './escolher-arquivo-shard.ts';
 import type { PerfilBanco } from './rotas.ts';
 import { serializarShard } from './serializar-shard.ts';
 
+export type PerfilGeracaoShard = PerfilDadosShard & { aliases: PerfilAliases; limiteBuildBytes: number };
+
 /** Gera os bytes de um shard completo antes da publicação. */
 export function gerarArquivoShard(
   registros: readonly (readonly [string, string])[],
-  perfil: PerfilDadosShard & { aliases: PerfilAliases; limiteBuildBytes: number },
+  perfil: PerfilGeracaoShard,
   banco: PerfilBanco,
 ): Uint8Array {
   const candidatos = serializarShard(registros, perfil, banco);
