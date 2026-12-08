@@ -1,0 +1,1 @@
+Leia a governaça. Utilize a integração com localworker; você é o supervisor. Aprovo o visual das três interfaces. Pode seguir com a integração ao resolvedor de produção, mantendo o 404.html autocontido e o 404.model.html e o noscript.html como fontes editáveis. Implemente o projeto integralmente utilizando o localworker.

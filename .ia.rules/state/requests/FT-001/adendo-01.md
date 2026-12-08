@@ -1,0 +1,1 @@
+Aprovei o hook e retomei este chat. Verifique o vínculo de supervisor e prossiga com a implementação integral do Caminus pelo LocalWorker, mantendo o 404.html autocontido e o 404.model.html e o noscript.html como fontes editáveis.

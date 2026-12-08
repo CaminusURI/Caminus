@@ -1,0 +1,1 @@
+a casa evolução, por menor que seja, mantenha a árvore do git limpa, faça comiit e push 
