@@ -199,3 +199,16 @@ O serializador gerou os dois JSONs para os mesmos digests e partições acima. E
 | Hacker News | 256 | 37.714 | 31.548 | 32.633 | 29.401 | 28.916 | 103 / 153 |
 
 Os candidatos escolhidos usaram aliases em todas as linhas. Houve 1.838 verificações de resolução, uma para cada uma das 919 URLs em cada ocupação. Os totais cobrem arquivos de dados inteiros e excluem o custo da 404. O enquadramento zlib entra como candidato ao ensaio em JavaScript. O aceite no navegador precisa verificar integridade, limite de expansão, transferência e a meta específica da seção de URLs.
+
+### Medição do gerador JavaScript
+
+O gerador usa pako 3.0.3, fixado no pacote do produto, com DEFLATE nível 6 e enquadramento zlib. Em 08/12/2026 reproduziu os digests das amostras, as contagens de arquivos diretos e compactados e os quatro totais de bytes escolhidos da tabela anterior. O ensaio recuperou os 1.838 destinos com o leitor de dados do produto e uma expansão independente em Node. Para repetir, execute `npm ci --prefix produto` e `node --experimental-strip-types produto/ensaios/medir-shards.mjs`. [Biblioteca de compressão](https://github.com/nodeca/pako)
+
+| Fonte e ocupação | URLs originais (B) | Seção de URLs na representação escolhida (B) | Tabela compartilhada (B) | Redução |
+| --- | ---: | ---: | ---: | ---: |
+| Encurtador, 12 shards | 32.804 | 16.938 | 276 | 47,52% |
+| Hacker News, 12 shards | 28.212 | 14.177 | 276 | 48,77% |
+| Encurtador, 256 shards | 32.804 | 26.868 | 276 | 17,25% |
+| Hacker News, 256 shards | 28.212 | 21.859 | 276 | 21,54% |
+
+A seção isolada é o array JSON compacto dos valores de URL, na ordem do arquivo. Ela recebe o mesmo tratamento físico do shard escolhido. O cálculo cobra a tabela uma vez por fonte e ocupação. A referência de primeiro acesso continua sendo o HTML de 41.393 bytes para o perfil de aliases, com o leitor binário ainda por incorporar. A baixa ocupação limita a repetição dentro de cada arquivo e aumenta o custo relativo do enquadramento. A meta de 40% para o gerador passou nas duas amostras densas e ficou abaixo do exigido nas duas esparsas.

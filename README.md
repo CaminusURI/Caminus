@@ -2,7 +2,7 @@
 
 Caminus é um projeto de encurtador de URLs em HTML e JavaScript, sem servidor de aplicação. O nome oficial, escolhido pela associação com caminhos até um destino, foi confirmado pelo desenvolvedor em 8 de dezembro de 2026. [Fundamento e especificação](RCF.md)
 
-O resolvedor abre códigos manuais e distribuídos com destino literal. Para cadastrar manualmente o código `guia/inicio`, publique o arquivo de dados em `/guia/inicio/data.json` com a URL canônica escrita por extenso. Uma pasta intermediária sem JSON reserva o caminho enquanto contiver filhos. Os códigos automáticos usam arquivos compartilhados chamados *shards*. Em ambas as modalidades, o resolvedor localiza o destino com um GET de dados.
+O resolvedor abre códigos manuais e distribuídos. Para cadastrar manualmente o código `guia/inicio`, publique o arquivo de dados em `/guia/inicio/data.json` com a URL canônica escrita por extenso. Uma pasta intermediária sem JSON reserva o caminho enquanto contiver filhos. Os códigos automáticos usam arquivos compartilhados chamados *shards*. A 404 lê shards em JSON com destinos literais ou com aliases. Em ambas as modalidades, o resolvedor localiza o destino com um GET de dados.
 
 Consulte o [formato de cadastro manual](_RCF/arquitetura/dados.md#arquivo-de-cadastro-manual), as [regras de gestão](_RCF/operacao/cadastros.md) e os [critérios de aceite](_RCF/verificacao.md).
 
@@ -12,6 +12,7 @@ Estes comandos geram a 404 com o resolvedor real a partir da raiz do repositóri
 
 ```sh
 npm ci --prefix prototipos/interfaces
+npm ci --prefix produto
 npm run build
 ```
 

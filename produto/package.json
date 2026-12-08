@@ -1,0 +1,8 @@
+{
+  "name": "caminus-produto",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "pako": "3.0.3"
+  }
+}
