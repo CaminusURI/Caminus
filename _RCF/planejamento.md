@@ -186,3 +186,16 @@ Na mesma amostra de 919 URLs, com os mesmos digests e a mesma distribuição aci
 | Hacker News, 256 shards esparsos | 31.548 B | 27.865 B | 38.000 B |
 
 O binário eliminou a expansão do Base64. O JSON direto ainda foi menor ou igual ao binário em 39 dos 256 shards esparsos do encurtador e em 43 dos 256 do Hacker News. O enquadramento binário exige MIME e identificação de versão testados no host. O enquadramento textual facilita o transporte por ferramentas JSON, mas mantém o conteúdo comprimido opaco e exige decodificar Base64. A recomendação aceita é priorizar o ensaio binário nos densos e preservar JSON direto como referência nos esparsos. A medição usou zlib em memória e verifica bytes, sem estabelecer o custo do leitor JS local, o pico de memória mobile ou a transferência fria da 404. Usar um leitor local sem API nativa no aceite de produto antes de ativar o perfil. O cadastro manual continua literal e fora dessa comparação.
+
+### Ensaio com o serializador do produto
+
+O serializador gerou os dois JSONs para os mesmos digests e partições acima. Em 08/12/2026, compararam-se quatro candidatos para cada shard: JSON literal, JSON com aliases e cada um desses dois JSONs em DEFLATE nível 6 com enquadramento zlib. A comparação usa o comprimento integral em bytes de cada arquivo. O ensaio escolheu o menor, priorizando JSON direto no empate, e conferiu os destinos com o leitor do produto após expandir os candidatos binários em Node.
+
+| Amostra | Shards | JSON literal (B) | JSON com aliases (B) | Literal em zlib (B) | Aliases em zlib (B) | Menor por arquivo, total (B) | Arquivos escolhidos: JSON / zlib |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Encurtador | 12 | 38.144 | 33.371 | 18.797 | 18.412 | 18.412 | 0 / 12 |
+| Encurtador | 256 | 41.987 | 37.214 | 36.424 | 33.930 | 33.527 | 73 / 183 |
+| Hacker News | 12 | 33.900 | 27.734 | 16.548 | 15.828 | 15.828 | 0 / 12 |
+| Hacker News | 256 | 37.714 | 31.548 | 32.633 | 29.401 | 28.916 | 103 / 153 |
+
+Os candidatos escolhidos usaram aliases em todas as linhas. Houve 1.838 verificações de resolução, uma para cada uma das 919 URLs em cada ocupação. Os totais cobrem arquivos de dados inteiros e excluem o custo da 404. O enquadramento zlib entra como candidato ao ensaio em JavaScript. O aceite no navegador precisa verificar integridade, limite de expansão, transferência e a meta específica da seção de URLs.
