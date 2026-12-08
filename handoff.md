@@ -1,5 +1,11 @@
 # Implementação em andamento
 
+## Primeiro release público do Caminus
+
+O [release v0.1.0](https://github.com/JeanCarloEM/Caminus/releases/tag/v0.1.0) distribui a revisão `2c9927ded269725fc5ee8407511b9fa441fac71c`. A [execução de montagem e distribuição](https://github.com/JeanCarloEM/Caminus/actions/runs/48173155569) concluiu as duas etapas. O [pacote publicado](https://github.com/JeanCarloEM/Caminus/releases/download/v0.1.0/caminus-0.1.0.tar.gz) tem 24.194 bytes e SHA-256 `6df89266bdde34f4924caabeea4d865e0471fe1c15e8b4abc0bf0d8b0cb9a119`. O download independente coincidiu com o digest do asset e com as notas do release. A extração em um novo repositório Git continha somente `index.html` e `404.html`, ambos com os hashes publicados.
+
+Chrome e Firefox seguiram os destinos da 404 extraída para as modalidades manual e distribuída, com um GET de dados por visita. Um segundo ensaio serviu exclusivamente os arquivos do repositório consumidor com a biblioteca padrão do Python. No Chrome, cadastrar e depois editar `guia/inicio/data.json` mudou o destino de `/um.html` para `/dois.html`. Um shard zlib em `/_i.s/p1/0/0.json` resolveu `/~A`. Remover o JSON encerrou a navegação na interface do Caminus. A rota reservada `/_i.invalido/` gerou zero GETs de dados. O servidor de teste entregou a 404 na URI original. O consumidor dispensou Node, npm e acesso ao checkout de origem.
+
 ## Conformidade da 404 e distribuição independente
 
 O workflow de release agora inicializa um repositório na extração do tar e chama o ensaio de navegação no Firefox antes do upload. O supervisor conferiu a posição da etapa no YAML e executou o ensaio no artefato do Pages já extraído, com saída zero. O novo despacho com um alvo e um verificador foi recusado antes da admissão porque o provedor não confirmou o vínculo com o turno. Não houve novo ID nem execução do Worker para essa edição.
