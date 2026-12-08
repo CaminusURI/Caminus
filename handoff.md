@@ -2,6 +2,8 @@
 
 ## Conformidade da 404 e distribuição independente
 
+O primeiro despacho real do Pages, `48166953066`, recebeu 404 temporário na consulta do ID e foi acompanhado separadamente. O tar do Actions tinha a 404 de 71.077 bytes. O domínio entregou 71.267 bytes, com a tag de script reescrita pelo Rocket Loader. A compilação passou a excluir o único script inline dessa transformação. Os nove testes do bundle passaram. O comando `npm run publish` publicou `764df26` na execução `48167576703`. Uma consulta independente ao domínio retornou HTTP 404 com os mesmos 71.098 bytes do produto, SHA-256 `447b3e7d6a2811e13af53c63712dfcffe3b7976aaba330cd60718502d952c5eb`. Esta é a verificação do Pages. O download do asset de GitHub Release continua pendente.
+
 O job `d5e3e29e-adeb-4638-b91e-fed9c6003214` parou na admissão com `NEEDS_SUPERVISOR`. A guarda indicou o predecessor `14b2460f`, enquanto o pedido citava `742b9dc8`. O recibo informa zero ações iniciadas. Não há seção de estado Git nesse retorno. A consulta direta mostrou somente o teste de acompanhamento preparado pelo supervisor. Q8S registrada em 0/10, sem aceite de edição ou teste pelo Worker.
 
 No job `742b9dc8-108c-467d-9f53-5aefa212347c` (instalação informada `40c58df`), o Worker leu, nesta ordem, o CLI (432 ms), o montador (420 ms) e o teste (431 ms), uma vez cada. A edição com caminho absoluto foi recusada e a edição relativa foi aplicada. O verificador saiu com código 1, com duas falhas antes da extração por referência a `demais` sem declaração. O Git registrou mudanças no CLI e no teste previamente preparado pelo supervisor. O job durou 544 s, com 15.583 de 24.576 tokens de contexto e zero compactações. Q8S registrada em 3/10. O aceite de edição e teste pelo próprio Worker segue pendente.
