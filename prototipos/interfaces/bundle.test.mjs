@@ -1,11 +1,46 @@
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
+import { mkdir, mkdtemp, readdir, rm, stat } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
 import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
 import { parse, serializeOuter } from 'parse5';
 
 const ler = nome => readFileSync(new URL(nome, import.meta.url), 'utf8');
 const html = ler('../../dist/produto/404.html');
 const perfil = JSON.parse(ler('../../config/caminus.json'));
+const compilador = fileURLToPath(new URL('compilar.mjs', import.meta.url));
+const compilar = (cwd, ...args) => execFileSync(process.execPath, [compilador, ...args], {
+  cwd, stdio: 'pipe', encoding: 'utf8',
+});
+
+test('o compilador aceita estágios existentes, preserva os bytes e exige uma saída nova', async t => {
+  const dir = await mkdtemp(join(tmpdir(), 'caminus-404-'));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const bytes = Buffer.from(html, 'utf8');
+  for (const pasta of ['relativo com espaços', join(dir, 'absoluto com espaços')]) {
+    const destino = resolve(dir, pasta);
+    await mkdir(destino);
+    compilar(dir, '--produto', '--estagio', pasta);
+    assert.deepEqual(await readdir(destino), ['404.html']);
+    assert.deepEqual(readFileSync(join(destino, '404.html')), bytes);
+  }
+  const existente = join(dir, 'relativo com espaços');
+  assert.throws(() => compilar(dir, '--produto', '--estagio', existente), /EEXIST/);
+  assert.deepEqual(readFileSync(join(existente, '404.html')), bytes);
+  assert.throws(() => compilar(dir, '--produto', '--estagio', 'ausente'), /ENOENT/);
+  await assert.rejects(stat(join(dir, 'ausente')), { code: 'ENOENT' });
+});
+
+test('argumentos incompletos, fora de ordem ou extras não iniciam a compilação', () => {
+  for (const args of [
+    ['--estagio', '.'], ['--produto', '--estagio'], ['--produto', '--estagio', '--produto'],
+    ['--produto', '--outra'], ['--produto', '--produto'], ['--produto', '--estagio', '.', 'extra'],
+    ['avulso'],
+  ]) assert.throws(() => compilar(undefined, ...args), /Uso: node compilar\.mjs/);
+});
 const atributo = (no, nome) => no.attrs?.find(a => a.name === nome)?.value;
 function elementos(no) {
   return [no, ...(no.content?.childNodes ?? no.childNodes ?? []).flatMap(elementos)];

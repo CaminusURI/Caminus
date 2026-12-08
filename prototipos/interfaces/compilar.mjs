@@ -1,4 +1,5 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parse, serializeOuter } from 'parse5';
 import * as sass from 'sass';
@@ -9,7 +10,16 @@ import { prepararModelo } from './modelo-produto.mjs';
 const local = name => new URL(name, import.meta.url);
 const read = name => readFile(local(name), 'utf8');
 const attr = (node, name) => node.attrs?.find(attribute => attribute.name === name)?.value;
-const produto = process.argv.includes('--produto');
+const argumentos = process.argv.slice(2);
+const [modo, opcao, estagio] = argumentos;
+const produto = modo === '--produto';
+const previa = argumentos.length === 0;
+const produtoPadrao = produto && argumentos.length === 1;
+const produtoNoEstagio = produto && opcao === '--estagio' && argumentos.length === 3 &&
+  estagio.length > 0 && !estagio.startsWith('-');
+if (!previa && !produtoPadrao && !produtoNoEstagio) {
+  throw new Error('Uso: node compilar.mjs [--produto [--estagio <diretório>]]');
+}
 const entrada = local(produto ? '../../produto/src/pagina.ts' : 'previa.ts');
 
 function elements(node) {
@@ -105,9 +115,13 @@ if (produto) {
   for (const scriptingEnabled of [true, false]) {
     parse(bundle, { scriptingEnabled, onParseError: erro => { throw new Error('404: ' + erro.code); } });
   }
-  const pasta = local('../../dist/produto/');
-  await mkdir(pasta, { recursive: true });
-  await writeFile(new URL('404.html', pasta), bundle, 'utf8');
+  if (estagio) {
+    await writeFile(join(estagio, '404.html'), bundle, { flag: 'wx', encoding: 'utf8' });
+  } else {
+    const pasta = local('../../dist/produto/');
+    await mkdir(pasta, { recursive: true });
+    await writeFile(new URL('404.html', pasta), bundle, 'utf8');
+  }
 } else {
   await Promise.all([['visual.css', css + '\n'], ['previa.js', js], ['404.html', bundle], ['erro.html', modelHtml]].map(
     ([name, value]) => writeFile(local(name), value, 'utf8')
