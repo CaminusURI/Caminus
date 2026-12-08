@@ -184,3 +184,13 @@ O job 6b40d154-f574-4227-8319-cbb22cd1d339 terminou em COMPLETED e registrou pro
 A implementação corrigida usa um temporizador, rejeita a tentativa ao expirar e aborta o sinal com o mesmo TimeoutError. O relógio monotônico é conferido ao obter sucesso ou erro, antes da entrega ao chamador. A entrada resolverTentativa cobre da classificação da rota até a verificação final do destino. O parâmetro inicial de 15.000 ms foi escolhido pela supervisão como orçamento provisório. Sua calibração em rede lenta segue pendente no RCF.
 
 Os 122 testes passaram em Node 22 e 24 e a verificação TypeScript estrita passou. Um teste de integração com Fetch controlado manteve o corpo aberto e comprovou timeout com uma única consulta. Em Chromium 148.0.7778.96, a tarefa que ignorou o sinal e a que ocupou a thread além do prazo rejeitaram com TimeoutError e sinal abortado. A tarefa a tempo entregou o valor sem abortar. A próxima unidade liga uma tentativa da interface à navegação real e à oferta do destino validado como ação manual.
+
+### Unidade 4 · navegação e ação manual
+
+O job 93bb5ef7-c744-418b-96e4-c3759cf30963 encerrou em WORKER_INCOMPLETE no passo 5 após 437.129 ms. Leu o resolvedor, a canonização e as rotas. As quatro últimas ações repetiram leituras. O Git do recibo e o checkout confirmaram main limpa em 39eefdc, sem navegacao.ts. Q8S 2/10, revisão 1.
+
+A medição final registrou 27 threads, 7.402.328.064 bytes de RAM disponível e 3.126 MiB livres na GPU. O contexto passou de 15.597 para 13.524 tokens em uma janela de 24.576. A causa registrada do encerramento foi repetição antes da escrita. A razão interna das releituras permanece indeterminada. A fonte da integração retornou zero Issues acessíveis e o índice de recusas estava ausente.
+
+A supervisão separou o controle de tentativas da apresentação dos estados. O controlador usa a entrada resolverTentativa já examinada, remove o destino anterior antes da consulta e prepara a ação manual antes de chamar location.replace. Uma exceção síncrona de navegação mantém o destino validado acessível. Cliques simultâneos só iniciam uma consulta. A suíte de 125 testes passou em Node 22 e 24 e a verificação TypeScript estrita passou. No Chromium 148.0.7778.96, um servidor HTTP local entregou uma 404 de ensaio à rota /Guia/. O navegador obteve /guia/data.json uma vez, abriu o destino com query e fragmento intactos e voltou à página de entrada pelo histórico. O documento usado no ensaio não é o bundle visual de produção.
+
+A apresentação dos estados nas interfaces aprovadas, a incorporação das fontes editáveis e a verificação do bundle final permanecem pendentes.

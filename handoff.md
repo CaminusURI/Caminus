@@ -1,3 +1,3 @@
 # Implementação em andamento
 
-[FT-001 — integração de produção do Caminus](.ia.rules/state/contexts/FT-001/plano.md). A tentativa literal abrange um GET, validação integral, prevenção de laços e prazo total configurável. O valor inicial de 15 segundos aguarda medição em rede lenta. A próxima unidade conecta a tentativa à navegação e à ação manual da interface. A 404 de produção e o aceite integrado seguem pendentes.
+[FT-001 — integração de produção do Caminus](.ia.rules/state/contexts/FT-001/plano.md). O controlador de navegação passou na suíte e no ensaio HTTP em Chromium com verificação do histórico. A integração dos estados às interfaces aprovadas e o bundle 404 de produção seguem pendentes.
