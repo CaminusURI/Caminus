@@ -42,3 +42,9 @@ A supervisão aplicou as duas regras restantes ao componente original da URL ant
 O LocalWorker criou `produto/src/codigo-posicional.ts` e executou os vetores autorizados. O recibo identificou o arquivo novo e zero commits. Sete referências independentes obtidas por agrupamento binário de seis bits confirmaram a representação do perfil inicial, inclusive no máximo de 64 bits. A revisão reproduziu uma divergência para um alfabeto customizado: o Worker contou unidades UTF-16 ao validar o comprimento do dígito. Q8S 8/10, revisão 1. A supervisão corrigiu a contagem de pontos de código e incluiu regressão com um dígito fora do plano básico. A suíte passou nos 52 testes em Node 22 e 24 e as fontes do produto passaram na verificação TypeScript estrita.
 
 A próxima unidade implementa a leitura posicional canônica usando o alfabeto e o limite fornecidos pelo perfil. A classificação da rota, o prefixo de modalidade e a alocação permanecem responsabilidades separadas.
+
+### Unidade 2 · leitura dos dígitos posicionais
+
+O retorno do LocalWorker comprovou a execução de `aceite_leitura` e uma alteração em `produto/src/codigo-posicional.ts`, sem commit do Worker. A supervisão conferiu por cálculo independente os 4.096 primeiros valores, o máximo de 64 bits e o primeiro excedente. A entrega rejeitava um zero válido quando seu símbolo ocupava duas unidades UTF-16. Também duplicava a validação do alfabeto e copiava o código inteiro antes de testar o limite. Q8S 7/10, revisão 1.
+
+A supervisão corrigiu a comparação do zero por ponto de código, passou a iterar a string diretamente e compartilhou o mapa de dígitos entre escrita e leitura. Os 54 testes passaram em Node 22 e 24 e a verificação TypeScript estrita passou. A próxima unidade usa o valor decodificado para determinar o caminho público do shard.
