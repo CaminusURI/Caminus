@@ -21,7 +21,11 @@ Com o nome global `data.json`, a URI curta `/guia` leva ao arquivo `/guia/data.j
 
 O perfil de referência usa gramáticas disjuntas inclusive para um segmento: `guia` identifica uma pasta manual e `~BA` identifica o banco. A barra interna distingue apenas os manuais aninhados. A publicação reserva a **primeira** posição para namespaces internos do banco e da documentação e protege a URI de cada código contra ocupações incompatíveis. A pasta real correspondente ao próprio código manual é exigida. O host deve entregar a 404 do projeto para a rota manual admitida. O comportamento para a grafia com e sem barra terminal precisa de validação no host de publicação.
 
-Aplicar as reservas configuradas antes de classificar o código, considerando equivalências de caixa e codificação do host. A configuração de referência reserva os primeiros segmentos iniciados por `_` para os caminhos internos, como `_s` e `_docs`. O resolvedor não consulta dados para caminhos reservados.
+Aplicar as reservas configuradas antes de classificar o código, considerando equivalências de caixa e codificação do host. A configuração de referência reserva os primeiros segmentos iniciados pelo prefixo literal `_i.` para os caminhos internos, como `_i.s` e `_i.docs`. O resolvedor não consulta dados para caminhos reservados.
+
+O ponto literal do prefixo garante a separação inclusive se o sublinhado fizer parte do alfabeto. O código distribuído `~D_` e a pasta manual `meu_guia/parte_2` conservam a grafia. A configuração deve recusar um alfabeto que admita ponto ou uma raiz interna sem a reserva. A forma visível `_i.s` permite incluir os shards no artefato do Pages com a filtragem padrão de arquivos ocultos.
+
+O checkout mantém as fontes do produto sob `_i.caminus/` e as normas sob `_i.rcf/`. As entradas de ferramentas e os arquivos individuais admitidos na raiz constam de `_i.caminus/config/estrutura.json`. O build e a integração contínua verificam a raiz física. Na montagem pública, cada arquivo manual precisa corresponder à rota exata cadastrada e cada shard ao caminho calculado para um código do banco. O verificador percorre todas as pastas e recusa arquivo, subpasta, link ou grafia inesperada, inclusive dentro de raízes reservadas. A reserva de um nome nunca autoriza publicar uma cópia do checkout.
 
 Todas as pastas reais da raiz pública, inclusive as que só contêm filhos, excluem da emissão automática qualquer candidato homônimo. Para arquivos da raiz, a colisão **direta de nome** exige que o nome inteiro não contenha ponto e seja equivalente a um código válido. `guia.html` não reserva o código `guia` por seu nome-base. Um arquivo sem ponto como `~BA` impede a emissão de `~BA`. Um arquivo com ponto pode interferir por outro motivo, como a entrega automática de `guia/index.html` pelo host. Validar esse comportamento separadamente.
 
@@ -40,7 +44,7 @@ A gramática de cada modalidade DEVE ser derivada dos limites e conjuntos do per
 | Base 32 ASCII sem distinção de caixa, com símbolos visualmente ambíguos excluídos | 1.073.741.824 combinações | Mais fácil de ditar. Exige documentar os símbolos omitidos e o comportamento para grafias parecidas. |
 | Base 36 alfanumérica sem distinção de caixa | 2.176.782.336 combinações | Usa todas as letras ASCII e algarismos, com risco de confusão visual entre alguns pares. |
 | Base 62 alfanumérica sensível a caixa | 56.800.235.584 combinações | Mais capacidade por símbolo. Alterar a caixa troca o código. |
-| Base 64 sensível a caixa, com `-` e `_` adicionais | 68.719.476.736 combinações | Usa dois sinais seguros em URLs. Se a raiz interna começar por `_`, a disjunção precisa ser garantida pela gramática, por exemplo com um prefixo obrigatório no banco. |
+| Base 64 sensível a caixa, com `-` e `_` adicionais | 68.719.476.736 combinações | Usa dois sinais seguros em URLs. O sublinhado continua disponível no código. O ponto de `_i.` separa as raízes internas de todas as sequências desse alfabeto. |
 
 São combinações teóricas de seis posições livres. Em uma codificação posicional com largura variável, a quantidade de formas canônicas de seis dígitos é `(N-1) × N^5` antes de descontar reservas. Com caixa indiferente, as 52 letras se reduzem a 26 símbolos. Mesmo adicionando todos os caracteres não reservados de URL permitidos pelas proibições deste RCF (`-`, `_` e `~`), há apenas 39 símbolos antes das reservas. Bases superiores exigiriam validar caracteres adicionais de ponta a ponta. [Sintaxe genérica de URI](https://www.rfc-editor.org/rfc/rfc3986#section-2.3)
 
@@ -79,17 +83,17 @@ O perfil escolhido DEVE definir um teto de corpo para o cliente, um teto operaci
 
 ### Perfil inicial de shards
 
-Para a fase de até 10 mil cadastros, o layout de referência `p1` usa 256 buckets. Como `64²` é múltiplo de 256, bastam os índices dos dois últimos dígitos, com zero na ausência do penúltimo. Calcular `bucket = (penultimo × 64 + ultimo) mod 256`. Nesse layout, a raiz é `_s` e o resultado usa dois dígitos hexadecimais minúsculos, preservando zero à esquerda. O primeiro é o diretório, o segundo é o nome-base do JSON. A árvore tem até 16 diretórios com até 16 arquivos cada.
+Para a fase de até 10 mil cadastros, o layout de referência `p1` usa 256 buckets. Como `64²` é múltiplo de 256, bastam os índices dos dois últimos dígitos, com zero na ausência do penúltimo. Calcular `bucket = (penultimo × 64 + ultimo) mod 256`. Nesse layout, a raiz é `_i.s` e o resultado usa dois dígitos hexadecimais minúsculos, preservando zero à esquerda. O primeiro é o diretório, o segundo é o nome-base do JSON. A árvore tem até 16 diretórios com até 16 arquivos cada.
 
 | Código | Bucket | Arquivo relativo à base |
 | --- | --- | --- |
-| `~A` | `00` | `_s/p1/0/0.json` |
-| `~BA` | `40` | `_s/p1/4/0.json` |
-| `~Qa` | `1a` | `_s/p1/1/a.json` |
-| `~qa` | `9a` | `_s/p1/9/a.json` |
-| `~D_` | `ff` | `_s/p1/f/f.json` |
-| `~EA` | `00` | `_s/p1/0/0.json` |
+| `~A` | `00` | `_i.s/p1/0/0.json` |
+| `~BA` | `40` | `_i.s/p1/4/0.json` |
+| `~Qa` | `1a` | `_i.s/p1/1/a.json` |
+| `~qa` | `9a` | `_i.s/p1/9/a.json` |
+| `~D_` | `ff` | `_i.s/p1/f/f.json` |
+| `~EA` | `00` | `_i.s/p1/0/0.json` |
 
 Com 10 mil alocações consecutivas, há 39 ou 40 registros por bucket, ou cerca de 4,6 KiB por shard na hipótese de 120 bytes por registro. Usar inicialmente 16 KiB de JSON UTF-8 decodificado como limite do build para arquivos de dados, inclusive manuais, e 32 KiB como limite de leitura no cliente. Ambos incluem o envelope e precisam estar na configuração central. Acompanhar o maior shard e iniciar avaliação da expansão ao atingir 75% do limite de build. Se os dados excederem o limite antes da expansão, preservar a publicação válida e manter a operação que causou o excedente pendente com diagnóstico.
 
-Para crescer além de 100 mil, testar como primeira expansão `p2` com `mod 4096` sobre o mesmo par de dígitos, em três dígitos hexadecimais com preenchimento e caminho `_s/p2/<primeiro>/<segundo>/<terceiro>.json`. São cerca de 24 registros por bucket em 100 mil alocações, pela mesma hipótese, sem alterar os códigos públicos. Antes de ativar `p2`, medir limites e validar coexistência de resolvedores antigos e novos. Gerar ambos os layouts a partir do mesmo snapshot durante o período de compatibilidade e atualizar ambos em cada publicação desse período. Cada bundle continua consultando somente o layout que traz embutido. Encerrar a compatibilidade só após verificar a política de cache do host e a janela estabelecida para bundles antigos. Se a expansão exceder o orçamento de compatibilidade, programar a transição mais cedo ou publicar uma versão de rota separada para novas emissões.
+Para crescer além de 100 mil, testar como primeira expansão `p2` com `mod 4096` sobre o mesmo par de dígitos, em três dígitos hexadecimais com preenchimento e caminho `_i.s/p2/<primeiro>/<segundo>/<terceiro>.json`. São cerca de 24 registros por bucket em 100 mil alocações, pela mesma hipótese, sem alterar os códigos públicos. Antes de ativar `p2`, medir limites e validar coexistência de resolvedores antigos e novos. Gerar ambos os layouts a partir do mesmo snapshot durante o período de compatibilidade e atualizar ambos em cada publicação desse período. Cada bundle continua consultando somente o layout que traz embutido. Encerrar a compatibilidade só após verificar a política de cache do host e a janela estabelecida para bundles antigos. Se a expansão exceder o orçamento de compatibilidade, programar a transição mais cedo ou publicar uma versão de rota separada para novas emissões.

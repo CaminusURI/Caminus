@@ -1,7 +1,7 @@
 {
   "basePublica": "/",
   "aliasesPublicacao": ["https://caminus.jcem.pro/", "https://jeancarloem.github.io/Caminus/"],
-  "prefixosInternos": ["_"],
+  "prefixosInternos": ["_i."],
   "resolvedor": {
     "prazoMs": 15000,
     "marcador404": "<meta name=\"to-jcem-entry\" content=\"resolver-404-v1\">"
@@ -42,7 +42,7 @@
     "alfabeto": "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_",
     "maximo": "18446744073709551615",
     "shard": {
-      "raiz": "_s",
+      "raiz": "_i.s",
       "layout": "p1",
       "buckets": 256,
       "digitos": "0123456789abcdef",

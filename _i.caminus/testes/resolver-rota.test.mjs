@@ -27,14 +27,14 @@ test('resolve ambas as modalidades pelo HTTP real e conta as consultas por tenta
   }));
   const origem = 'http://127.0.0.1:' + servidor.address().port;
   const montagem = { ...perfil, aliasesPublicacao: ['https://pages.example/projeto/'] };
-  const shard = '/_s/p1/0/0.json';
+  const shard = '/_i.s/p1/0/0.json';
   const manual = '/guia/data.json';
   const pagina = '<html>' + perfil.resolvedor.marcador404;
   const binario = deflateSync(comAliases(['~A', '0example!fa%2Fb?x=1&x=2#']));
   const corrompido = Buffer.from(binario);
   corrompido[corrompido.length - 1] ^= 1;
   const sinal = new AbortController().signal;
-  for (const caminho of ['/', '/_s/p1/0/0.json', '/a.b', '/~AA']) {
+  for (const caminho of ['/', '/_i.s/p1/0/0.json', '/a.b', '/~AA']) {
     assert.deepEqual(await resolverRotaLiteral(caminho, origem, sinal, perfil), { estado: 'rota-invalida' });
   }
   assert.deepEqual(pedidos, []);

@@ -6,6 +6,7 @@ import * as sass from 'sass';
 import { buildSync } from 'esbuild';
 import ts from 'typescript';
 import { prepararModelo } from './modelo-produto.mjs';
+import { validarArvorePublica, validarNamespaces } from '../../build/blindagem.ts';
 
 const local = name => new URL(name, import.meta.url);
 const read = name => readFile(local(name), 'utf8');
@@ -13,6 +14,7 @@ const attr = (node, name) => node.attrs?.find(attribute => attribute.name === na
 const argumentos = process.argv.slice(2);
 const [modo, opcao, estagio] = argumentos;
 const produto = modo === '--produto';
+if (produto) validarNamespaces();
 const previa = argumentos.length === 0;
 const produtoPadrao = produto && argumentos.length === 1;
 const produtoNoEstagio = produto && opcao === '--estagio' && argumentos.length === 3 &&
@@ -121,6 +123,7 @@ if (produto) {
     const pasta = local('../../dist/produto/');
     await mkdir(pasta, { recursive: true });
     await writeFile(new URL('404.html', pasta), bundle, 'utf8');
+    await validarArvorePublica(fileURLToPath(pasta), ['404.html']);
   }
 } else {
   await Promise.all([['visual.css', css + '\n'], ['previa.js', js], ['404.html', bundle], ['erro.html', modelHtml]].map(

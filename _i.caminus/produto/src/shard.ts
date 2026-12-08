@@ -19,10 +19,9 @@ function validarPerfil({ raiz, layout, buckets, digitos, extensao }: PerfilShard
     throw new TypeError('Os dígitos devem ser alfanuméricos ASCII e distintos inclusive sem caixa.');
   }
 
-  for (const segmento of [raiz, layout]) {
-    if (typeof segmento !== 'string' || !/^[A-Za-z0-9_-]+$/.test(segmento)) {
-      throw new TypeError('Raiz e layout devem ser segmentos ASCII válidos.');
-    }
+  if (typeof raiz !== 'string' || !/^[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*$/.test(raiz) ||
+      typeof layout !== 'string' || !/^[A-Za-z0-9_-]+$/.test(layout)) {
+    throw new TypeError('Raiz e layout devem ser segmentos ASCII válidos.');
   }
   if (typeof extensao !== 'string' || !/^[A-Za-z0-9]+$/.test(extensao)) {
     throw new TypeError('A extensão deve ser alfanumérica ASCII.');

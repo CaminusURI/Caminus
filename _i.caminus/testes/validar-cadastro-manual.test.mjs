@@ -18,7 +18,7 @@ test('preserva o destino literal e identifica a pasta desde a raiz manual em out
 
 test('só aceita a grafia física exata da rota manual', () => {
   for (const caminho of ['data.json', '/data.json', '/' + arquivo, 'Guia/inicio/data.json',
-    'guia//inicio/data.json', 'guia/inicio//data.json', '~A/data.json', '_s/data.json',
+    'guia//inicio/data.json', 'guia/inicio//data.json', '~A/data.json', '_i.s/data.json',
     'guia/../inicio/data.json', 'guia%2Finicio/data.json', 'guia\\inicio/data.json']) {
     assert.throws(() => validarCadastroManual(caminho, bytes, perfil), /arquivo inválido|Caminho de cadastro/i);
   }

@@ -6,17 +6,17 @@ A estrutura abaixo define fronteiras. Os nomes de fontes e artefatos são refer�
 
 | Área | Organização | Responsabilidade |
 | --- | --- | --- |
-| Produto | `produto/src/`, `produto/dados/manual/`, `produto/dados/banco/` | HTML, TypeScript, SCSS, página editável `noscript.html` e modelo visual opcional `404.model.html`, diretórios manuais reais e shards. O diretório manual fonte usa a estrutura relativa de segmentos e o nome de arquivo configurado. |
-| Gestão | `gestao/` e `.github/ISSUE_TEMPLATE/` | Comandos de cadastro, consulta reversa, metadados administrativos, registro de idempotência e formulário de Issue. |
-| Build | `build/`, `config/`, `package.json` e lockfile | Construtores, configuração compartilhada, manifesto de entradas e comandos npm. |
+| Produto | `_i.caminus/produto/src/`, `_i.caminus/produto/dados/manual/`, `_i.caminus/produto/dados/banco/` | HTML, TypeScript, SCSS, página editável `noscript.html` e modelo visual opcional `404.model.html`, diretórios manuais reais e shards. O diretório manual fonte usa a estrutura relativa de segmentos e o nome de arquivo configurado. |
+| Gestão | `_i.caminus/gestao/` e `.github/ISSUE_TEMPLATE/` | Comandos de cadastro, consulta reversa, metadados administrativos, registro de idempotência e formulário de Issue. |
+| Build | `_i.caminus/build/`, `_i.caminus/config/`, `package.json` e lockfile | Construtores, configuração compartilhada, manifesto de entradas e comandos npm. |
 | Automações | `.github/workflows/` | Validação, gestão de Issues, reconciliação e entrega de Pages. |
-| Documentação e página | `RCF.md`, `_RCF/`, `docs/tecnica/`, `docs/uso/`, `site/` | Normas, guias e fontes da página do produto. |
-| Suporte | `prototipos/` e `testes/` | Referências históricas, fixtures e testes por domínio. |
-| Saídas geradas | `dist/produto/`, `dist/site/` e, quando composto, `dist/pages/` | Artefatos imutáveis por revisão, montados a partir de uma lista explícita de arquivos. |
+| Documentação e página | `RCF.md`, `_i.rcf/`, `_i.caminus/docs/tecnica/`, `_i.caminus/docs/uso/`, `_i.caminus/site/` | Normas, guias e fontes da página do produto. |
+| Suporte | `_i.caminus/prototipos/` e `_i.caminus/testes/` | Referências históricas, fixtures e testes por domínio. |
+| Saídas geradas | `_i.caminus/dist/produto/`, `_i.caminus/dist/site/` e, quando composto, `_i.caminus/dist/pages/` | Artefatos imutáveis por revisão, montados a partir de uma lista explícita de arquivos. |
 
 ### Como navegar na árvore proposta
 
-A revisão examinada contém o RCF, suas normas, o README, a licença e as três propostas HTML históricas. Esta etapa acrescenta somente as prévias em `prototipos/interfaces/`. A árvore abaixo detalha as fronteiras já previstas para implementação futura. A raiz manual da fonte é configurável. Na publicação, cada pasta manual ocupa o próprio caminho desde `/` do domínio.
+O checkout guarda o produto e suas ferramentas em `_i.caminus/`. As três fontes visuais aprovadas permanecem editáveis em `_i.caminus/prototipos/interfaces/`. A árvore abaixo é relativa a `_i.caminus/`, exceto `_i.rcf/`, que ocupa sua própria raiz reservada. A raiz manual da fonte é configurável. Na publicação, cada pasta manual ocupa o próprio caminho desde `/` do domínio.
 
 ```text
 produto/
@@ -33,7 +33,7 @@ site/                  apresentação institucional e navegação dos guias
 docs/
   tecnica/             arquitetura, contratos, operação e manutenção
   uso/                 abrir links, cadastrar, alterar e remover
-_RCF/                  fontes normativas já existentes
+_i.rcf/                  fontes normativas já existentes
 prototipos/interfaces/ fontes visuais, compilador e 404 autocontida de avaliação
 testes/                verificações por domínio e fixtures controladas
 dist/
@@ -44,11 +44,11 @@ dist/
 
 O banco é uma parte lógica própria com duas fontes de dados e um canal de gestão. O build entrega ao redirecionador apenas a projeção pública. Identidade, autorização, histórico e alocação ficam na gestão. A configuração central fornece ao build a mesma revisão de caminhos, perfis e dicionários usada na validação. O redirecionador recebe embutida a projeção necessária no navegador. Nenhuma página do site, serviço de gestão, fonte de documentação ou ferramenta de build é dependência de execução do produto extraído.
 
-Os Markdown em `docs/uso/`, `docs/tecnica/` e `_RCF/` são as fontes editoriais. O build do site renderiza e escapa o conteúdo, valida links e gera a navegação. A página institucional referencia as normas e guias gerados sem manter cópias editáveis. Conferir a independência servindo somente `dist/produto/` com sua base e serviço de 404, e depois repetir a mesma resolução no artefato composto. Comparar os arquivos de runtime das duas entregas e procurar colisões com a montagem do site.
+Os Markdown em `_i.caminus/docs/uso/`, `_i.caminus/docs/tecnica/` e `_i.rcf/` são as fontes editoriais. O build do site renderiza e escapa o conteúdo, valida links e gera a navegação. A página institucional referencia as normas e guias gerados sem manter cópias editáveis. Conferir a independência servindo somente `_i.caminus/dist/produto/` com sua base e serviço de 404, e depois repetir a mesma resolução no artefato composto. Comparar os arquivos de runtime das duas entregas e procurar colisões com a montagem do site.
 
 ## Configuração centralizada
 
-Manter em `config/` uma fonte de verdade versionada e validada por esquema. Todos os namespaces, alfabetos e conjuntos de caracteres e caminhos canônicos internos DEVEM ser personalizáveis em um único ponto de configuração. A troca de um valor suportado pelo contrato exige editar somente essa configuração e executar o build ou a migração aplicável. O código, os workflows e o RCF aplicam regras gerais. Os valores mostrados no RCF descrevem o perfil de referência e servem como exemplos.
+Manter em `_i.caminus/config/` uma fonte de verdade versionada e validada por esquema. Todos os namespaces, alfabetos e conjuntos de caracteres e caminhos canônicos internos DEVEM ser personalizáveis em um único ponto de configuração. A troca de um valor suportado pelo contrato exige editar somente essa configuração e executar o build ou a migração aplicável. O código, os workflows e o RCF aplicam regras gerais. Os valores mostrados no RCF descrevem o perfil de referência e servem como exemplos.
 
 | Área | Valores configuráveis |
 | --- | --- |
@@ -83,11 +83,11 @@ O Pages DEVE ter GitHub Actions como fonte. O workflow gera e verifica a árvore
 
 Usar ambiente de deploy protegido `github-pages` com publicação restrita ao branch autorizado. Conceder `pages: write` e `id-token: write` somente ao job de deploy. PRs podem validar o produto e as colisões, com acesso de leitura e sem permissão de deploy. A revisão aprovada no repositório e o artefato publicado devem corresponder. Serializar deploys. Se uma revisão ficar obsoleta antes da publicação, reconstruir a revisão corrente em uma nova execução autorizada. Reconciliar a última revisão aceita com a publicada para recuperar atraso, cancelamento ou falha.
 
-Uma alteração aceita pela automação de Issues deve acionar o mesmo pipeline. Commits com `GITHUB_TOKEN` não iniciam automaticamente um novo workflow disparado por `push`. Disparar explicitamente `workflow_dispatch` com credencial mínima e revisão esperada validada no destino, ou chamar o build/deploy reutilizável no mesmo fluxo autorizado. O caminho adotado precisa respeitar a proteção de branch e deixar rastro da revisão. Um workflow de recuperação deve poder reenviar a revisão sem reaplicar operações às URLs. [Eventos iniciados com GITHUB_TOKEN](https://docs.github.com/en/actions/concepts/security/github_token#when-github_token-triggers-workflow-runs)
+Uma alteração aceita pela automação de Issues deve acionar o mesmo pipeline. Commits com `GITHUB_TOKEN` não iniciam automaticamente um novo workflow disparado por `push`. Disparar explicitamente `workflow_dispatch` com credencial mínima e revisão esperada validada no destino, ou chamar o _i.caminus/build/deploy reutilizável no mesmo fluxo autorizado. O caminho adotado precisa respeitar a proteção de branch e deixar rastro da revisão. Um workflow de recuperação deve poder reenviar a revisão sem reaplicar operações às URLs. [Eventos iniciados com GITHUB_TOKEN](https://docs.github.com/en/actions/concepts/security/github_token#when-github_token-triggers-workflow-runs)
 
 ## Documentação do produto
 
 - A documentação técnica cobre arquitetura, estrutura, dados, algoritmos, canonização, configuração, interfaces, scripts, workflows, build e manutenção. Usar JSDoc/TypeDoc nos pontos públicos do TypeScript e nas regras críticas, registrando parâmetros, resultados, erros e invariantes onde aplicável.
 - A documentação de uso ensina, em linguagem acessível, a abrir a URL curta, incluir e consultar cadastros e encaminhar pedidos de alteração ou remoção. Explica quem pode agir em cada modalidade, como as opções de gestão afetam o pedido e o que fazer quando há uma falha. A consulta inversa deve apontar para a ferramenta administrativa ou revisão dos dados pelo canal autorizado e nunca requer download automático do índice pelo resolvedor.
-- O `README.md` principal deve resumir finalidade, funcionamento, requisitos, instruções essenciais, licença e autoria de **JeanCarloEM**. Linkar guia de uso, referência técnica, RCF e suas normas, licença, repositório e releases. Incluir versão, testes e build apenas com indicadores atuais verificáveis, usando badges se acrescentarem informação. [Autor](https://www.jeancarloem.com) · [Repositório](https://github.com/JeanCarloEM/to.jcem) · [Releases](https://github.com/JeanCarloEM/to.jcem/releases) · [Licença](../../LICENSE)
+- O `README.md` principal deve resumir finalidade, funcionamento, requisitos, instruções essenciais, licença e autoria de **JeanCarloEM**. Linkar guia de uso, referência técnica, RCF e suas normas, licença, repositório e releases. Incluir versão, testes e build apenas com indicadores atuais verificáveis, usando badges se acrescentarem informação. [Autor](https://www.jeancarloem.com) · [Repositório](https://github.com/JeanCarloEM/to.jcem) · [Releases](https://github.com/JeanCarloEM/to.jcem/releases) · [Licença](../../LICENSE.md)
 - A página pública apresenta o produto, especificações e guias em layout responsivo, discreto e navegável por teclado. Gerar a documentação a partir dos Markdown canônicos em build, validando referências e escapando conteúdo renderizado. Incluir links para autor, repositório, licença e releases. Publicar exclusivamente por Actions com artefato independente ou composição opcional.

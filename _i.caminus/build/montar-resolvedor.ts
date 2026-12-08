@@ -5,6 +5,8 @@ import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { gravarBancoNoEstagio } from './gravar-banco.ts';
 import { lerAcervoManual } from './ler-acervo-manual.ts';
+import { validarArvorePublica, validarNamespaces } from './blindagem.ts';
+import { arquivoDoCodigoBanco } from '../produto/src/rotas.ts';
 
 const executar = promisify(execFile);
 const compilador = fileURLToPath(new URL('../prototipos/interfaces/compilar.mjs', import.meta.url));
@@ -15,6 +17,7 @@ export async function montarResolvedorNoEstagio(
   estagio: string, registros: Parameters<typeof gravarBancoNoEstagio>[1], raizManual?: string,
 ): Promise<number> {
   const perfil = JSON.parse(await readFile(configuracao, 'utf8'));
+  validarNamespaces(perfil);
   const acervo = raizManual === undefined ? [] : await lerAcervoManual(raizManual, perfil);
   if (acervo.length) {
     const destinosManuais = new Map(acervo.map(({ destino, relativo }) => [destino, relativo]));
@@ -32,5 +35,12 @@ export async function montarResolvedorNoEstagio(
     await mkdir(dirname(arquivo), { recursive: true });
     await writeFile(arquivo, bytes, { flag: 'wx' });
   }
+  const esperados = new Set(['404.html', ...acervo.map(item => item.relativo)]);
+  for (const [codigo] of registros) {
+    const caminho = arquivoDoCodigoBanco(codigo, perfil.banco);
+    if (caminho === null) throw new Error('Código de banco inválido: ' + codigo);
+    esperados.add(caminho);
+  }
+  await validarArvorePublica(estagio, esperados);
   return shards;
 }

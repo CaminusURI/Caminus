@@ -41,7 +41,7 @@ test('monta ambas as modalidades a partir de outro cwd e resolve cada rota com u
   assert.ok(html.subarray(0, 1024).includes(Buffer.from(perfil.resolvedor.marcador404)));
   assert.deepEqual((await readdir(join(estagio, 'guia'))).sort(), ['data.json', 'inicio']);
   const rotas = [
-    ['/~A', '/_s/p1/0/0.json', destino],
+    ['/~A', '/_i.s/p1/0/0.json', destino],
     ['/guia', '/guia/data.json', urlPai],
     ['/guia/inicio/', '/guia/inicio/data.json', urlFilho],
   ];

@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { consultarArquivo } from '../produto/src/consulta.ts';
 
 const origem = 'https://example.org:8443';
-const arquivo = '/ensaio/_s/p1/4/0.json';
+const arquivo = '/ensaio/_i.s/p1/4/0.json';
 
 test('um único GET conserva o caminho, as opções, o sinal e a resposta intacta', async t => {
   const sinal = new AbortController().signal;

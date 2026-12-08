@@ -9,10 +9,10 @@ const { banco: { shard: perfil } } = JSON.parse(readFileSync(arquivo, 'utf8'));
 test('perfil inicial reproduz os seis caminhos do RCF e o limite de 64 bits', () => {
   // Os valores são os inteiros dos exemplos ~A, ~BA, ~Qa, ~qa, ~D_ e ~EA.
   for (const [valor, esperado] of [
-    [0n, '_s/p1/0/0.json'], [64n, '_s/p1/4/0.json'],
-    [1050n, '_s/p1/1/a.json'], [2714n, '_s/p1/9/a.json'],
-    [255n, '_s/p1/f/f.json'], [256n, '_s/p1/0/0.json'],
-    [(1n << 64n) - 1n, '_s/p1/f/f.json'],
+    [0n, '_i.s/p1/0/0.json'], [64n, '_i.s/p1/4/0.json'],
+    [1050n, '_i.s/p1/1/a.json'], [2714n, '_i.s/p1/9/a.json'],
+    [255n, '_i.s/p1/f/f.json'], [256n, '_i.s/p1/0/0.json'],
+    [(1n << 64n) - 1n, '_i.s/p1/f/f.json'],
   ]) {
     assert.equal(caminhoShard(valor, perfil), esperado);
   }
@@ -31,7 +31,7 @@ test('p1 distribui 10 mil emissões consecutivas entre os 256 arquivos', () => {
 
 test('deriva a largura, os nomes e a extensão do perfil recebido', () => {
   const expansao = { ...perfil, layout: 'p2', buckets: 4096 };
-  assert.equal(caminhoShard(256n, expansao), '_s/p2/1/0/0.json');
+  assert.equal(caminhoShard(256n, expansao), '_i.s/p2/1/0/0.json');
   const alternativo = { raiz: 'db', layout: 'v', buckets: 4, digitos: 'ab', extensao: 'bin' };
   assert.equal(caminhoShard(2n, alternativo), 'db/v/b/a.bin');
   assert.equal(caminhoShard(3n, { ...alternativo, buckets: 3 }), 'db/v/a/a.bin');

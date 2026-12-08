@@ -11,10 +11,10 @@ const montagem = { ...perfil, basePublica: '/links/' };
 const validar = (url, pagina = atual) => validarDestinoSemLaco(url, pagina, montagem, aliases);
 
 test('o classificador relativo reconhece apenas os recursos previstos no perfil', () => {
-  for (const caminho of ['/404.html', '/guia', '/Guia/Inicio/', '/~A', '/_s', '/_s/p1/0/0.json', '/Guia/data.json']) {
+  for (const caminho of ['/404.html', '/guia', '/Guia/Inicio/', '/~A', '/_i.s', '/_i.s/p1/0/0.json', '/Guia/data.json']) {
     assert.equal(caminhoDoResolvedor(caminho, montagem), true, caminho);
   }
-  for (const caminho of ['/', '/index.html', '/manual.pdf', '/_s-outro/nota.pdf', '/data.json', '/~A/data.json']) {
+  for (const caminho of ['/', '/index.html', '/manual.pdf', '/_i.s-outro/nota.pdf', '/data.json', '/~A/data.json']) {
     assert.equal(caminhoDoResolvedor(caminho, montagem), false, caminho);
   }
   const outro = { ...perfil, manual: { ...perfil.manual, arquivo: 'alvo.json' },
@@ -22,12 +22,12 @@ test('o classificador relativo reconhece apenas os recursos previstos no perfil'
   assert.equal(caminhoDoResolvedor('/guia/alvo.json', outro), true);
   assert.equal(caminhoDoResolvedor('/guia/data.json', outro), false);
   assert.equal(caminhoDoResolvedor('/_dados/a.json', outro), true);
-  assert.equal(caminhoDoResolvedor('/_s/a.json', outro), false);
+  assert.equal(caminhoDoResolvedor('/_i.s/a.json', outro), false);
 });
 
 test('bloqueia laços inclusive pela montagem alternativa e preserva destinos públicos', () => {
   for (const url of ['http://principal.example./links/guia#x', 'https://pages.example/projeto/~A?x',
-    'https://pages.example/projeto/_s/p1/0/0.json', 'https://pages.example/projeto/Guia/data.json',
+    'https://pages.example/projeto/_i.s/p1/0/0.json', 'https://pages.example/projeto/Guia/data.json',
     'https://pages.example/projeto/404.html']) assert.throws(() => validar(url), TypeError, url);
   for (const url of ['https://pages.example/projeto/', 'https://principal.example/links/index.html',
     'https://pages.example/projeto/manual.pdf?x=%2F&x=2#', 'https://pages.example/projeto2/guia',
