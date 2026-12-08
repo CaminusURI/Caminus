@@ -1,3 +1,3 @@
 # Implementação em andamento
 
-[FT-001 — integração de produção do Caminus](.ia.rules/state/contexts/FT-001/plano.md). O controlador de navegação passou na suíte e no ensaio HTTP em Chromium com verificação do histórico. A integração dos estados às interfaces aprovadas e o bundle 404 de produção seguem pendentes.
+[FT-001 — integração de produção do Caminus](.ia.rules/state/contexts/FT-001/plano.md). O adaptador de apresentação foi verificado no modelo 404 aprovado em Chromium. A projeção das mensagens, a ligação com os estados e o bundle autocontido de produção seguem pendentes.

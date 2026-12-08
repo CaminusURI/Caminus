@@ -194,3 +194,11 @@ A medição final registrou 27 threads, 7.402.328.064 bytes de RAM disponível e
 A supervisão separou o controle de tentativas da apresentação dos estados. O controlador usa a entrada resolverTentativa já examinada, remove o destino anterior antes da consulta e prepara a ação manual antes de chamar location.replace. Uma exceção síncrona de navegação mantém o destino validado acessível. Cliques simultâneos só iniciam uma consulta. A suíte de 125 testes passou em Node 22 e 24 e a verificação TypeScript estrita passou. No Chromium 148.0.7778.96, um servidor HTTP local entregou uma 404 de ensaio à rota /Guia/. O navegador obteve /guia/data.json uma vez, abriu o destino com query e fragmento intactos e voltou à página de entrada pelo histórico. O documento usado no ensaio não é o bundle visual de produção.
 
 A apresentação dos estados nas interfaces aprovadas, a incorporação das fontes editáveis e a verificação do bundle final permanecem pendentes.
+
+### Unidade 4 · apresentação do modelo aprovado
+
+O job f8e48eea-354f-4295-b418-9d7b66ec16af terminou em WORKER_INCOMPLETE no passo 4, após 379.192 ms. Examinou módulos de navegação e HTTP. As quatro últimas ações repetiram informação. O recibo e o checkout confirmaram main limpa em 122f5f6 e ausência de apresentacao.ts. Q8S 1/10, revisão 1.
+
+A última medição registrou 27 threads, 7.234.375.680 bytes de RAM disponível e 3.120 MiB livres na GPU. A compactação reduziu o contexto de 19.370 para 16.219 tokens em uma janela de 24.576. O encerramento ocorreu pelo limite de repetição. A causa interna das releituras permanece indeterminada. A consulta de leitura na fonte retornou zero Issues acessíveis e o índice de decisões recusadas estava ausente.
+
+A supervisão separou a montagem única dos controles da atualização de textos. O código usa os seis IDs do modelo e textContent, preserva o link controlado pela navegação e não move o foco durante a tradução. O Chromium 148.0.7778.96 carregou o 404.model.html editável. O ensaio atualizou idioma e título, preservou o foco no seletor e o href integral da ação manual, manteve a região de estado e exibiu somente /Guia/ de uma entrada com query e fragmento. Os 127 testes passaram em Node 22 e 24 e a verificação TypeScript estrita passou. A ligação entre os estados do controlador, as mensagens e a compilação do documento de produção permanece pendente.
