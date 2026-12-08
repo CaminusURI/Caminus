@@ -105,7 +105,7 @@ const bundle = [
   `<style>${css}</style></head><body data-page=erro>`,
   `<template data-modelo>${serializeOuter(model)}</template>`,
   `<noscript>${serializeOuter(fallback)}</noscript>`,
-  `<script>${js.trimEnd()}</script></body></html>`,
+  `<script${produto ? ' data-cfasync="false"' : ''}>${js.trimEnd()}</script></body></html>`,
 ].join(produto ? '' : '\n');
 if (produto) {
   if (!Buffer.from(bundle).subarray(0, 1024).includes(Buffer.from(marcador))) throw new Error('Marcador fora do prefixo.');

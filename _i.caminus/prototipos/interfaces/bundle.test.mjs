@@ -61,6 +61,7 @@ test('o bundle tem um documento, um modelo e recursos inline, com o marcador no 
     unico(nos, no => no.tagName === tag);
   }
   assert.ok(Buffer.from(html).subarray(0, 1024).includes(Buffer.from(perfil.resolvedor.marcador404)));
+  assert.ok(html.includes('<script data-cfasync="false">'));
   const ids = nos.map(no => atributo(no, 'id')).filter(Boolean);
   assert.equal(new Set(ids).size, ids.length);
   assert.equal(ids.includes('scenario'), false);
