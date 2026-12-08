@@ -6,7 +6,6 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
-import estrutura from '../config/estrutura.json' with { type: 'json' };
 
 const executar = promisify(execFile);
 const cli = fileURLToPath(new URL('../build/montar-produto.ts', import.meta.url));
@@ -30,7 +29,7 @@ test('monta a revisão configurada fora do checkout e protege um estágio ocupad
     await readFile(new URL('../produto/src/index.html', import.meta.url)));
 });
 
-test('empacota somente a árvore montada e preserva um pacote anterior', async t => {
+test('distribui exclusivamente os dois HTMLs do produto e preserva um pacote anterior', async t => {
   const raiz = await mkdtemp(join(tmpdir(), 'caminus-release-'));
   t.after(() => rm(raiz, { recursive: true, force: true }));
   const estagio = join(raiz, 'estágio');
@@ -42,17 +41,11 @@ test('empacota somente a árvore montada e preserva um pacote anterior', async t
   await empacotar();
   await executar('tar', ['-xzf', pacote, '-C', extraido], { cwd: raiz });
 
-  const caminhos = async dir => (await readdir(dir, { recursive: true })).sort();
-  assert.deepEqual(await caminhos(extraido), await caminhos(estagio));
-  async function comparar(pasta) {
-    for (const item of await readdir(join(estagio, pasta), { withFileTypes: true })) {
-      const relativo = join(pasta, item.name);
-      if (item.isDirectory()) await comparar(relativo);
-      else assert.deepEqual(await readFile(join(extraido, relativo)), await readFile(join(estagio, relativo)), relativo);
-    }
+  const entradas = ['404.html', 'index.html'];
+  assert.deepEqual((await readdir(extraido)).sort(), entradas);
+  for (const nome of entradas) {
+    assert.deepEqual(await readFile(join(extraido, nome)), await readFile(join(estagio, nome)), nome);
   }
-  await comparar('');
-  assert.ok(!(await readdir(extraido)).includes(estrutura.site.montagem), 'Recursos institucionais no pacote');
   assert.deepEqual(await readFile(join(extraido, 'index.html')),
     await readFile(new URL('../produto/src/index.html', import.meta.url)), 'O pacote deve conter o índice mínimo');
   const anterior = await readFile(join(raiz, pacote));

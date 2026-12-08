@@ -2,7 +2,7 @@ import { execFile } from 'node:child_process';
 import { link, mkdir, mkdtemp, rm } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { promisify } from 'node:util';
-import { montarProdutoConfigurado } from './montar-resolvedor.ts';
+import { montarProdutoConfigurado, montarResolvedorNoEstagio } from './montar-resolvedor.ts';
 
 const executar = promisify(execFile);
 
@@ -15,8 +15,8 @@ if (args[0] === '--pacote') {
     const estagio = join(trabalho, 'produto');
     const temporario = join(trabalho, 'produto.tar.gz');
     await mkdir(estagio);
-    await montarProdutoConfigurado(estagio);
-    await executar('tar', ['-czf', temporario, '-C', estagio, '.'], { windowsHide: true });
+    await montarResolvedorNoEstagio(estagio, []);
+    await executar('tar', ['-czf', temporario, '-C', estagio, '404.html', 'index.html'], { windowsHide: true });
     await link(temporario, saida);
   } finally {
     await rm(trabalho, { recursive: true, force: true });

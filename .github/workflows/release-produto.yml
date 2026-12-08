@@ -52,10 +52,11 @@ jobs:
           node --test _i.caminus/testes/*.test.mjs
           pacote="$RUNNER_TEMP/caminus-$VERSAO.tar.gz"
           node _i.caminus/build/montar-produto.ts --pacote "$pacote"
-          mkdir "$RUNNER_TEMP/referencia" "$RUNNER_TEMP/extraido"
-          node _i.caminus/build/montar-produto.ts "$RUNNER_TEMP/referencia"
+          diff <(printf '%s\n' 404.html index.html) <(tar -tzf "$pacote" | LC_ALL=C sort)
+          mkdir "$RUNNER_TEMP/extraido"
           tar -xzf "$pacote" -C "$RUNNER_TEMP/extraido"
-          diff -qr "$RUNNER_TEMP/referencia" "$RUNNER_TEMP/extraido"
+          cmp _i.caminus/dist/produto/404.html "$RUNNER_TEMP/extraido/404.html"
+          cmp _i.caminus/produto/src/index.html "$RUNNER_TEMP/extraido/index.html"
           git -C "$RUNNER_TEMP/extraido" init --quiet
           node _i.caminus/produto/ensaios/navegar-404.mjs "$(command -v firefox)" "$RUNNER_TEMP/extraido/404.html"
           digest=$(sha256sum "$pacote" | cut -d' ' -f1)
