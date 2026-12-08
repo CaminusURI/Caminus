@@ -1,0 +1,66 @@
+import assert from 'node:assert/strict';
+import { once } from 'node:events';
+import { readFileSync } from 'node:fs';
+import { createServer } from 'node:http';
+import { test } from 'node:test';
+import { resolverRotaLiteral } from '../produto/src/resolver-rota.ts';
+
+const perfil = JSON.parse(readFileSync(new URL('../config/caminus.json', import.meta.url), 'utf8'));
+const destino = 'https://example.org/a%2Fb?x=1&x=2#';
+const envelope = (...registros) => JSON.stringify(['to.jcem', 1, 1, registros]);
+
+test('resolve ambas as modalidades pelo HTTP real e conta as consultas por tentativa', async t => {
+  const pedidos = [];
+  let resposta;
+  const servidor = createServer((req, res) => {
+    pedidos.push([req.method, req.url]);
+    res.writeHead(resposta.status, { 'Content-Type': resposta.tipo });
+    res.end(resposta.corpo);
+  });
+  servidor.listen(0, '127.0.0.1');
+  await once(servidor, 'listening');
+  t.after(() => new Promise(resolve => {
+    servidor.close(resolve);
+    servidor.closeAllConnections();
+  }));
+  const origem = 'http://127.0.0.1:' + servidor.address().port;
+  const shard = '/_s/p1/0/0.json';
+  const manual = '/guia/data.json';
+  const pagina = '<html>' + perfil.resolvedor.marcador404;
+  const sinal = new AbortController().signal;
+  for (const caminho of ['/', '/_s/p1/0/0.json', '/a.b', '/~AA']) {
+    assert.deepEqual(await resolverRotaLiteral(caminho, origem, sinal, perfil), { estado: 'rota-invalida' });
+  }
+  assert.deepEqual(pedidos, []);
+  for (const [caminho, arquivo, status, tipo, corpo, esperado] of [
+    ['/Guia/', manual, 200, 'application/json', envelope(['guia', destino]), { estado: 'destino', destino }],
+    ['/guia', manual, 200, 'text/plain', envelope(['guia', destino]), { estado: 'destino', destino }],
+    ['/~A', shard, 200, 'application/json', envelope(['~A', destino]), { estado: 'destino', destino }],
+    ['/~EA', shard, 200, 'application/json', envelope(['~A', destino]), { estado: 'codigo-ausente' }],
+    ['/guia/', manual, 404, 'text/plain', pagina, { estado: 'ausente', status: 404, pagina: 'projeto' }],
+    ['/~A', shard, 410, 'text/plain', '', { estado: 'ausente', status: 410, pagina: null }],
+    ['/~A', shard, 503, 'application/json', '[]', { estado: 'http', status: 503 }],
+    ['/guia', manual, 200, 'text/html', pagina, { estado: 'html', pagina: 'projeto' }],
+    ['/guia', manual, 200, 'application/json', '{', TypeError],
+    ['/guia', manual, 200, 'application/json', envelope(['outro', destino]), TypeError],
+    ['/~A', shard, 200, 'application/json', envelope(['~A', destino], ['~B', destino]), TypeError],
+  ]) {
+    resposta = { status, tipo, corpo };
+    const antes = pedidos.length;
+    const resultado = resolverRotaLiteral(caminho, origem, sinal, perfil);
+    if (esperado === TypeError) await assert.rejects(resultado, TypeError);
+    else assert.deepEqual(await resultado, esperado);
+    assert.deepEqual(pedidos.slice(antes), [['GET', arquivo]]);
+  }
+});
+
+test('preserva a causa de falha da consulta e o sinal do chamador', async t => {
+  const causa = new TypeError('consulta interrompida');
+  const sinal = new AbortController().signal;
+  const fetch = t.mock.method(globalThis, 'fetch', async (_url, opcoes) => {
+    assert.equal(opcoes.signal, sinal);
+    throw causa;
+  });
+  await assert.rejects(resolverRotaLiteral('/guia', 'https://example.org', sinal, perfil), erro => erro === causa);
+  assert.equal(fetch.mock.callCount(), 1);
+});
