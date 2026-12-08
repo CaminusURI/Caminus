@@ -1,11 +1,8 @@
 {
   "site": { "montagem": "_i.docs" },
   "raizesInternas": ["_i.caminus", "_i.rcf"],
-  "fontesProduto": {
-    "indice": "produto/src/index.html",
-    "banco": "produto/dados/banco/registros.json",
-    "manual": "produto/dados/manual"
-  },
+  "fontesProduto": { "indice": "produto/src/index.html" },
+  "acervo": { "raiz": "_i.acervo", "manual": "manual", "banco": "banco/registros.json" },
   "diretoriosDeFerramentas": [".git", ".github", ".ia.rules", ".codex", ".trunk"],
   "arquivosDeFerramentas": [".git", ".gitignore", ".gitattributes"],
   "arquivosDaRaiz": ["AGENTS.md", "INIT-REPO.md", "LICENSE.md", "RCF.md", "README.md", "handoff.md", "package.json", "release-note.txt", "release.json"],

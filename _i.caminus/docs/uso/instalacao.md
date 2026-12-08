@@ -5,7 +5,7 @@ Quem recebe um link curto só precisa abri-lo em um navegador com JavaScript ati
 ## Instalar no seu domínio
 
 1. Abra os [releases do Caminus](https://github.com/JeanCarloEM/Caminus/releases) e baixe o arquivo `caminus-X.Y.Z.tar.gz` anexado à versão desejada. As notas informam o SHA-256 do pacote e dos arquivos.
-2. Extraia o pacote **na raiz publicada do domínio**. No primeiro release, a extração entrega `index.html` e `404.html`. Você pode usar um repositório Git vazio para começar.
+2. Extraia o pacote **na raiz publicada do domínio**. O pacote contém apenas `index.html` e `404.html`. Ao atualizar, substitua esses dois arquivos e mantenha os diretórios de dados do seu domínio. Você pode usar um repositório Git vazio para começar.
 3. Configure a hospedagem para servir `404.html` quando uma rota estiver ausente, mantendo o endereço solicitado no navegador. No GitHub Pages, publique os arquivos e teste o comportamento com o domínio que receberá os links. Um host que troque o endereço por `/404.html` perde o código que o visitante abriu.
 
 O navegador recebe o JavaScript e os estilos dentro da própria 404. A instalação do pacote dispensa npm, banco de dados em execução e servidor de aplicação.

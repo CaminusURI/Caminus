@@ -16,9 +16,14 @@ const configuracao = new URL('../config/caminus.json', import.meta.url);
 /** Monta as fontes versionadas desta revisão em um estágio privado já criado. */
 export async function montarProdutoConfigurado(estagio: string): Promise<number> {
   if ((await readdir(estagio)).length) throw new Error('O estágio de montagem deve estar vazio.');
-  const fontes = estrutura.fontesProduto;
-  const banco = new URL('../' + fontes.banco, import.meta.url);
-  const manual = fileURLToPath(new URL('../' + fontes.manual, import.meta.url));
+  const fontes = estrutura.acervo;
+  validarNamespaces();
+  const raiz = join(fileURLToPath(new URL('../../', import.meta.url)), fontes.raiz);
+  const banco = join(raiz, fontes.banco);
+  const manual = join(raiz, fontes.manual);
+  for (const caminho of [raiz, banco, manual]) {
+    if (await realpath(caminho) !== caminho) throw new Error('Caminho do acervo redirecionado: ' + caminho);
+  }
   const registros = JSON.parse(await readFile(banco, 'utf8'));
   if (!Array.isArray(registros)) throw new TypeError('O banco deve ser uma lista de registros.');
   return montarResolvedorNoEstagio(estagio, registros, manual);

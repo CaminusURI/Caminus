@@ -19,6 +19,7 @@ import { build } from 'esbuild';
 import { escapar, inicio, pagina, repositorio } from './pagina.ts';
 import perfil from '../config/caminus.json' with { type: 'json' };
 import estrutura from '../config/estrutura.json' with { type: 'json' };
+import { validarNamespaces } from '../build/blindagem.ts';
 
 const raiz = fileURLToPath(new URL('../../', import.meta.url));
 const site = fileURLToPath(new URL('.', import.meta.url));
@@ -27,14 +28,7 @@ const saida = alvoPages
   ? join(alvoPages, estrutura.site.montagem)
   : join(raiz, '_i.caminus/dist/site');
 if (alvoPages) {
-  const montagem = estrutura.site.montagem;
-  if (
-    !/^[a-z0-9_-]+\.[a-z0-9-]+$/.test(montagem) ||
-    !perfil.prefixosInternos.some((prefixo) => montagem.startsWith(prefixo)) ||
-    [perfil.banco.shard.raiz, ...estrutura.raizesInternas].includes(montagem)
-  ) {
-    throw Error('Montagem institucional inválida.');
-  }
+  validarNamespaces();
   if (!(await stat(join(alvoPages, '404.html'))).isFile())
     throw Error('Monte primeiro o produto no estágio do Pages.');
   const indiceMinimo = await readFile(join(raiz, '_i.caminus', estrutura.fontesProduto.indice));
@@ -87,7 +81,6 @@ async function pasta(fonte: string, destino: string, grupo: string) {
   }
 }
 await pasta('_i.caminus/docs/uso', 'uso', 'Uso');
-await adicionar('_i.caminus/produto/dados/manual/README.md', 'uso/cadastros-manuais.html', 'Uso');
 await pasta('_i.caminus/docs/tecnica', 'tecnica', 'Técnica');
 await adicionar('RCF.md', 'rcf/index.html', 'RCF');
 await pasta('_i.rcf', 'rcf', 'RCF');

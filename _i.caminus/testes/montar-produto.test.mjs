@@ -6,9 +6,14 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
+import estrutura from '../config/estrutura.json' with { type: 'json' };
+import perfil from '../config/caminus.json' with { type: 'json' };
+import { arquivoDoCodigoBanco } from '../produto/src/rotas.ts';
+import { listarCadastrosManuais } from '../build/listar-cadastros-manuais.ts';
 
 const executar = promisify(execFile);
 const cli = fileURLToPath(new URL('../build/montar-produto.ts', import.meta.url));
+const checkout = fileURLToPath(new URL('../../', import.meta.url));
 
 test('monta a revisão configurada fora do checkout e protege um estágio ocupado', async t => {
   const raiz = await mkdtemp(join(tmpdir(), 'caminus-entrega-'));
@@ -27,6 +32,25 @@ test('monta a revisão configurada fora do checkout e protege um estágio ocupad
   assert.doesNotMatch(arquivo, /[\r\n\t]/);
   assert.deepEqual(await readFile(join(estagio, 'index.html')),
     await readFile(new URL('../produto/src/index.html', import.meta.url)));
+  const acervo = join(checkout, estrutura.acervo.raiz);
+  const manual = join(acervo, estrutura.acervo.manual);
+  const caminhos = await listarCadastrosManuais(manual, perfil.manual.arquivo);
+  assert.ok(caminhos.length, 'A demo precisa de um cadastro manual persistente.');
+  for (const caminho of caminhos) {
+    assert.deepEqual(await readFile(join(estagio, caminho)), await readFile(join(manual, caminho)));
+  }
+  const cadastros = JSON.parse(await readFile(join(acervo, estrutura.acervo.banco), 'utf8'));
+  assert.ok(cadastros.length, 'A demo precisa de um cadastro distribuído persistente.');
+  for (const [codigo] of cadastros) {
+    const caminho = arquivoDoCodigoBanco(codigo, perfil.banco);
+    assert.ok((await readFile(join(estagio, caminho))).length);
+  }
+  assert.ok(!(await readdir(estagio)).includes(estrutura.acervo.raiz));
+});
+
+test('o Git exclui a raiz do acervo da exportação do código-fonte', async () => {
+  const { stdout } = await executar('git', ['check-attr', 'export-ignore', '--', estrutura.acervo.raiz], { cwd: checkout });
+  assert.equal(stdout.trim(), estrutura.acervo.raiz + ': export-ignore: set');
 });
 
 test('distribui exclusivamente os dois HTMLs do produto e preserva um pacote anterior', async t => {

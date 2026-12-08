@@ -9,7 +9,7 @@ on:
       - '_i.caminus/docs/**'
       - '_i.caminus/site/**'
       - '_i.caminus/config/**'
-      - '_i.caminus/produto/dados/**'
+      - '_i.acervo/**'
   workflow_run:
     workflows: ['Release do produto Caminus']
     types: [completed]
