@@ -1,4 +1,4 @@
-const LIMITE_PREFIXO = 1024;
+export const LIMITE_PREFIXO = 1024;
 type PaginaErro = 'projeto' | 'html' | null;
 
 /** Classifica o prefixo da resposta sem interpretar os dados do cadastro. */
