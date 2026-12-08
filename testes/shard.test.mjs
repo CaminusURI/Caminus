@@ -40,8 +40,10 @@ test('deriva a largura, os nomes e a extensão do perfil recebido', () => {
 
 test('rejeita valores inválidos, colisões físicas e componentes de caminho ambíguos', () => {
   assert.throws(() => caminhoShard(-1n, perfil));
+  assert.throws(() => caminhoShard(0, perfil));
   for (const alteracao of [
     { raiz: '..' }, { layout: 'a/b' }, { layout: '' }, { extensao: '../x' },
+    { raiz: undefined }, { layout: null }, { extensao: 7 },
     { buckets: 0 }, { buckets: 2.5 }, { buckets: Number.MAX_SAFE_INTEGER + 1 },
     { digitos: '0' }, { digitos: '00' }, { digitos: 'aA' }, { digitos: '0/' },
   ]) {
