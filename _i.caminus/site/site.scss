@@ -168,6 +168,19 @@ figcaption {
 .actions {
   gap: 0.8rem 1.4rem;
 }
+#abrir-codigo {
+  max-width: 26rem;
+  margin: 1.4rem 0 .8rem;
+  label { display: block; margin-bottom: .35rem; font-weight: 650; }
+  .entrada-codigo { display: flex; gap: .5rem; }
+  input {
+    flex: 1; min-width: 0; padding: .55rem .75rem;
+    border: 1px solid $muted; border-radius: .28rem;
+    background: $paper; color: $ink; font: inherit;
+  }
+  button { font: inherit; font-weight: 650; border: 0; cursor: pointer; }
+  :focus-visible { outline: 3px solid $clay; outline-offset: 3px; }
+}
 .band {
   border-top: 1px solid $line;
   padding: clamp(2rem, 4.8vw, 4.25rem) 0;

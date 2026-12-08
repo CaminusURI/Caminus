@@ -35,6 +35,7 @@ jobs:
       pages: read
     outputs:
       digest: ${{ steps.produto.outputs.digest }}
+      indice: ${{ steps.produto.outputs.indice }}
     steps:
       - name: Conferir revisão e branch
         env:
@@ -63,6 +64,7 @@ jobs:
           npm run build:site -- "$RUNNER_TEMP/produto"
           digest=$(sha256sum "$RUNNER_TEMP/produto/404.html" | cut -d' ' -f1)
           echo "digest=$digest" >> "$GITHUB_OUTPUT"
+          echo "indice=$(sha256sum "$RUNNER_TEMP/produto/index.html" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa
         with:
           path: ${{ runner.temp }}/produto
@@ -90,19 +92,21 @@ jobs:
         run: test "$(gh api "repos/$GITHUB_REPOSITORY/commits/$BRANCH" --jq .sha)" = "$GITHUB_SHA"
       - id: deploy
         uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e
-      - name: Confirmar a 404 no host
+      - name: Confirmar a página inicial e a 404 no host
         env:
           BASE: ${{ steps.deploy.outputs.page_url }}
           DIGEST: ${{ needs.montar.outputs.digest }}
+          INDICE: ${{ needs.montar.outputs.indice }}
         run: |
           host="https://${BASE#*://}"
           for tentativa in {1..12}; do
             status=$(curl --silent --show-error --location --proto '=https' --proto-redir '=https' --max-time 15 --output "$RUNNER_TEMP/resposta" --write-out '%{http_code}' "${host%/}/.caminus-$GITHUB_SHA.ausente") || status=000
-            if [[ "$status" == 404 ]] && echo "$DIGEST  $RUNNER_TEMP/resposta" | sha256sum --check --status; then
-              echo "Revisão $GITHUB_SHA · SHA-256 da 404 $DIGEST" >> "$GITHUB_STEP_SUMMARY"
+            inicio=$(curl --silent --show-error --location --proto '=https' --proto-redir '=https' --max-time 15 --output "$RUNNER_TEMP/inicio" --write-out '%{http_code}' "${host%/}/?revisao=$GITHUB_SHA") || inicio=000
+            if [[ "$inicio" == 200 && "$status" == 404 ]] && echo "$INDICE  $RUNNER_TEMP/inicio" | sha256sum --check --status && echo "$DIGEST  $RUNNER_TEMP/resposta" | sha256sum --check --status; then
+              echo "Revisão $GITHUB_SHA · SHA-256 do índice $INDICE e da 404 $DIGEST" >> "$GITHUB_STEP_SUMMARY"
               exit 0
             fi
             sleep 5
           done
-          echo "O host não entregou a 404 da revisão $GITHUB_SHA." >&2
+          echo "O host não confirmou o índice e a 404 da revisão $GITHUB_SHA." >&2
           exit 1

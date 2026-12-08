@@ -1,6 +1,6 @@
 # Instalar e usar o Caminus
 
-Quem recebe um link curto só precisa abri-lo em um navegador com JavaScript ativo. O restante deste guia é para quem mantém o domínio e os destinos.
+Quem recebe um link curto só precisa abri-lo em um navegador com JavaScript ativo. Quem tem apenas o código pode digitá-lo na página inicial do domínio público do Caminus. O botão Abrir leva ao mesmo caminho curto que seria digitado na barra de endereço. O restante deste guia é para quem mantém o domínio e os destinos.
 
 ## Instalar no seu domínio
 

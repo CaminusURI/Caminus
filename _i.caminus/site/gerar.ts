@@ -15,11 +15,10 @@ import { fileURLToPath } from 'node:url';
 import MarkdownIt from 'markdown-it';
 import Slugger from 'github-slugger';
 import * as sass from 'sass';
+import { build } from 'esbuild';
 import { escapar, inicio, pagina, repositorio } from './pagina.ts';
 import perfil from '../config/caminus.json' with { type: 'json' };
 import estrutura from '../config/estrutura.json' with { type: 'json' };
-import { classificarRota } from '../produto/src/rotas.ts';
-import { validarCadastroManual } from '../build/validar-cadastro-manual.ts';
 
 const raiz = fileURLToPath(new URL('../../', import.meta.url));
 const site = fileURLToPath(new URL('.', import.meta.url));
@@ -38,11 +37,9 @@ if (alvoPages) {
   }
   if (!(await stat(join(alvoPages, '404.html'))).isFile())
     throw Error('Monte primeiro o produto no estágio do Pages.');
-  const rota = classificarRota(estrutura.site.demo, perfil);
-  if (rota?.modalidade !== 'manual') throw Error('A demo exige um cadastro manual válido.');
-  const arquivo = rota.arquivo.slice(1);
-  const [, destino] = validarCadastroManual(arquivo, await readFile(join(alvoPages, arquivo)), perfil);
-  if (destino !== repositorio) throw Error('O cadastro da demo deve apontar para o repositório apresentado na página.');
+  const indiceMinimo = await readFile(join(raiz, '_i.caminus', estrutura.fontesProduto.indice));
+  const indiceAtual = await readFile(join(alvoPages, 'index.html'));
+  if (!indiceMinimo.equals(indiceAtual)) throw Error('Índice de estágio diferente do índice do produto.');
 }
 const md = new MarkdownIt({ html: false });
 const revisao = execFileSync('git', ['rev-parse', 'HEAD'], {
@@ -156,6 +153,7 @@ function render(doc: Documento) {
     posix.relative(posix.dirname(doc.caminho), '.') || '.',
     `<main class="layout" id="conteudo"><aside aria-label="Documentação"><strong>Documentação</strong>${nav}</aside><article class="article">${corpo}</article></main>`,
     doc.titulo,
+    alvoPages ? perfil.basePublica : undefined,
   );
 }
 type Asset = {
@@ -206,17 +204,25 @@ for (const release of releases) {
 }
 if (!downloads.length) throw Error('Nenhum arquivo de release disponível.');
 await mkdir(dirname(saida), { recursive: true });
-const estagio = await mkdtemp(join(dirname(saida), 'site-'));
+const trabalho = await mkdtemp(join(dirname(saida), 'site-'));
+const estagio = join(trabalho, 'recursos');
 try {
+  await mkdir(estagio);
   for (const doc of documentos.values()) {
     await mkdir(dirname(join(estagio, doc.caminho)), { recursive: true });
     await writeFile(join(estagio, doc.caminho), render(doc), { flag: 'wx' });
   }
-  await writeFile(
-    join(estagio, 'index.html'),
-    inicio(downloads.join(''), estrutura.site.demo),
-    { flag: 'wx' },
-  );
+  if (alvoPages) {
+    const base = posix.join(perfil.basePublica, estrutura.site.montagem);
+    await writeFile(join(trabalho, 'index.html'), inicio(downloads.join(''), base, perfil.basePublica, perfil.basePublica));
+    await writeFile(join(estagio, 'index.html'), `<!doctype html><html lang="pt-BR" data-entrada-anterior><head>
+<meta charset="utf-8"><title>Caminus</title><link rel="canonical" href="../"><meta name="robots" content="noindex">
+<script data-cfasync="false" defer src="abrir.js"></script><noscript><meta http-equiv="refresh" content="0;url=../"></noscript>
+</head><body><a href="../">Abrir o Caminus</a></body></html>`);
+  } else {
+    await writeFile(join(estagio, 'index.html'), inicio(downloads.join('')));
+  }
+  await build({entryPoints:[join(site, 'abrir.ts')], outfile:join(estagio, 'abrir.js'), bundle:true, minify:true, target:'es2023', platform:'browser'});
   await writeFile(
     join(estagio, 'site.css'),
     sass.compile(join(site, 'site.scss'), { style: 'compressed' }).css,
@@ -234,8 +240,9 @@ try {
   )
     throw Error('A montagem do site já está ocupada.');
   await rename(estagio, saida);
+  if (alvoPages) await rename(join(trabalho, 'index.html'), join(alvoPages, 'index.html'));
 } finally {
-  await rm(estagio, { force: true, recursive: true });
+  await rm(trabalho, { force: true, recursive: true });
 }
 console.log(
   documentos.size +

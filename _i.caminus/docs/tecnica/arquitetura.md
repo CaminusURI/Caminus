@@ -30,7 +30,7 @@ Com o GitHub CLI autenticado e permissão no repositório, `npm run publish` des
 
 ## Gerar o site e a documentação
 
-Antes de publicar a apresentação, execute `npm ci --prefix _i.caminus/site --ignore-scripts` e `npm run build:site`. O segundo comando usa o GitHub CLI para consultar as versões e os arquivos de download. O gerador converte os guias e RCFs diretamente do Markdown, preserva as âncoras e confere as referências locais. A saída independente fica em `_i.caminus/dist/site/`. No Pages, o mesmo gerador monta o site dentro do caminho reservado por `site.montagem` depois que o produto passa pela validação. O pacote do release continua sendo montado separadamente.
+Antes de publicar a apresentação, execute `npm ci --prefix _i.caminus/site --ignore-scripts` e `npm run build:site`. O segundo comando usa o GitHub CLI para consultar as versões e os arquivos de download. O gerador converte os guias e RCFs diretamente do Markdown, preserva as âncoras e confere as referências locais. A saída independente fica em `_i.caminus/dist/site/`. No Pages, o gerador coloca a apresentação em `/index.html` e seus recursos e documentos em `site.montagem`. Os códigos manuais e distribuídos continuam acessíveis desde a raiz do domínio. O antigo endereço da apresentação encaminha à raiz e conserva as âncoras com JavaScript ativo. O release usa somente a montagem do produto, com o índice mínimo, a 404 e os dados cadastrados.
 
 No branch principal, mudanças nas fontes do site, dos guias, dos RCFs, na configuração ou nos cadastros acionam o Pages. A conclusão bem-sucedida do workflow de release também atualiza a lista de downloads. O comando manual de publicação continua disponível.
 

@@ -6,6 +6,7 @@
     "build": "node gerar.ts"
   },
   "devDependencies": {
+    "esbuild": "0.25.12",
     "github-slugger": "2.0.0",
     "markdown-it": "15.0.3",
     "sass": "1.93.3"

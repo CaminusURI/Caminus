@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
+import estrutura from '../config/estrutura.json' with { type: 'json' };
 
 const executar = promisify(execFile);
 const cli = fileURLToPath(new URL('../build/montar-produto.ts', import.meta.url));
@@ -51,6 +52,9 @@ test('empacota somente a árvore montada e preserva um pacote anterior', async t
     }
   }
   await comparar('');
+  assert.ok(!(await readdir(extraido)).includes(estrutura.site.montagem), 'Recursos institucionais no pacote');
+  assert.deepEqual(await readFile(join(extraido, 'index.html')),
+    await readFile(new URL('../produto/src/index.html', import.meta.url)), 'O pacote deve conter o índice mínimo');
   const anterior = await readFile(join(raiz, pacote));
   await assert.rejects(empacotar);
   assert.deepEqual(await readFile(join(raiz, pacote)), anterior);
