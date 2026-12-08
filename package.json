@@ -19,6 +19,7 @@
     ]
   },
   "scripts": {
+    "build:site": "node _i.caminus/site/gerar.ts",
     "verificar:raiz": "node _i.caminus/build/verificar-raiz.ts",
     "build": "npm run verificar:raiz && npm run build:404",
     "build:404": "node _i.caminus/prototipos/interfaces/compilar.mjs --produto && node --test _i.caminus/prototipos/interfaces/bundle.test.mjs",

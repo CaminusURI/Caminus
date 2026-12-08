@@ -1,0 +1,13 @@
+{
+  "name": "caminus-site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node gerar.ts"
+  },
+  "devDependencies": {
+    "github-slugger": "2.0.0",
+    "markdown-it": "15.0.3",
+    "sass": "1.93.3"
+  }
+}

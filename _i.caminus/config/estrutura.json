@@ -1,4 +1,5 @@
 {
+  "site": { "montagem": "_i.docs", "demo": "/projeto/" },
   "raizesInternas": ["_i.caminus", "_i.rcf"],
   "fontesProduto": {
     "indice": "produto/src/index.html",
