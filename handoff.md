@@ -8,6 +8,8 @@ O supervisor corrigiu o caso reproduzido no módulo isolado. A compilação gero
 
 Com saída UTF-8 no JavaScript de produção, o mesmo documento passou a 71.077 bytes. O esbuild preserva os caracteres das traduções diretamente na codificação declarada no HTML. A economia acumulada sobre a referência é de 1.382 bytes. Os nove testes continuaram passando.
 
+O ensaio `_i.caminus/produto/ensaios/navegar-404.mjs` serve a 404 com status HTTP 404 e confere a chegada ao destino em navegador headless. No Chrome 158.0.8127.108 e no Edge 158.0.4370.61, as rotas `/~A` (shard zlib) e `/guia/inicio/` (JSON manual literal) redirecionaram com um GET de dados por resolução. O segundo argumento opcional seleciona a 404 de um pacote extraído.
+
 O job `41c112b6-44e1-488e-aca2-a8b5e07d4581` leu o compilador e o teste do bundle. O comando tentado foi rejeitado e as releituras terminaram pela guarda de estagnação após 658 s. O último contexto passou de 16.338 para 12.334 tokens numa janela de 18.432. Havia 27 threads de CPU e 10.679 MiB livres na GPU. O Git permaneceu limpo, sem edição nem teste executado pelo Worker. Revisão Q8S registrada em 1/10.
 
 Na primeira parte da minificação, o compilador removeu os separadores externos do documento e passou os textos integrais dos avisos do pako para um único metadado HTML, normalizando os espaços. Cinco testes do bundle passaram, incluindo comparação dos avisos com as duas fontes e conferência das artes e dos textos do NOSCRIPT. O resultado intermediário tem 72.448 bytes, JavaScript em uma linha e 35 quebras ainda presentes nos fragmentos HTML.
