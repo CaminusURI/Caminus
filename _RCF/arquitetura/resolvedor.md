@@ -22,6 +22,8 @@ Na alternativa manual-primeiro para um único segmento sem barra terminal e admi
 
 ## Interface e falha controlada
 
+O perfil inicial usa `resolvedor.prazoMs` da configuração central, com 15.000 ms como valor operacional provisório. A tentativa começa antes da classificação da rota e termina ao concluir a validação do destino ou da falha. O relógio é monotônico. Ao atingir o limite, cancelar a consulta e descartar qualquer resultado tardio, inclusive quando processamento síncrono atrasar a execução do temporizador. O orçamento deve ser reavaliado com medições em conexão lenta.
+
 O documento DEVE indicar processamento, navegação e falha com texto curto e compreensível. Distinguir entrada inválida, arquivo ausente, código ausente em shard válido, JSON inválido, resposta inesperada, falha HTTP, interrupção de rede ou tempo limite e navegação impedida quando detectável. Usar DOM seguro (`textContent` e atributo de link com URL já validada), foco acessível, anúncio de estado assistivo, contraste legível e layout responsivo que respeite redução de movimento. O usuário deve poder agir sem ficar preso num carregamento infinito.
 
 **Fail-safe.** Antes de falhar, aplicar as alternativas locais permitidas à mesma URI e à mesma resposta, como inspeção do marcador e tipos genéricos. No perfil vigente, nenhuma alternativa envia outra consulta. É sempre proibido ignorar falhas de validação ou redirecionar para destino parcial. Descartar o corpo quando a decisão puder ser tomada pelo status, fora a inspeção limitada necessária para identificar a página de erro.

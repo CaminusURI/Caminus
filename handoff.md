@@ -1,3 +1,3 @@
 # Implementação em andamento
 
-[FT-001 — integração de produção do Caminus](.ia.rules/state/contexts/FT-001/plano.md). O resolvedor literal já bloqueia laços nas montagens configuradas e preserva destinos públicos válidos. A próxima unidade implementa o prazo de cada tentativa. A navegação e a integração com as fontes visuais editáveis da 404 seguem pendentes.
+[FT-001 — integração de produção do Caminus](.ia.rules/state/contexts/FT-001/plano.md). A tentativa literal abrange um GET, validação integral, prevenção de laços e prazo total configurável. O valor inicial de 15 segundos aguarda medição em rede lenta. A próxima unidade conecta a tentativa à navegação e à ação manual da interface. A 404 de produção e o aceite integrado seguem pendentes.

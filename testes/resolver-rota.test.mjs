@@ -3,7 +3,7 @@ import { once } from 'node:events';
 import { readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { test } from 'node:test';
-import { resolverRotaLiteral } from '../produto/src/resolver-rota.ts';
+import { resolverRotaLiteral, resolverTentativa } from '../produto/src/resolver-rota.ts';
 
 const perfil = JSON.parse(readFileSync(new URL('../config/caminus.json', import.meta.url), 'utf8'));
 const destino = 'https://example.org/a%2Fb?x=1&x=2#';
@@ -66,4 +66,22 @@ test('preserva a causa de falha da consulta e o sinal do chamador', async t => {
   });
   await assert.rejects(resolverRotaLiteral('/guia', 'https://example.org', sinal, perfil), erro => erro === causa);
   assert.equal(fetch.mock.callCount(), 1);
+});
+
+test('a tentativa inclui a leitura lenta do corpo no prazo e mantém um único GET', async t => {
+  const curto = { ...perfil, resolvedor: { ...perfil.resolvedor, prazoMs: 25 } };
+  let sinal;
+  const obter = t.mock.method(globalThis, 'fetch', async (_url, opcoes) => {
+    sinal = opcoes.signal;
+    return new Response(new ReadableStream({
+      start(c) {
+        c.enqueue(Uint8Array.of(91));
+        sinal.addEventListener('abort', () => c.error(sinal.reason), { once: true });
+      },
+    }));
+  });
+  await assert.rejects(resolverTentativa('/guia', 'https://example.org', curto),
+    erro => erro instanceof DOMException && erro.name === 'TimeoutError');
+  assert.equal(sinal.aborted, true);
+  assert.equal(obter.mock.callCount(), 1);
 });

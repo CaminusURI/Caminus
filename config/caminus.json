@@ -3,6 +3,7 @@
   "aliasesPublicacao": ["https://caminus.jcem.pro/", "https://jeancarloem.github.io/Caminus/"],
   "prefixosInternos": ["_"],
   "resolvedor": {
+    "prazoMs": 15000,
     "marcador404": "<meta name=\"to-jcem-entry\" content=\"resolver-404-v1\">"
   },
   "dados": {
