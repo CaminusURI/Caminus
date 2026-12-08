@@ -7,7 +7,7 @@ O Caminus usa a página de erro da hospedagem como ponto de entrada para links c
 | `/guia/inicio/` | `/guia/inicio/data.json` | A pasta e o código do registro devem coincidir. |
 | `/~A` | `/_i.s/p1/0/0.json` | O identificador determina o shard; o leitor busca o registro correspondente dentro dele. |
 
-Os shards agrupam destinos para equilibrar o tamanho do download e a quantidade de arquivos. Podem conter JSON compacto ou seus bytes comprimidos com DEFLATE no formato zlib. O JavaScript da 404 inclui o leitor necessário para ambientes sem descompactação nativa. O navegador recupera a URL canônica completa antes de navegar. O pacote público contém apenas os dados necessários ao redirecionamento. A gramática do perfil, a expansão de aliases e os limites de leitura estão nos [contratos de rota](../../../_i.rcf/arquitetura/rotas.md) e [de dados](../../../_i.rcf/arquitetura/dados.md).
+Os shards agrupam destinos para equilibrar o tamanho do download e a quantidade de arquivos. Podem conter JSON compacto ou seus bytes comprimidos com DEFLATE no formato zlib. O JavaScript da 404 inclui o leitor necessário para ambientes sem descompactação nativa. O navegador recupera a URL canônica completa antes de navegar. Cada shard contém o envelope e os campos usados pelo resolvedor. A especificação detalha a derivação de caminhos, os formatos literal e compactado e a reconstrução de um banco do zero. [Banco distribuído e vetor de compatibilidade](banco-distribuido.md)
 
 ## Trabalhar no checkout
 

@@ -1,0 +1,179 @@
+# Banco distribuído do Caminus — perfil p1
+
+Um cliente com o código `~EA` consegue calcular o único arquivo que deve baixar, mesmo sem conhecer os demais cadastros. Um administrador que possui a árvore completa consegue fazer a operação inversa e listar, pesquisar ou analisar todos os destinos. Ambos usam o mesmo perfil de caminhos, números, versões e aliases descrito abaixo.
+
+## Do cadastro ao arquivo público
+
+Na demo, a fonte distribuída versionada é `_i.acervo/banco/registros.json`. Ela contém um array JSON de pares de strings `[codigo,destino]`. A ordem de entrada é livre. `[]` representa o banco vazio e gera zero shards. A fonte manual fica em `_i.acervo/manual/<código>/data.json`. A árvore publicada expõe as pastas manuais e os shards calculados. Para ler o banco público, bastam essa árvore e o perfil da mesma revisão. O histórico de emissão, a titularidade e as solicitações são informações de gestão e não podem ser reconstruídos desses arquivos.
+
+Com os três cadastros distribuídos abaixo, dois códigos compartilham arquivo. Use este conteúdo em `entrada.json` para reproduzir o exemplo.
+
+```json
+[["~A","https://example.org/artigos/um"],["~EA","https://example.org/artigos/dois"],["~B","https://example.org/"]]
+```
+
+```text
+raiz publicada/
+  404.html
+  index.html
+  _i.s/
+    p1/
+      0/
+        0.json       ~A e ~EA
+        1.json       ~B
+```
+
+Cada arquivo público contém **um array de quatro elementos**. A tabela usa posições a partir de zero.
+
+| Posição | Tipo | Significado e valores |
+| --- | --- | --- |
+| 0 | string | Identificador literal `"to.jcem"`, inclusive maiúsculas/minúsculas. |
+| 1 | número | Versão da representação dos destinos. `1` significa URL literal. `2` usa o dicionário de aliases abaixo. Um arquivo usa uma única versão para todas as tuplas. |
+| 2 | número | Versão da canonização de URLs. O perfil atual exige `1` nas duas representações. |
+| 3 | array não vazio | Cada elemento é um array de exatamente duas strings, o código completo e seu destino na representação indicada pela posição 1. |
+
+Parênteses, comentários, trailing commas, chaves nomeadas, tuplas abreviadas ou campos adicionais são inválidos. Aplicam-se os delimitadores, as aspas duplas e os escapes normais de JSON. O escritor usa UTF-8 sem BOM, espaços supérfluos ou quebra de linha final. O leitor textual aceita espaços JSON antes do array e um BOM UTF-8 inicial. Os registros têm ordem ASCII estritamente crescente de **código completo**. Isso difere de ordenar o valor inteiro ou usar regras de idioma. Todo registro precisa pertencer ao bucket físico que o contém. O leitor examina inclusive as tuplas posteriores ao resultado encontrado.
+
+No cadastro manual, o envelope tem as mesmas quatro posições, versão de dados 1 e **uma** tupla. O código é o caminho manual canônico, sem barras externas, e o destino é literal. Para publicar dois links manuais, cada pasta recebe seu próprio `data.json`. [Cadastro manual](../uso/cadastros-manuais.md)
+
+## Inteiro, código e caminho
+
+1. O intervalo inclusivo dos identificadores é de 0 a 18.446.744.073.709.551.615. Trabalhe com inteiros exatos (`BigInt` em JavaScript). Para codificar, escreva o número em base 64 posicional, com o dígito mais significativo à esquerda, e anteponha `~`. O alfabeto, em ordem de valor, é `ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_`. A comparação distingue caixa. `A` é zero e `_` é 63. Não há padding.
+2. Para decodificar, remova exatamente um `~`. Com o acumulador iniciado em zero, multiplique por 64 e some o índice de cada símbolo. Exija ao menos um dígito e rejeite caracteres fora do alfabeto, zero inicial em mais de um dígito e transbordamento. `~A` representa zero, `~BA` representa 64 e `~P__________` representa o máximo. Uma barra ao final invalida a rota distribuída.
+3. O bucket é o resto do inteiro por 256. Expresse-o em **dois** dígitos hexadecimais minúsculos, com zero à esquerda. O recurso relativo à base pública é `_i.s/p1/<primeiro>/<segundo>.json`. Assim, `~EA` vale 256, com resto 0, e `~D_` vale 255, com resto 255 e caminho `_i.s/p1/f/f.json`.
+4. Agrupe pelo caminho e ordene cada grupo por código ASCII. Um novo registro pode ocupar um bucket vazio ou juntar-se aos registros de um arquivo já existente. O conjunto admite até 16 diretórios com até 16 arquivos cada. Um bucket vazio é omitido. O limite por arquivo é em bytes, sem quantidade fixa de linhas ou de tuplas. O perfil não subdivide automaticamente um bucket cheio e não cria um índice de descoberta.
+
+A emissão automática sequencial e a preservação de lacunas e códigos removidos têm contrato próprio. A criação manual de um vetor em uma árvore de ensaio apenas estabelece as associações daquela árvore. Importar dados públicos para gestão exige também a evidência administrativa correspondente. [Alocação e layouts](../../../_i.rcf/arquitetura/rotas.md) · [Estado de emissão](../../../_i.rcf/operacao/cadastros.md)
+
+## URLs e igualdade
+
+Antes de aceitar o texto recebido, exija `http://` ou `https://` sem distinguir caixa e uma autoridade não vazia antes do primeiro `/`, `?` ou `#`. Recuse `@` na autoridade, inclusive credenciais vazias, contrabarra, caracteres ASCII U+0000–U+0020 e U+007F, e cada `%` que não venha seguido de dois dígitos hexadecimais. Analise por WHATWG URL, exija hostname e obtenha `href`. Essa serialização é o destino canônico. Em dados **armazenados**, a igualdade com o texto original deve ser exata.
+
+Por exemplo, a entrada de cadastro `HTTPS://EXAMPLE.ORG:443` canoniza para `https://example.org/`. O valor armazenado já deve ter essa segunda grafia. Para pesquisa inversa, canonize a consulta e compare toda a string. Preserve os componentes emitidos pelo parser, inclusive a ordem e repetições da query, escapes e fragmento. A unicidade vale tanto para o código quanto para a URL canônica, inclusive entre o acervo manual e o banco.
+
+## Dicionário de aliases da versão 2
+
+O primeiro caractere seleciona um prefixo. Cada token subsequente é um caractere literal, `!!` para uma exclamação literal, ou `!` seguido de um identificador de segmento. Os valores do dicionário são literais com distinção de caixa.
+
+| Seletor | Prefixo | Seletor | Prefixo |
+| --- | --- | --- | --- |
+| `0` | `https://` | `1` | `http://` |
+| `2` | `https://www.` | `3` | `http://www.` |
+
+| Token | Segmento | Token | Segmento |
+| --- | --- | --- | --- |
+| `!a` | `github.com/` | `!g` | `.net/` |
+| `!b` | `youtube.com/watch?v=` | `!h` | `/articles/` |
+| `!c` | `youtu.be/` | `!i` | `/blog/` |
+| `!d` | `wikipedia.org/wiki/` | `!j` | `/posts/` |
+| `!e` | `.com/` | `!k` | `?utm_source=` |
+| `!f` | `.org/` | `!l` | `&utm_medium=` |
+
+Escolha o maior prefixo que combina com o início. Percorra o restante da URL uma única vez, da esquerda para a direita. Em cada posição, consuma o segmento mais longo que combinar. Se nada combinar, copie o caractere e duplique cada exclamação copiada. O processo serve para a URL inteira, sem particionar domínio, caminho, query ou fragmento. Na leitura, consuma o seletor e depois expanda os tokens, sem reinterpretar a saída. Rejeite seletor ou token desconhecido e escape final incompleto. Recodifique o resultado e exija igualdade exata com a representação recebida. Por exemplo, `2example!fa!!b?x=%2F#` expande para `https://www.example.org/a!b?x=%2F#`. A versão com o segmento `.org/` por extenso decodificaria para a mesma URL, mas falha na recodificação.
+
+## Quatro representações físicas
+
+Para cada bucket ocupado, o escritor serializa um envelope literal e outro com aliases. Valida os dois, incluindo o orçamento acumulado de 32.768 bytes UTF-8 para os destinos expandidos do envelope com aliases. Mantém somente os JSONs de até **16.384 bytes** cada, contando também delimitadores, aspas, escapes e códigos. Sem candidato elegível, a montagem falha. Para cada elegível produz também um único fluxo zlib contendo DEFLATE nível 6, janela de 32 KiB, sem dicionário externo. Escolhe a menor sequência de bytes. Em empate, a prioridade decresce de JSON literal para JSON com aliases, zlib do literal e zlib com aliases. A escolha é independente por arquivo.
+
+No caminho `_i.s/p1/0/0.json` do vetor, os dois candidatos textuais têm, respectivamente, 100 e 80 bytes.
+
+```json
+["to.jcem",1,1,[["~A","https://example.org/artigos/um"],["~EA","https://example.org/artigos/dois"]]]
+```
+
+```json
+["to.jcem",2,1,[["~A","0example!fartigos/um"],["~EA","0example!fartigos/dois"]]]
+```
+
+Nesta geração, os candidatos zlib mediram 78 e **68 bytes**. O segundo foi publicado. Esta é a sequência correspondente em hexadecimal. Grave os bytes que ela representa, sem conversão para texto ou Base64.
+
+```text
+789c8b562ac9d7cb4a4ecd55d231d231d4898e56aa7354d2513248ad48cc2dc849554c4b2c2ac94ccf2fd62fcd558ad58956aa73c52e9d929f59ac141b1b0b00f9451a3a
+```
+
+A assinatura inicial é `78 9c` neste vetor. O corpo contém os blocos DEFLATE e os últimos quatro bytes contêm o Adler-32 do JSON expandido em ordem de rede. O checksum detecta erros de conteúdo e não autentica sua origem. Implementações de DEFLATE podem escolher blocos diferentes e ainda recuperar exatamente o mesmo JSON. Para o bucket vizinho `_i.s/p1/0/1.json`, os quatro candidatos mediram 47, **37**, 55 e 45 bytes. O arquivo publicado começa com `5b`, o byte de abertura do array, e contém diretamente:
+
+```json
+["to.jcem",2,1,[["~B","0example!f"]]]
+```
+
+## Reproduzir e consultar o vetor
+
+Em uma pasta nova, salve o primeiro array de três pares como `entrada.json`. Salve o programa abaixo como `exemplo.mjs` e execute `node exemplo.mjs` com Node.js 24. Ele utiliza apenas a biblioteca padrão, gera os dois shards, reabre os arquivos, reconstrói o conjunto e executa busca por código, consulta reversa e filtro. As substituições do programa à esquerda e à direita foram restringidas aos dois fragmentos efetivamente usados pelo vetor. Um leitor geral deve aplicar todo o dicionário e as validações descritas acima.
+
+```javascript
+import assert from 'node:assert/strict';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname } from 'node:path';
+import { deflateSync, inflateSync } from 'node:zlib';
+
+const entrada = JSON.parse(readFileSync('entrada.json', 'utf8'));
+const alfabeto = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+function caminho(codigo) {
+  assert.match(codigo, /^~(?:A|[B-Za-z0-9_-][A-Za-z0-9_-]*)$/);
+  let valor = 0n;
+  for (const digito of codigo.slice(1)) valor = valor * 64n + BigInt(alfabeto.indexOf(digito));
+  assert.ok(valor <= 18446744073709551615n);
+  const hex = (valor % 256n).toString(16).padStart(2, '0');
+  return '_i.s/p1/' + hex[0] + '/' + hex[1] + '.json';
+}
+
+const grupos = new Map();
+for (const [codigo, url] of entrada) {
+  const arquivo = caminho(codigo);
+  if (!grupos.has(arquivo)) grupos.set(arquivo, []);
+  grupos.get(arquivo).push([codigo, url]);
+}
+const indice = new Map();
+for (const [arquivo, pares] of grupos) {
+  pares.sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0);
+  const compactos = pares.map(([codigo, url]) => {
+    assert.match(url, /^https:\/\/example\.org\/[a-z/]*$/);
+    return [codigo, url.replace('https://example.org/', '0example!f')];
+  });
+  const diretos = [[1, pares], [2, compactos]]
+    .map(([v, p]) => Buffer.from(JSON.stringify(['to.jcem', v, 1, p])))
+    .filter(bytes => bytes.length <= 16384);
+  assert.ok(diretos.length);
+  const candidatos = [...diretos, ...diretos.map(bytes => deflateSync(bytes, { level: 6 }))];
+  const menor = candidatos.reduce((a, b) => b.length < a.length ? b : a);
+  mkdirSync(dirname(arquivo), { recursive: true });
+  writeFileSync(arquivo, menor, { flag: 'wx' });
+}
+for (const arquivo of grupos.keys()) {
+  const bytes = readFileSync(arquivo);
+  assert.ok(bytes.length <= 32768);
+  let json = bytes;
+  if (bytes[0] === 0x78) {
+    const fluxo = inflateSync(bytes, { maxOutputLength: 32768, info: true });
+    assert.equal(fluxo.engine.bytesWritten, bytes.length);
+    json = fluxo.buffer;
+  }
+  const [id, versao, canonizacao, pares] = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(json));
+  assert.equal(id, 'to.jcem');
+  assert.ok(versao === 1 || versao === 2);
+  assert.equal(canonizacao, 1);
+  for (const [codigo, destino] of pares) {
+    assert.equal(caminho(codigo), arquivo);
+    const url = versao === 1 ? destino : destino.replace('0example!f', 'https://example.org/');
+    assert.equal(new URL(url).href, url);
+    indice.set(codigo, url);
+  }
+}
+assert.deepEqual(indice, new Map(entrada));
+console.log(indice.get('~EA'));
+console.log([...indice].find(([, url]) => url === 'https://example.org/')[0]);
+console.log([...indice.values()].filter(url => new URL(url).pathname.startsWith('/artigos/')).length);
+```
+
+A saída esperada contém `https://example.org/artigos/dois`, `~B` e `2` em três linhas. Para montar a árvore sem executar o programa, crie `_i.s/p1/0/`, salve os bytes do vetor hexadecimal em `0.json` e o envelope de 37 bytes em `1.json`. Também é válido salvar o envelope literal de 100 bytes em `0.json`. Copie os dois HTMLs do release à raiz e configure a hospedagem para entregar a 404 preservando a rota solicitada. Ao abrir `/~EA` no navegador, a consulta de dados deve ser um GET para `/_i.s/p1/0/0.json` e o destino deve ser `https://example.org/artigos/dois`.
+
+## Implementar um leitor de produção
+
+- **Descoberta local.** Em um snapshot completo, percorra os arquivos sob `_i.s/p1/`, valide o caminho de cada um e confira todas as tuplas. Um banco vazio pode omitir até o diretório `_i.s`. Mantenha um mapa de código para URL e outro de URL para código para detectar duplicações globais e oferecer busca reversa. Para incluir cadastros manuais nas estatísticas, leia os `data.json` das pastas válidas e aplique a mesma unicidade de destino. Uma cópia parcial não demonstra ausência global.
+- **Consulta remota.** A 404 valida a grafia do código e calcula o caminho na base pública. Rota inválida termina antes de consultar dados. Para uma rota válida, solicita somente o shard na mesma origem, sem credenciais, com cache `no-store`, recusando redirecionamentos do arquivo. O prazo do perfil é de 15.000 ms para a tentativa, incluindo o processamento. O leitor de dados exige HTTP 200. Uma resposta 404/410 indica recurso ausente. Um shard válido sem o código indica código ausente. HTML no lugar de dados, falha de rede e resposta HTTP inesperada têm tratamentos próprios. A consulta não segue links da árvore para procurar outro arquivo.
+- **Entrada física.** Limite o corpo lido a 32.768 bytes, mesmo sem Content-Length. Se o primeiro byte for `78` hexadecimal, infle **um** fluxo zlib com o mesmo limite de saída, exigindo fim do fluxo, checksum válido e consumo de toda a entrada. Recuse truncamento, bytes adicionais, gzip ou DEFLATE cru. Nos demais casos, interprete o corpo como JSON textual. Decodifique UTF-8 estrito e confira o tipo de conteúdo, quando presente. São aceitos `application/json`, subtipos com sufixo `+json`, `text/plain` e `application/octet-stream`. O servidor pode enviar os bytes armazenados sem Content-Encoding. Eventual compressão HTTP é desfeita pelo navegador antes da inspeção do corpo.
+- **Validação lógica.** Confira a forma integral do envelope e das tuplas, a versão, a ordenação, a pertença ao bucket e cada URL. Na versão 2, contabilize os bytes UTF-8 conforme expande os tokens e rejeite a tentativa de ultrapassar o saldo de 32.768 bytes de destinos do arquivo. Falhas de qualquer tupla invalidam o shard inteiro. Use a URL reconstruída somente após completar a validação. A navegação faz uma checagem adicional contra laço com o próprio endereço, o resolvedor e seus caminhos de dados nas montagens configuradas.
+- **Casos de rejeição.** `~AA` tem zero inicial; `~B` em `0/0.json` pertence a outro bucket; duas tuplas `~A` violam ordenação estrita; o seletor inicial `4` é desconhecido; `0example!fpath!` termina em escape incompleto. Um HTML que veio com status 200 não é shard. Em caso de falha, preserve a última publicação válida antes de gerar uma substituta.
+
+A configuração da revisão contém os limites, os alfabetos e o dicionário efetivamente embutidos. Outros layouts discutidos no planejamento exigem instalação de um perfil que os suporte. [Perfil de referência](../../config/caminus.json) · [Contrato de dados](../../../_i.rcf/arquitetura/dados.md) · [Contrato de resolução](../../../_i.rcf/arquitetura/resolvedor.md)
