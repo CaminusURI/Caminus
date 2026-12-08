@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
+import { deflateSync } from 'node:zlib';
 import { test } from 'node:test';
 import { DadosInvalidos, resolverRotaLiteral, resolverTentativa } from '../produto/src/resolver-rota.ts';
 
@@ -29,6 +30,9 @@ test('resolve ambas as modalidades pelo HTTP real e conta as consultas por tenta
   const shard = '/_s/p1/0/0.json';
   const manual = '/guia/data.json';
   const pagina = '<html>' + perfil.resolvedor.marcador404;
+  const binario = deflateSync(comAliases(['~A', '0example!fa%2Fb?x=1&x=2#']));
+  const corrompido = Buffer.from(binario);
+  corrompido[corrompido.length - 1] ^= 1;
   const sinal = new AbortController().signal;
   for (const caminho of ['/', '/_s/p1/0/0.json', '/a.b', '/~AA']) {
     assert.deepEqual(await resolverRotaLiteral(caminho, origem, sinal, perfil), { estado: 'rota-invalida' });
@@ -39,6 +43,10 @@ test('resolve ambas as modalidades pelo HTTP real e conta as consultas por tenta
     ['/guia', manual, 200, 'text/plain', envelope(['guia', destino]), { estado: 'destino', destino }],
     ['/~A', shard, 200, 'application/json', envelope(['~A', destino]), { estado: 'destino', destino }],
     ['/~A', shard, 200, 'application/json', comAliases(['~A', '0example!fa%2Fb?x=1&x=2#']), { estado: 'destino', destino }],
+    ['/~A', shard, 200, 'application/json', binario, { estado: 'destino', destino }],
+    ['/~A', shard, 200, 'application/octet-stream', binario, { estado: 'destino', destino }],
+    ['/~A', shard, 200, 'application/octet-stream', corrompido, TypeError],
+    ['/guia', manual, 200, 'application/octet-stream', deflateSync(envelope(['guia', destino])), TypeError],
     ['/~EA', shard, 200, 'application/json', comAliases(['~A', '0example!fguia#']), { estado: 'codigo-ausente' }],
     ['/~A', shard, 200, 'application/json', comAliases(['~A', '0example!fguia#'], ['~EA', '0!z']), TypeError],
     ['/guia', manual, 200, 'application/json', comAliases(['guia', '0example!fguia#']), TypeError],

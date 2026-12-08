@@ -76,8 +76,12 @@ for (const node of [model, fallback].flatMap(fragment => [fragment, ...elements(
 const scss = produto ? '../../produto/src/pagina.scss' : 'visual.scss';
 const css = sass.compile(fileURLToPath(local(scss)), { style: 'compressed', charset: false }).css;
 if (produto && /@import\b|url\(\s*["']?(?!data:)[^\s"')]/i.test(css)) throw new Error('Recurso CSS externo.');
+const avisosPako = produto ? await Promise.all([
+  read('../../produto/node_modules/pako/LICENSE'), read('../../produto/licencas/pako-zlib.txt'),
+]) : [];
 const js = buildSync({
   entryPoints: [fileURLToPath(entrada)], bundle: true, write: false,
+  banner: produto ? { js: '/*! pako\n' + avisosPako.map(texto => texto.trim().replace(/\r\n/g, '\n')).join('\n\n') + '\n*/' } : undefined,
   format: 'iife', target: 'es2023', minify: true, legalComments: 'none'
 }).outputFiles[0].text;
 if (/<\/style/i.test(css) || /<\/script/i.test(js)) throw new Error('Fechamento HTML em recurso inline');

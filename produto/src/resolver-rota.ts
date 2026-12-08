@@ -6,6 +6,7 @@ import { validarDestinoSemLaco } from './lacos.ts';
 import { comPrazo } from './prazo.ts';
 import { examinarRespostaDados } from './resposta-dados.ts';
 import { classificarRota, type PerfilRotas } from './rotas.ts';
+import { expandirZlib } from './expandir-zlib.ts';
 
 export interface PerfilResolucao extends PerfilRotas {
   aliasesPublicacao?: readonly string[];
@@ -33,7 +34,11 @@ export async function resolverRota(pathname: string, origem: string, sinal: Abor
   if (resultado.estado !== 'dados') return resultado;
 
   try {
-    const dado = interpretarJsonPublico(resultado.bytes, resultado.tipo);
+    // O gerador usa a janela zlib de 32 KiB (CMF 0x78). JSON textual preserva seus próprios bytes.
+    const bytes = rota.modalidade === 'banco' && resultado.bytes[0] === 0x78
+      ? expandirZlib(resultado.bytes, perfil.dados.limiteLeituraBytes)
+      : resultado.bytes;
+    const dado = interpretarJsonPublico(bytes, resultado.tipo);
     const destino = rota.modalidade === 'manual'
       ? lerDestinoManual(dado, rota.codigo, perfil.dados)
       : lerDestinoShard(dado, rota.codigo, perfil.dados, perfil.banco);
