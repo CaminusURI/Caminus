@@ -28,3 +28,31 @@ test('monta a revisão configurada fora do checkout e protege um estágio ocupad
   assert.deepEqual(await readFile(join(estagio, 'index.html')),
     await readFile(new URL('../produto/src/index.html', import.meta.url)));
 });
+
+test('empacota somente a árvore montada e preserva um pacote anterior', async t => {
+  const raiz = await mkdtemp(join(tmpdir(), 'caminus-release-'));
+  t.after(() => rm(raiz, { recursive: true, force: true }));
+  const estagio = join(raiz, 'estágio');
+  const extraido = join(raiz, 'extraído');
+  await Promise.all([mkdir(estagio), mkdir(extraido)]);
+  const pacote = 'produto final.tar.gz';
+  const empacotar = () => executar(process.execPath, [cli, '--pacote', pacote], { cwd: raiz });
+  await executar(process.execPath, [cli, estagio], { cwd: raiz });
+  await empacotar();
+  await executar('tar', ['-xzf', pacote, '-C', extraido], { cwd: raiz });
+
+  const caminhos = async dir => (await readdir(dir, { recursive: true })).sort();
+  assert.deepEqual(await caminhos(extraido), await caminhos(estagio));
+  async function comparar(pasta) {
+    for (const item of await readdir(join(estagio, pasta), { withFileTypes: true })) {
+      const relativo = join(pasta, item.name);
+      if (item.isDirectory()) await comparar(relativo);
+      else assert.deepEqual(await readFile(join(extraido, relativo)), await readFile(join(estagio, relativo)), relativo);
+    }
+  }
+  await comparar('');
+  const anterior = await readFile(join(raiz, pacote));
+  await assert.rejects(empacotar);
+  assert.deepEqual(await readFile(join(raiz, pacote)), anterior);
+  assert.deepEqual((await readdir(raiz)).sort(), ['estágio', 'extraído', pacote]);
+});
