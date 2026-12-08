@@ -29,7 +29,9 @@ export function canonizarDestino(entrada: unknown): string {
 
 export function validarDestinoCanonico(entrada: unknown): string {
   const canonizado = canonizarDestino(entrada);
-  // Para esta versão, a validação é idêntica à canonização
+  if (canonizado !== entrada) {
+    throw new TypeError('Grafia original inválida: entrada não está na forma canônica.');
+  }
   return canonizado;
 }
 
@@ -60,9 +62,11 @@ function validarGrafiaOriginal(entrada: string): boolean {
   }
 
   // Rejeitar escapes percentuais incompletos
-  for (let i = 0; i < entrada.length - 2; i++) {
+  for (let i = 0; i < entrada.length; i++) {
     if (entrada[i] === '%') {
-      const hex = entrada.slice(i + 1, i + 3);
+      const rest = entrada.slice(i + 1);
+      if (rest.length < 2) return false;
+      const hex = rest.slice(0, 2);
       if (!/^[0-9A-Fa-f]{2}$/.test(hex)) return false;
     }
   }

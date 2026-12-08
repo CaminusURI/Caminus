@@ -21,3 +21,14 @@ O LocalWorker deixou `produto/src/destino.ts` com as duas funções pedidas. O e
 Oito verificações da supervisão produziram três resultados esperados e cinco divergências. O código preservou a serialização dos dois controles positivos e rejeitou credenciais vazias. Aceitou espaço literal e escapes percentuais finais incompletos, rejeitou arroba legítima fora da autoridade e normalizou uma entrada que o leitor deveria rejeitar. Q8S registrado com nota 3/10, revisão 1. A suíte independente ampliada em `testes/destino.test.mjs` tem 49 testes, dos quais 37 passaram e 12 falharam na implementação parcial, em Node 22.21.0. A branch de trabalho preserva essa linha de base até o aceite.
 
 A falha funcional é reproduzível no código do Caminus. A hipótese operacional é que a repetição da inspeção consumiu o restante da tentativa. O diagnóstico não demonstrou indisponibilidade da instalação ou falta de memória. A consulta em modo de leitura à fonte do LocalWorker retornou zero Issues no catálogo acessível e índice de recusas ausente. A retomada restringe a escrita a `produto/src/destino.ts`, com testes já existentes, caminho conhecido e comando de aceite autorizado por ID. A integração com o navegador pertence à unidade 4.
+
+### Unidade 1 · segunda tentativa
+
+O retorno de 8 de dezembro de 2026 às 06:31:43 UTC registrou `WORKER_INCOMPLETE` e somente `produto/src/destino.ts` modificado. O diff confirmou duas correções aproveitáveis, a igualdade estrita da grafia canônica e a rejeição de escapes percentuais truncados. A supervisão executou a mesma suíte em Node 22.21.0. Dos 49 testes, 44 passaram e cinco falharam, três para arrobas fora da autoridade e dois para espaço ASCII literal. O Q8S foi registrado com nota 5/10, revisão 1.
+
+| Tentativa | Escopo | Tempo | Capacidade na última medição | Encerramento |
+| --- | --- | --- | --- | --- |
+| Primeira | Implementar e testar em dois arquivos | 95 min 15 s | 27 threads, 8,54 GiB de RAM disponível, 2.080 MiB livres na GPU | Etapa 17, quatro ações sem progresso |
+| Segunda | Corrigir um arquivo com suíte existente | 12 min 33 s | 27 threads, 7,43 GiB de RAM disponível, 3.106 MiB livres na GPU | Etapa 8, quatro leituras sem progresso após erro de edição e uma releitura útil |
+
+A última compactação da segunda tentativa passou de 18.627 para 14.324 tokens em uma janela de 24.576. O diagnóstico não inclui a causa interna do erro de edição nem um perfil contínuo de recursos. A hipótese é que o Worker perdeu a referência para a próxima edição após modificar o arquivo. O bloqueio por repetição está documentado e os cinco defeitos de comportamento são reproduzíveis no consumidor. A nova consulta à fonte retornou zero Issues acessíveis e índice de recusas ausente. A supervisão preserva o diff, aplica diretamente a delimitação de autoridade e o limite ASCII já definidos no RCF e executa os testes. A próxima unidade cognitiva trata da conversão posicional de códigos.
