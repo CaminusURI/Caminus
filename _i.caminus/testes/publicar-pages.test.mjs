@@ -67,6 +67,44 @@ test('propaga a falha de acompanhamento sem repetir o despacho', async () => {
   assert.equal(chamadas[1][1], 'watch');
 });
 
+test('acompanha o mesmo ID quando o GitHub demora a disponibilizar a execução', async () => {
+  let despachos = 0;
+  const esperas = [];
+  const gh = async args => {
+    if (args[0] === 'api') {
+      despachos++;
+      return '{"workflow_run_id":42}';
+    }
+    if (args[1] === 'watch') {
+      esperas.push(args[2]);
+      if (esperas.length === 1) throw new Error('failed to get run: HTTP 404: Not Found');
+      return '';
+    }
+    return JSON.stringify({ headSha: revisao, status: 'completed', conclusion: 'success' });
+  };
+  assert.equal(await publicarPages(revisao, 'main', gh), 42);
+  assert.equal(despachos, 1);
+  assert.deepEqual(esperas, ['42', '42']);
+});
+
+test('encerra após três consultas se o ID continuar indisponível', async () => {
+  let consultas = 0;
+  let despachos = 0;
+  const gh = async args => {
+    if (args[0] === 'api') {
+      despachos++;
+      return '{"workflow_run_id":42}';
+    }
+    assert.deepEqual(args.slice(0, 3), ['run', 'watch', '42']);
+    consultas++;
+    assert.ok(consultas <= 3);
+    throw new Error('failed to get run: HTTP 404: Not Found');
+  };
+  await assert.rejects(publicarPages(revisao, 'main', gh), /HTTP 404/);
+  assert.equal(despachos, 1);
+  assert.equal(consultas, 3);
+});
+
 test('seleciona o workflow do release somente com versão estável explícita', async () => {
   const chamadas = [];
   const gh = async args => {

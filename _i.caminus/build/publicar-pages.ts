@@ -1,4 +1,5 @@
 import { execFile } from 'node:child_process';
+import { setTimeout as aguardar } from 'node:timers/promises';
 import { promisify } from 'node:util';
 
 type GithubCli = (args: string[]) => Promise<string>;
@@ -23,7 +24,15 @@ export function despacharPages(revisao: string, branch: string, gh: GithubCli): 
 
 async function acompanhar(id: number, revisao: string, gh: GithubCli): Promise<number> {
   console.log('Execução ' + id + ' para ' + revisao);
-  await gh(['run', 'watch', String(id), '--exit-status']);
+  for (let tentativa = 1; tentativa <= 3; tentativa++) {
+    try {
+      await gh(['run', 'watch', String(id), '--exit-status']);
+      break;
+    } catch (erro) {
+      if (tentativa === 3 || !(erro instanceof Error) || !erro.message.includes('failed to get run: HTTP 404')) throw erro;
+      await aguardar(1000);
+    }
+  }
   const dados = await gh(['run', 'view', String(id), '--json', 'headSha,status,conclusion']);
   const estado = JSON.parse(dados);
   if (estado.headSha !== revisao || estado.status !== 'completed' || estado.conclusion !== 'success') {
