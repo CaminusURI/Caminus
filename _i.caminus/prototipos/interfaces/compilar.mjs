@@ -6,6 +6,7 @@ import * as sass from 'sass';
 import { buildSync } from 'esbuild';
 import ts from 'typescript';
 import { prepararModelo } from './modelo-produto.mjs';
+import { compactarFragmento } from './compactar-fragmento.mjs';
 import { validarArvorePublica, validarNamespaces } from '../../build/blindagem.ts';
 
 const local = name => new URL(name, import.meta.url);
@@ -67,11 +68,8 @@ let marcador = '';
 if (produto) {
   const processamento = source('processamento.html', await read('processamento.html'), 'processamento');
   prepararModelo(model, processamento, elements);
-  for (const no of [...elements(model), ...elements(fallback)]) {
-    if (['art', 'landscape', 'matrix', 'sign', 'progress'].includes(attr(no, 'class'))) {
-      no.childNodes = no.childNodes.filter(filho => filho.nodeName !== '#text' || filho.value.trim());
-    }
-  }
+  compactarFragmento(model);
+  compactarFragmento(fallback);
   marcador = JSON.parse(await read('../../config/caminus.json')).resolvedor.marcador404;
   if (!/^<meta name="[a-z0-9-]+" content="[a-zA-Z0-9_.:-]+">$/.test(marcador)) {
     throw new Error('Marcador da 404 inválido.');

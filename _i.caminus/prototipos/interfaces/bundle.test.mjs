@@ -7,6 +7,7 @@ import { join, resolve } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { parse, serializeOuter } from 'parse5';
+import './compactar-fragmento.test.mjs';
 
 const ler = nome => readFileSync(new URL(nome, import.meta.url), 'utf8');
 const html = ler('../../dist/produto/404.html');
