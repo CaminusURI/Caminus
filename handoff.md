@@ -1,5 +1,15 @@
 # Implementação em andamento
 
+## Conformidade da 404 e distribuição independente
+
+A referência de produção examinada foi `_i.caminus/dist/produto/404.html`, com 72.459 bytes, 95 LF, zero tabulações e zero aberturas de comentário HTML. O compilador comprime o SCSS com Sass e o JavaScript com esbuild. Depois, monta HTML com quebras de linha e acrescenta ao JavaScript um cabeçalho do pako com avisos de licença. O anexo recebido continha o pedido em texto. As páginas editáveis continuam disponíveis no projeto.
+
+O escritor de shards e o ensaio de medição usam `pako.deflate` no nível 6. O navegador lê um fluxo zlib e limita a saída expandida. Em Node 22.21.0, `DecompressionStream('deflate')` aceitou um fluxo válido e outro de conteúdo vazio. Rejeitou entrada vazia, truncamento, checksum incorreto e bytes após o fluxo. Falta validar o limite de expansão e os navegadores suportados. O [contrato de dados](_i.rcf/arquitetura/dados.md) também exige leitura sem a API nativa.
+
+Os comandos `publish` e `release` acionam o ciclo de governança. O manifesto `release.json` tem 180 entradas em `files`, nenhuma sob `_i.caminus/`. A consulta aos releases do Caminus no GitHub retornou uma lista vazia. O pacote do produto e sua instalação em outro repositório ainda carecem de verificação.
+
+A primeira unidade solicitada ao LocalWorker foi a substituição dos dois escritores Node, mantendo o formato dos dados e reservando o leitor a uma unidade separada. O despacho foi recusado antes da criação de um job por falta de vínculo com o turno. A chamada independente a `captureContinuityU6C` informou `AUTHORIZATION_UNVERIFIABLE`, sem identificar inicialização, Desktop ou turno. A unidade segue disponível para despacho após a recuperação do vínculo. Também estão pendentes a minificação final, o teste comparativo em navegador e a distribuição autônoma.
+
 A revisão `4138ea1` passou na [CI de blindagem](https://github.com/JeanCarloEM/Caminus/actions/runs/48108464825). A próxima unidade é o comando de montagem da entrega. O LocalWorker recusou o repasse antes de criar o job porque a integração não conseguiu comprovar o vínculo com o turno. A identificação do turno no histórico funcionou. Na observação dos processos do Desktop, o PowerShell terminou por `SIGTERM` ao atingir o limite da sondagem. Para retomar a delegação, o vínculo precisa ser confirmado pela integração. O Windows ainda informa que a pasta legada está em uso.
 
 A reserva passou a usar o ponto literal de _i. nas raízes de desenvolvimento e na raiz pública dos shards. Os códigos com sublinhado continuam válidos. As fontes visuais ficam em _i.caminus/prototipos/interfaces/. A política de checkout e a conferência exata da árvore pública passaram nos testes de colisão. A validação física da antiga pasta vazia local depende da liberação do Windows e a entrega pelo Pages aguarda o produto completo. Continuam pendentes a gestão, dev-live, publish, a meta de compactação em baixa ocupação e a Q8S de ade82a9b. [Histórico da integração FT-001](.ia.rules/state/contexts/FT-001/plano.md).
