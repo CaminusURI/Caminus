@@ -32,6 +32,8 @@ Com o GitHub CLI autenticado e permissão no repositório, `npm run publish` des
 
 Antes de publicar a apresentação, execute `npm ci --prefix _i.caminus/site --ignore-scripts` e `npm run build:site`. O segundo comando usa o GitHub CLI para consultar as versões e os arquivos de download. O gerador converte os guias e RCFs diretamente do Markdown, preserva as âncoras e confere as referências locais. A saída independente fica em `_i.caminus/dist/site/`. No Pages, o mesmo gerador monta o site dentro do caminho reservado por `site.montagem` depois que o produto passa pela validação. O pacote do release continua sendo montado separadamente.
 
+No branch principal, mudanças nas fontes do site, dos guias, dos RCFs, na configuração ou nos cadastros acionam o Pages. A conclusão bem-sucedida do workflow de release também atualiza a lista de downloads. O comando manual de publicação continua disponível.
+
 ## Diagnosticar uma resolução
 
 Nas ferramentas de rede do navegador, confira a requisição inicial da rota, a consulta ao JSON ou shard e a navegação final. Uma página HTML devolvida no lugar dos dados, destino incompatível ou código ausente encerra a tentativa na interface de erro. A política de laços impede voltar ao próprio resolvedor. Os comportamentos de erro e as mensagens têm [contrato próprio](../../../_i.rcf/arquitetura/resolvedor.md).

@@ -1,5 +1,19 @@
 name: Publicar Caminus no Pages
 on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/publicar.yml'
+      - 'RCF.md'
+      - '_i.rcf/**'
+      - '_i.caminus/docs/**'
+      - '_i.caminus/site/**'
+      - '_i.caminus/config/**'
+      - '_i.caminus/produto/dados/**'
+  workflow_run:
+    workflows: ['Release do produto Caminus']
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
     inputs:
       revisao:
@@ -14,6 +28,7 @@ concurrency:
 
 jobs:
   montar:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -23,7 +38,7 @@ jobs:
     steps:
       - name: Conferir revisão e branch
         env:
-          REVISAO: ${{ inputs.revisao }}
+          REVISAO: ${{ inputs.revisao || github.sha }}
           BRANCH: ${{ github.event.repository.default_branch }}
         run: |
           test "$GITHUB_REF" = "refs/heads/$BRANCH"
