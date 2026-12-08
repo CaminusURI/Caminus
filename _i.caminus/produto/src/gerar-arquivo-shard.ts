@@ -1,4 +1,4 @@
-import { deflate } from 'pako';
+import { deflateSync } from 'node:zlib';
 import type { PerfilAliases } from './dados-aliases.ts';
 import type { PerfilDadosShard } from './dados-shard.ts';
 import { escolherArquivoShard } from './escolher-arquivo-shard.ts';
@@ -14,5 +14,5 @@ export function gerarArquivoShard(
   banco: PerfilBanco,
 ): Uint8Array {
   const candidatos = serializarShard(registros, perfil, banco);
-  return escolherArquivoShard(candidatos, perfil.limiteBuildBytes, bytes => deflate(bytes, { level: 6 }));
+  return escolherArquivoShard(candidatos, perfil.limiteBuildBytes, bytes => deflateSync(bytes, { level: 6 }));
 }

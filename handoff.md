@@ -2,6 +2,8 @@
 
 ## Conformidade da 404 e distribuição independente
 
+O vínculo foi restabelecido e o job `a0725f6f-ff69-43fd-b108-8d8160a1f63c` chegou ao teste no Caminus. Em 176 s, leu uma vez o escritor de shards e uma vez o teste, editou o import e executou o verificador. Os dois casos falharam com `ReferenceError` porque a chamada ainda usava `deflate`. O Git confirmou uma única alteração no gerador. A revisão Q8S registrada foi 3/10. O supervisor preservou o import do Worker, corrigiu a chamada para `deflateSync` e verificou os quatro casos de geração e distribuição de shards. O ensaio de medição, a minificação e o release autônomo seguem pendentes neste ponto.
+
 A referência de produção examinada foi `_i.caminus/dist/produto/404.html`, com 72.459 bytes, 95 LF, zero tabulações e zero aberturas de comentário HTML. O compilador comprime o SCSS com Sass e o JavaScript com esbuild. Depois, monta HTML com quebras de linha e acrescenta ao JavaScript um cabeçalho do pako com avisos de licença. O anexo recebido continha o pedido em texto. As páginas editáveis continuam disponíveis no projeto.
 
 O escritor de shards e o ensaio de medição usam `pako.deflate` no nível 6. O navegador lê um fluxo zlib e limita a saída expandida. Em Node 22.21.0, `DecompressionStream('deflate')` aceitou um fluxo válido e outro de conteúdo vazio. Rejeitou entrada vazia, truncamento, checksum incorreto e bytes após o fluxo. Falta validar o limite de expansão e os navegadores suportados. O [contrato de dados](_i.rcf/arquitetura/dados.md) também exige leitura sem a API nativa.
