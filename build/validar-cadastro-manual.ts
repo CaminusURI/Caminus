@@ -6,6 +6,11 @@ export type PerfilCadastroManual = PerfilRotas & {
   dados: PerfilDadosLiterais & { limiteBuildBytes: number };
 };
 
+export function validarTamanhoCadastroManual(tamanho: number, limite: number, relativo: string): void {
+  if (!Number.isSafeInteger(limite) || limite < 1) throw new RangeError('Limite de build inválido.');
+  if (tamanho > limite) throw new RangeError('Cadastro excede o limite de bytes: ' + relativo);
+}
+
 /** Confere o caminho desde a raiz manual e lê o mesmo envelope literal aceito pela 404. */
 export function validarCadastroManual(
   relativo: string, bytes: Uint8Array, perfil: PerfilCadastroManual,
@@ -17,9 +22,7 @@ export function validarCadastroManual(
   if (rota?.modalidade !== 'manual' || rota.arquivo !== '/' + relativo) {
     throw new TypeError('Caminho de cadastro manual inválido: ' + relativo);
   }
-  const limite = perfil.dados.limiteBuildBytes;
-  if (!Number.isSafeInteger(limite) || limite < 1) throw new RangeError('Limite de build inválido.');
-  if (bytes.byteLength > limite) throw new RangeError('Cadastro excede o limite de bytes: ' + relativo);
+  validarTamanhoCadastroManual(bytes.byteLength, perfil.dados.limiteBuildBytes, relativo);
   const dado = interpretarJsonPublico(bytes, null);
   return [codigo, lerDestinoManual(dado, codigo, perfil.dados)];
 }
