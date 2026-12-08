@@ -11,9 +11,14 @@ function build() {
 }
 
 let timer;
-watch(directory, (_event, name) => {
-  if (name && !sources.has(name)) return;
+function agendar() {
   clearTimeout(timer);
   timer = setTimeout(build, 160);
+}
+watch(directory, (_event, name) => {
+  if (!name || sources.has(name)) agendar();
+});
+watch(new URL('../../produto/src/idiomas/', import.meta.url), (_event, name) => {
+  if (!name || name === 'catalogo.json') agendar();
 });
 build();

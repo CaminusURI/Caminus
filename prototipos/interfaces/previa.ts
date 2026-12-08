@@ -1,16 +1,14 @@
 // Interação exclusiva da prévia. Os resultados vêm de cenários locais.
+import catalogo from '../../produto/src/idiomas/catalogo.json';
+
 const messages = {
   "pt-BR": {
-    "language": "Idioma",
-    "automatic": "Usar idioma do navegador",
     "nav": [
       "Processamento",
       "Erro",
       "Sem JavaScript"
     ],
     "navLabel": "Interfaces em avaliação",
-    "loading": "Abrindo seu link",
-    "intro": "Vamos conferir o endereço antes de abrir o destino.",
     "steps": [
       "Lendo o endereço…",
       "Procurando o destino…",
@@ -20,74 +18,62 @@ const messages = {
     ],
     "replay": "Repetir simulação",
     "simulate": "Simular",
-    "retry": "Tentar novamente",
     "checking": "Conferindo novamente…",
     "same": "A tentativa simulada retornou o mesmo resultado.",
     "open": "Abrir destino de exemplo",
-    "errors": [
-      [
-        "Ausência confirmada",
-        "Link não encontrado",
-        "Este código não está cadastrado. Confira se o endereço foi copiado por inteiro."
-      ],
-      [
-        "Reserva comprovada",
-        "Caminho reservado",
-        "Esta pasta ainda não tem um link cadastrado. Peça o endereço a quem o enviou."
-      ],
-      [
-        "Ausência sem confirmação",
-        "Link não confirmado",
-        "Não conseguimos confirmar se este endereço tem um destino. Confira o link ou tente novamente."
-      ],
-      [
-        "Código inválido",
-        "Endereço inválido",
-        "Há um trecho inválido neste endereço. Copie o link completo da mensagem original."
-      ],
-      [
-        "Falha de rede",
-        "Conexão interrompida",
-        "A consulta não terminou. Verifique a conexão e tente novamente."
-      ],
-      [
-        "Tempo esgotado",
-        "A resposta demorou",
-        "O tempo de espera terminou. Tente abrir o link novamente."
-      ],
-      [
-        "Falha HTTP",
-        "Serviço indisponível",
-        "O servidor não conseguiu concluir a consulta. Tente novamente mais tarde."
-      ],
-      [
-        "Dados inválidos",
-        "Destino inválido",
-        "Os dados deste link estão incompletos ou são inválidos. Peça um link corrigido."
-      ],
-      [
-        "Resposta inesperada",
-        "Resposta inesperada",
-        "O serviço devolveu algo diferente dos dados do link. Tente novamente mais tarde."
-      ],
-      [
-        "Navegação impedida",
-        "Abra o destino",
-        "O endereço foi validado. Use o botão para abri-lo."
-      ]
+    "cenarios": [
+      {
+        "rotulo": "Ausência confirmada",
+        "estado": "codigo-ausente"
+      },
+      {
+        "rotulo": "Reserva comprovada",
+        "reserva": {
+          "titulo": "Caminho reservado",
+          "mensagem": "Esta pasta ainda não tem um link cadastrado. Peça o endereço a quem o enviou."
+        }
+      },
+      {
+        "rotulo": "Ausência sem confirmação",
+        "estado": "ausente"
+      },
+      {
+        "rotulo": "Código inválido",
+        "estado": "rota-invalida"
+      },
+      {
+        "rotulo": "Falha de rede",
+        "estado": "rede"
+      },
+      {
+        "rotulo": "Tempo esgotado",
+        "estado": "timeout"
+      },
+      {
+        "rotulo": "Falha HTTP",
+        "estado": "http"
+      },
+      {
+        "rotulo": "Dados inválidos",
+        "estado": "dados-invalidos"
+      },
+      {
+        "rotulo": "Resposta inesperada",
+        "estado": "html"
+      },
+      {
+        "rotulo": "Navegação impedida",
+        "estado": "navegacao-impedida"
+      }
     ]
   },
   "en-US": {
-    "language": "Language",
-    "automatic": "Use browser language",
     "nav": [
       "Loading",
       "Error",
       "No JavaScript"
     ],
     "navLabel": "Interface previews",
-    "loading": "Opening your link",
-    "intro": "We’ll check the address before opening its destination.",
     "steps": [
       "Reading the address…",
       "Looking up the destination…",
@@ -97,74 +83,62 @@ const messages = {
     ],
     "replay": "Replay preview",
     "simulate": "Preview",
-    "retry": "Try again",
     "checking": "Checking again…",
     "same": "The simulated attempt returned the same result.",
     "open": "Open example destination",
-    "errors": [
-      [
-        "Confirmed absence",
-        "Link not found",
-        "This code has no entry. Check that you copied the entire address."
-      ],
-      [
-        "Confirmed reservation",
-        "Reserved path",
-        "This folder has no link yet. Ask the sender for the correct address."
-      ],
-      [
-        "Unconfirmed absence",
-        "Link not confirmed",
-        "We couldn’t confirm a destination for this address. Check the link or try again."
-      ],
-      [
-        "Invalid code",
-        "Invalid address",
-        "Part of this address is invalid. Copy the full link from the original message."
-      ],
-      [
-        "Network error",
-        "Connection interrupted",
-        "The lookup didn’t finish. Check your connection and try again."
-      ],
-      [
-        "Timeout",
-        "The request timed out",
-        "The response took too long. Try opening the link again."
-      ],
-      [
-        "HTTP error",
-        "Service unavailable",
-        "The server couldn’t complete the request. Try again later."
-      ],
-      [
-        "Invalid data",
-        "Invalid destination",
-        "The link data is incomplete or invalid. Ask the sender for a corrected link."
-      ],
-      [
-        "Unexpected response",
-        "Unexpected response",
-        "The service returned something other than the link data. Try again later."
-      ],
-      [
-        "Navigation blocked",
-        "Open the destination",
-        "The address was validated. Use the button to open it."
-      ]
+    "cenarios": [
+      {
+        "rotulo": "Confirmed absence",
+        "estado": "codigo-ausente"
+      },
+      {
+        "rotulo": "Confirmed reservation",
+        "reserva": {
+          "titulo": "Reserved path",
+          "mensagem": "This folder has no link yet. Ask the sender for the correct address."
+        }
+      },
+      {
+        "rotulo": "Unconfirmed absence",
+        "estado": "ausente"
+      },
+      {
+        "rotulo": "Invalid code",
+        "estado": "rota-invalida"
+      },
+      {
+        "rotulo": "Network error",
+        "estado": "rede"
+      },
+      {
+        "rotulo": "Timeout",
+        "estado": "timeout"
+      },
+      {
+        "rotulo": "HTTP error",
+        "estado": "http"
+      },
+      {
+        "rotulo": "Invalid data",
+        "estado": "dados-invalidos"
+      },
+      {
+        "rotulo": "Unexpected response",
+        "estado": "html"
+      },
+      {
+        "rotulo": "Navigation blocked",
+        "estado": "navegacao-impedida"
+      }
     ]
   },
   "es": {
-    "language": "Idioma",
-    "automatic": "Usar el idioma del navegador",
     "nav": [
       "En curso",
       "Error",
       "Sin JavaScript"
     ],
     "navLabel": "Vistas previas",
-    "loading": "Abriendo tu enlace",
-    "intro": "Comprobaremos la dirección antes de abrir el destino.",
     "steps": [
       "Leyendo la dirección…",
       "Buscando el destino…",
@@ -174,74 +148,62 @@ const messages = {
     ],
     "replay": "Repetir simulación",
     "simulate": "Simular",
-    "retry": "Volver a intentar",
     "checking": "Comprobando de nuevo…",
     "same": "El intento simulado ha dado el mismo resultado.",
     "open": "Abrir destino de ejemplo",
-    "errors": [
-      [
-        "Ausencia confirmada",
-        "Enlace no encontrado",
-        "Este código no está registrado. Comprueba que has copiado toda la dirección."
-      ],
-      [
-        "Reserva confirmada",
-        "Ruta reservada",
-        "Esta carpeta aún no tiene un enlace registrado. Pide la dirección a quien te la envió."
-      ],
-      [
-        "Ausencia sin confirmar",
-        "Enlace sin confirmar",
-        "No hemos podido confirmar el destino de esta dirección. Comprueba el enlace o inténtalo otra vez."
-      ],
-      [
-        "Código no válido",
-        "Dirección no válida",
-        "Una parte de esta dirección no es válida. Copia el enlace completo del mensaje original."
-      ],
-      [
-        "Fallo de red",
-        "Conexión interrumpida",
-        "La consulta no se completó. Comprueba tu conexión y vuelve a intentarlo."
-      ],
-      [
-        "Tiempo agotado",
-        "Se agotó el tiempo",
-        "La respuesta tardó demasiado. Intenta abrir el enlace de nuevo."
-      ],
-      [
-        "Error HTTP",
-        "Servicio no disponible",
-        "El servidor no pudo completar la consulta. Inténtalo más tarde."
-      ],
-      [
-        "Datos no válidos",
-        "Destino no válido",
-        "Los datos del enlace son incompletos o no son válidos. Pide un enlace corregido."
-      ],
-      [
-        "Respuesta inesperada",
-        "Respuesta inesperada",
-        "El servicio devolvió algo distinto de los datos del enlace. Inténtalo más tarde."
-      ],
-      [
-        "Navegación bloqueada",
-        "Abre el destino",
-        "La dirección está validada. Usa el botón para abrirla."
-      ]
+    "cenarios": [
+      {
+        "rotulo": "Ausencia confirmada",
+        "estado": "codigo-ausente"
+      },
+      {
+        "rotulo": "Reserva confirmada",
+        "reserva": {
+          "titulo": "Ruta reservada",
+          "mensagem": "Esta carpeta aún no tiene un enlace registrado. Pide la dirección a quien te la envió."
+        }
+      },
+      {
+        "rotulo": "Ausencia sin confirmar",
+        "estado": "ausente"
+      },
+      {
+        "rotulo": "Código no válido",
+        "estado": "rota-invalida"
+      },
+      {
+        "rotulo": "Fallo de red",
+        "estado": "rede"
+      },
+      {
+        "rotulo": "Tiempo agotado",
+        "estado": "timeout"
+      },
+      {
+        "rotulo": "Error HTTP",
+        "estado": "http"
+      },
+      {
+        "rotulo": "Datos no válidos",
+        "estado": "dados-invalidos"
+      },
+      {
+        "rotulo": "Respuesta inesperada",
+        "estado": "html"
+      },
+      {
+        "rotulo": "Navegación bloqueada",
+        "estado": "navegacao-impedida"
+      }
     ]
   },
   "zh-Hans": {
-    "language": "语言",
-    "automatic": "使用浏览器语言",
     "nav": [
       "处理中",
       "错误",
       "未启用 JavaScript"
     ],
     "navLabel": "界面预览",
-    "loading": "正在打开链接",
-    "intro": "打开目标页面前，我们会先检查地址。",
     "steps": [
       "正在读取地址…",
       "正在查找目标地址…",
@@ -251,64 +213,56 @@ const messages = {
     ],
     "replay": "重新演示",
     "simulate": "模拟情形",
-    "retry": "重试",
     "checking": "正在重新检查…",
     "same": "本次模拟重试的结果相同。",
     "open": "打开示例目标页面",
-    "errors": [
-      [
-        "确认不存在",
-        "未找到链接",
-        "此代码尚未登记。请检查是否复制了完整的地址。"
-      ],
-      [
-        "已确认预留",
-        "路径已预留",
-        "此文件夹尚未设置链接。请向发送者索取正确的地址。"
-      ],
-      [
-        "无法确认",
-        "无法确认链接",
-        "无法确认此地址是否有对应的目标页面。请检查链接或重试。"
-      ],
-      [
-        "代码无效",
-        "地址无效",
-        "此地址中有无效的部分。请从原消息中复制完整链接。"
-      ],
-      [
-        "网络错误",
-        "连接中断",
-        "查询未完成。请检查网络连接后重试。"
-      ],
-      [
-        "请求超时",
-        "请求超时",
-        "等待响应的时间过长。请重新打开链接。"
-      ],
-      [
-        "HTTP 错误",
-        "服务暂不可用",
-        "服务器未能完成查询。请稍后重试。"
-      ],
-      [
-        "数据无效",
-        "目标地址无效",
-        "链接数据不完整或无效。请向发送者索取正确链接。"
-      ],
-      [
-        "响应异常",
-        "响应异常",
-        "服务返回的内容不是预期的链接数据。请稍后重试。"
-      ],
-      [
-        "跳转受阻",
-        "打开目标页面",
-        "地址已通过验证。请使用按钮打开页面。"
-      ]
+    "cenarios": [
+      {
+        "rotulo": "确认不存在",
+        "estado": "codigo-ausente"
+      },
+      {
+        "rotulo": "已确认预留",
+        "reserva": {
+          "titulo": "路径已预留",
+          "mensagem": "此文件夹尚未设置链接。请向发送者索取正确的地址。"
+        }
+      },
+      {
+        "rotulo": "无法确认",
+        "estado": "ausente"
+      },
+      {
+        "rotulo": "代码无效",
+        "estado": "rota-invalida"
+      },
+      {
+        "rotulo": "网络错误",
+        "estado": "rede"
+      },
+      {
+        "rotulo": "请求超时",
+        "estado": "timeout"
+      },
+      {
+        "rotulo": "HTTP 错误",
+        "estado": "http"
+      },
+      {
+        "rotulo": "数据无效",
+        "estado": "dados-invalidos"
+      },
+      {
+        "rotulo": "响应异常",
+        "estado": "html"
+      },
+      {
+        "rotulo": "跳转受阻",
+        "estado": "navegacao-impedida"
+      }
     ]
   }
-};
+} as const;
 const samplePaths = ['/~BA','/guia/','/guia/','/guia//inicio','/~BA','/~BA','/~BA','/guia/inicio','/~BA','/guia/inicio'];
 const retryable = new Set([2,4,5,6,8]);
 type Language = keyof typeof messages;
@@ -332,7 +286,17 @@ const errorPage = document.body.dataset.page === 'erro';
 let step = 0;
 let timer: number | undefined;
 let retryTimer: number | undefined;
-let copy: typeof messages[Language];
+function textosDaPrevia(lang: Language) {
+  const base = catalogo[lang];
+  const previa = messages[lang];
+  const errors = previa.cenarios.map(cenario => {
+    const texto = 'reserva' in cenario ? cenario.reserva : base.estados[cenario.estado];
+    return [cenario.rotulo, texto.titulo, texto.mensagem];
+  });
+  return { ...previa, language: base.idioma, automatic: base.automatico, retry: base.repetir,
+    loading: base.estados.processando.titulo, intro: base.estados.processando.mensagem, errors };
+}
+let copy: ReturnType<typeof textosDaPrevia>;
 
 function browserLanguage(): Language {
   for (const tag of navigator.languages || [navigator.language]) {
@@ -373,7 +337,7 @@ function showError() {
 }
 function localize() {
   const lang = knownLanguage(langMenu.value) ? langMenu.value : browserLanguage();
-  copy = messages[lang];
+  copy = textosDaPrevia(lang);
   document.documentElement.lang = lang;
   const footer = document.querySelector('footer');
   if (footer) footer.lang = lang;

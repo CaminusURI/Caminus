@@ -1,0 +1,210 @@
+{
+  "pt-BR": {
+    "idioma": "Idioma",
+    "automatico": "Usar idioma do navegador",
+    "repetir": "Tentar novamente",
+    "abrir": "Abrir destino",
+    "estados": {
+      "processando": {
+        "titulo": "Abrindo seu link",
+        "mensagem": "Vamos conferir o endereço antes de abrir o destino."
+      },
+      "abrindo": {
+        "titulo": "Abrindo o destino",
+        "mensagem": "Se esta página continuar aberta, use o link para abrir o destino."
+      },
+      "codigo-ausente": {
+        "titulo": "Link não encontrado",
+        "mensagem": "Este código não está cadastrado. Confira se o endereço foi copiado por inteiro."
+      },
+      "ausente": {
+        "titulo": "Link não confirmado",
+        "mensagem": "Não conseguimos confirmar se este endereço tem um destino. Confira o link ou tente novamente."
+      },
+      "rota-invalida": {
+        "titulo": "Endereço inválido",
+        "mensagem": "Há um trecho inválido neste endereço. Copie o link completo da mensagem original."
+      },
+      "rede": {
+        "titulo": "Conexão interrompida",
+        "mensagem": "A consulta não terminou. Verifique a conexão e tente novamente."
+      },
+      "timeout": {
+        "titulo": "A resposta demorou",
+        "mensagem": "O tempo de espera terminou. Tente abrir o link novamente."
+      },
+      "http": {
+        "titulo": "Serviço indisponível",
+        "mensagem": "O servidor não conseguiu concluir a consulta. Tente novamente mais tarde."
+      },
+      "dados-invalidos": {
+        "titulo": "Destino inválido",
+        "mensagem": "Os dados deste link estão incompletos ou são inválidos. Peça um link corrigido."
+      },
+      "html": {
+        "titulo": "Resposta inesperada",
+        "mensagem": "O serviço devolveu algo diferente dos dados do link. Tente novamente mais tarde."
+      },
+      "navegacao-impedida": {
+        "titulo": "Abra o destino",
+        "mensagem": "O endereço foi validado. Use o botão para abri-lo."
+      }
+    }
+  },
+  "en-US": {
+    "idioma": "Language",
+    "automatico": "Use browser language",
+    "repetir": "Try again",
+    "abrir": "Open destination",
+    "estados": {
+      "processando": {
+        "titulo": "Opening your link",
+        "mensagem": "We’ll check the address before opening its destination."
+      },
+      "abrindo": {
+        "titulo": "Opening the destination",
+        "mensagem": "If this page stays open, use the link to open the destination."
+      },
+      "codigo-ausente": {
+        "titulo": "Link not found",
+        "mensagem": "This code has no entry. Check that you copied the entire address."
+      },
+      "ausente": {
+        "titulo": "Link not confirmed",
+        "mensagem": "We couldn’t confirm a destination for this address. Check the link or try again."
+      },
+      "rota-invalida": {
+        "titulo": "Invalid address",
+        "mensagem": "Part of this address is invalid. Copy the full link from the original message."
+      },
+      "rede": {
+        "titulo": "Connection interrupted",
+        "mensagem": "The lookup didn’t finish. Check your connection and try again."
+      },
+      "timeout": {
+        "titulo": "The request timed out",
+        "mensagem": "The response took too long. Try opening the link again."
+      },
+      "http": {
+        "titulo": "Service unavailable",
+        "mensagem": "The server couldn’t complete the request. Try again later."
+      },
+      "dados-invalidos": {
+        "titulo": "Invalid destination",
+        "mensagem": "The link data is incomplete or invalid. Ask the sender for a corrected link."
+      },
+      "html": {
+        "titulo": "Unexpected response",
+        "mensagem": "The service returned something other than the link data. Try again later."
+      },
+      "navegacao-impedida": {
+        "titulo": "Open the destination",
+        "mensagem": "The address was validated. Use the button to open it."
+      }
+    }
+  },
+  "es": {
+    "idioma": "Idioma",
+    "automatico": "Usar el idioma del navegador",
+    "repetir": "Volver a intentar",
+    "abrir": "Abrir destino",
+    "estados": {
+      "processando": {
+        "titulo": "Abriendo tu enlace",
+        "mensagem": "Comprobaremos la dirección antes de abrir el destino."
+      },
+      "abrindo": {
+        "titulo": "Abriendo el destino",
+        "mensagem": "Si esta página sigue abierta, usa el enlace para abrir el destino."
+      },
+      "codigo-ausente": {
+        "titulo": "Enlace no encontrado",
+        "mensagem": "Este código no está registrado. Comprueba que has copiado toda la dirección."
+      },
+      "ausente": {
+        "titulo": "Enlace sin confirmar",
+        "mensagem": "No hemos podido confirmar el destino de esta dirección. Comprueba el enlace o inténtalo otra vez."
+      },
+      "rota-invalida": {
+        "titulo": "Dirección no válida",
+        "mensagem": "Una parte de esta dirección no es válida. Copia el enlace completo del mensaje original."
+      },
+      "rede": {
+        "titulo": "Conexión interrumpida",
+        "mensagem": "La consulta no se completó. Comprueba tu conexión y vuelve a intentarlo."
+      },
+      "timeout": {
+        "titulo": "Se agotó el tiempo",
+        "mensagem": "La respuesta tardó demasiado. Intenta abrir el enlace de nuevo."
+      },
+      "http": {
+        "titulo": "Servicio no disponible",
+        "mensagem": "El servidor no pudo completar la consulta. Inténtalo más tarde."
+      },
+      "dados-invalidos": {
+        "titulo": "Destino no válido",
+        "mensagem": "Los datos del enlace son incompletos o no son válidos. Pide un enlace corregido."
+      },
+      "html": {
+        "titulo": "Respuesta inesperada",
+        "mensagem": "El servicio devolvió algo distinto de los datos del enlace. Inténtalo más tarde."
+      },
+      "navegacao-impedida": {
+        "titulo": "Abre el destino",
+        "mensagem": "La dirección está validada. Usa el botón para abrirla."
+      }
+    }
+  },
+  "zh-Hans": {
+    "idioma": "语言",
+    "automatico": "使用浏览器语言",
+    "repetir": "重试",
+    "abrir": "打开目标页面",
+    "estados": {
+      "processando": {
+        "titulo": "正在打开链接",
+        "mensagem": "打开目标页面前，我们会先检查地址。"
+      },
+      "abrindo": {
+        "titulo": "正在打开目标页面",
+        "mensagem": "如果此页面仍然显示，请使用链接打开目标页面。"
+      },
+      "codigo-ausente": {
+        "titulo": "未找到链接",
+        "mensagem": "此代码尚未登记。请检查是否复制了完整的地址。"
+      },
+      "ausente": {
+        "titulo": "无法确认链接",
+        "mensagem": "无法确认此地址是否有对应的目标页面。请检查链接或重试。"
+      },
+      "rota-invalida": {
+        "titulo": "地址无效",
+        "mensagem": "此地址中有无效的部分。请从原消息中复制完整链接。"
+      },
+      "rede": {
+        "titulo": "连接中断",
+        "mensagem": "查询未完成。请检查网络连接后重试。"
+      },
+      "timeout": {
+        "titulo": "请求超时",
+        "mensagem": "等待响应的时间过长。请重新打开链接。"
+      },
+      "http": {
+        "titulo": "服务暂不可用",
+        "mensagem": "服务器未能完成查询。请稍后重试。"
+      },
+      "dados-invalidos": {
+        "titulo": "目标地址无效",
+        "mensagem": "链接数据不完整或无效。请向发送者索取正确链接。"
+      },
+      "html": {
+        "titulo": "响应异常",
+        "mensagem": "服务返回的内容不是预期的链接数据。请稍后重试。"
+      },
+      "navegacao-impedida": {
+        "titulo": "打开目标页面",
+        "mensagem": "地址已通过验证。请使用按钮打开页面。"
+      }
+    }
+  }
+}

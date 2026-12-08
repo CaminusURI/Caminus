@@ -2,7 +2,9 @@
   "compilerOptions": {
     "strict": true,
     "target": "ES2023",
-    "module": "none",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "resolveJsonModule": true,
     "lib": [
       "ES2023",
       "DOM",

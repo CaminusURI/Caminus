@@ -2,7 +2,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { parse, serializeOuter } from 'parse5';
 import * as sass from 'sass';
-import { transformSync } from 'esbuild';
+import { buildSync } from 'esbuild';
 import ts from 'typescript';
 
 const local = name => new URL(name, import.meta.url);
@@ -43,8 +43,8 @@ if (diagnostics.length) throw new Error(ts.formatDiagnosticsWithColorAndContext(
   getCanonicalFileName: path => path, getCurrentDirectory: ts.sys.getCurrentDirectory, getNewLine: () => '\n'
 }));
 
-const [modelHtml, noScriptHtml, typescript] = await Promise.all([
-  read('404.model.html'), read('noscript.html'), read('previa.ts')
+const [modelHtml, noScriptHtml] = await Promise.all([
+  read('404.model.html'), read('noscript.html')
 ]);
 const model = source('404.model.html', modelHtml, 'erro');
 const fallback = source('noscript.html', noScriptHtml, 'noscript');
@@ -55,9 +55,10 @@ for (const node of [model, fallback].flatMap(fragment => [fragment, ...elements(
   if (id) ids.add(id);
 }
 const css = sass.compile(fileURLToPath(local('visual.scss')), { style: 'compressed', charset: false }).css;
-const { code: js } = transformSync(typescript, {
-  loader: 'ts', format: 'iife', target: 'es2023', minify: true, legalComments: 'none'
-});
+const js = buildSync({
+  entryPoints: [fileURLToPath(local('previa.ts'))], bundle: true, write: false,
+  format: 'iife', target: 'es2023', minify: true, legalComments: 'none'
+}).outputFiles[0].text;
 if (/<\/style/i.test(css) || /<\/script/i.test(js)) throw new Error('Fechamento HTML em recurso inline');
 const bundle = `<!doctype html>
 <html lang="pt-BR">
