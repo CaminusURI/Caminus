@@ -32,3 +32,7 @@ O retorno de 8 de dezembro de 2026 às 06:31:43 UTC registrou `WORKER_INCOMPLETE
 | Segunda | Corrigir um arquivo com suíte existente | 12 min 33 s | 27 threads, 7,43 GiB de RAM disponível, 3.106 MiB livres na GPU | Etapa 8, quatro leituras sem progresso após erro de edição e uma releitura útil |
 
 A última compactação da segunda tentativa passou de 18.627 para 14.324 tokens em uma janela de 24.576. O diagnóstico não inclui a causa interna do erro de edição nem um perfil contínuo de recursos. A hipótese é que o Worker perdeu a referência para a próxima edição após modificar o arquivo. O bloqueio por repetição está documentado e os cinco defeitos de comportamento são reproduzíveis no consumidor. A nova consulta à fonte retornou zero Issues acessíveis e índice de recusas ausente. A supervisão preserva o diff, aplica diretamente a delimitação de autoridade e o limite ASCII já definidos no RCF e executa os testes. A próxima unidade cognitiva trata da conversão posicional de códigos.
+
+### Aceite da canonização
+
+A supervisão aplicou as duas regras restantes ao componente original da URL antes do parsing. Os 49 vetores passaram em Node 22.21.0, Node 24.22.3 e Chromium 148.0.7778.96, com o mesmo arquivo de expectativas. A unidade cobre a conversão para o destino canônico e a validação estrita da grafia armazenada. A proibição de laços depende da configuração de rotas e a navegação efetiva será verificada no resolvedor integrado.

@@ -1,3 +1,3 @@
 # Implementação em andamento
 
-[FT-001 — integração de produção do Caminus](.ia.rules/state/contexts/FT-001/plano.md). As três interfaces estão aprovadas. A primeira unidade implementa a canonização de destinos para a gestão e o resolvedor.
+[FT-001 — integração de produção do Caminus](.ia.rules/state/contexts/FT-001/plano.md). As três interfaces estão aprovadas. A canonização compartilhada passou nos 49 testes em Node e Chromium. A próxima unidade inicia a conversão posicional dos códigos do banco para uso pelo alocador.
