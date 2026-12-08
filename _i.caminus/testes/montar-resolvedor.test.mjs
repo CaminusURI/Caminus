@@ -39,6 +39,9 @@ test('monta ambas as modalidades a partir de outro cwd e resolve cada rota com u
   }
   const html = await readFile(join(estagio, '404.html'));
   assert.ok(html.subarray(0, 1024).includes(Buffer.from(perfil.resolvedor.marcador404)));
+  const indice = await readFile(new URL('../produto/src/index.html', import.meta.url));
+  assert.deepEqual(await readFile(join(estagio, 'index.html')), indice);
+  assert.deepEqual((await readdir(estagio)).sort(), ['404.html', '_i.s', 'guia', 'index.html']);
   assert.deepEqual((await readdir(join(estagio, 'guia'))).sort(), ['data.json', 'inicio']);
   const rotas = [
     ['/~A', '/_i.s/p1/0/0.json', destino],

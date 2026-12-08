@@ -31,6 +31,11 @@ export function validarNamespaces(config = perfil, politica = estrutura): void {
   for (const nome of [...politica.diretoriosDeFerramentas, ...politica.arquivosDeFerramentas]) {
     if (!/^\.[\w-]+(?:\.[\w-]+)*$/.test(nome)) throw new Error('Entrada de ferramenta ambígua: ' + nome);
   }
+  for (const caminho of Object.values(politica.fontesProduto)) {
+    if (!caminho.split('/').every(parte => /^[a-z0-9_-]+(?:\.[a-z0-9_-]+)*$/i.test(parte))) {
+      throw new Error('Fonte do produto fora da árvore interna: ' + caminho);
+    }
+  }
 }
 
 /** Confere entradas reais, inclusive itens ignorados pelo Git. */
