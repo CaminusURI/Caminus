@@ -7,13 +7,17 @@ export interface PerfilDadosLiterais {
 }
 
 /** Confere o perfil antes de expor as tuplas ao leitor da modalidade. */
-export function lerRegistrosLiterais(dado: unknown, perfil: PerfilDadosLiterais): readonly unknown[] {
+export function lerRegistros(dado: unknown, perfil: PerfilDadosLiterais, versaoEsperada: number): readonly unknown[] {
   if (!Array.isArray(dado) || dado.length !== 4) throw new TypeError('Envelope de dados inválido.');
   const [identificador, versao, canonizacao, registros] = dado;
-  if (identificador !== perfil.identificador || versao !== perfil.versaoLiteral ||
+  if (identificador !== perfil.identificador || versao !== versaoEsperada ||
       canonizacao !== perfil.versaoCanonizacao) throw new TypeError('Perfil não confere.');
   if (!Array.isArray(registros) || !registros.length) throw new TypeError('Esperados registros não vazios.');
   return registros;
+}
+
+export function lerRegistrosLiterais(dado: unknown, perfil: PerfilDadosLiterais): readonly unknown[] {
+  return lerRegistros(dado, perfil, perfil.versaoLiteral);
 }
 
 export function lerParTexto(registro: unknown): [string, string] {

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { lerDestinoShardLiteral } from '../produto/src/dados-shard.ts';
+import { lerDestinoShard, lerDestinoShardLiteral } from '../produto/src/dados-shard.ts';
 
 const { dados, banco } = JSON.parse(readFileSync(new URL('../config/caminus.json', import.meta.url), 'utf8'));
 const envelope = registros => ['to.jcem', 1, 1, registros];
@@ -12,6 +12,39 @@ const registros = [
   ['~A', 'https://example.org/%2F?a=1&a=2#'],
   ['~cA', 'http://example.org/ultimo?'],
 ];
+
+const aliases = { versao: 2, prefixos: { 0: 'https://' }, segmentos: { a: 'example.org/' }, limiteDestinosBytes: 40 };
+const v2 = (...tuplas) => ['to.jcem', 2, 1, tuplas];
+const lerVersao = (dado, codigo = '~A', perfil = aliases) =>
+  lerDestinoShard(dado, codigo, { ...dados, aliases: perfil }, banco);
+
+test('seleciona a versão pelo envelope e preserva a entrada exclusivamente literal', () => {
+  const literal = envelope([['~A', 'https://example.org/']]);
+  const codificado = v2(['~A', '0!a']);
+  assert.equal(lerVersao(literal), 'https://example.org/');
+  assert.equal(lerVersao(codificado), 'https://example.org/');
+  assert.equal(lerVersao(codificado, '~EA'), null);
+  assert.throws(() => ler(codificado, '~A'), TypeError);
+  assert.throws(() => lerDestinoShard(codificado, '~A', dados, banco), TypeError);
+  for (const dado of [['to.jcem', 3, 1, []], ['to.jcem', '2', 1, []],
+    ['to.jcem', 2, 9, [['~A', '0!a']]], ['outro', 2, 1, [['~A', '0!a']]],
+    ['to.jcem', 2, 1, []], [...codificado, 'autor']]) {
+    assert.throws(() => lerVersao(dado), TypeError);
+  }
+  assert.throws(() => lerVersao(literal, '~A', { ...aliases, versao: 1 }), TypeError);
+});
+
+test('valida ordem, bucket, destino único e orçamento após encontrar a chave', () => {
+  const primeiro = ['~A', '0!a'];
+  for (const tuplas of [
+    [primeiro, ['~EA', '0!a']], [primeiro, ['~B', '0!ax']], [primeiro, ['~0A', '0!ax']],
+    [primeiro, ['~EA', '0!z']], [primeiro, ['~EA', '0!a', 'autor']], [primeiro, primeiro],
+  ]) assert.throws(() => lerVersao(v2(...tuplas), '~A', { ...aliases, limiteDestinosBytes: 100 }), TypeError);
+  const exato = { ...aliases, limiteDestinosBytes: 20 };
+  assert.equal(lerVersao(v2(primeiro), '~A', exato), 'https://example.org/');
+  assert.throws(() => lerVersao(v2(primeiro), '~A', { ...exato, limiteDestinosBytes: 19 }), RangeError);
+  assert.throws(() => lerVersao(v2(primeiro, ['~EA', '0!ax'])), RangeError);
+});
 
 test('resolve cada posição e confirma ausência apenas em um shard íntegro do mesmo bucket', () => {
   for (const [codigo, destino] of registros) assert.equal(ler(envelope(registros), codigo), destino);
