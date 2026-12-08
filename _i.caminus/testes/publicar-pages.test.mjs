@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { despacharPages, publicarPages } from '../build/publicar-pages.ts';
+import { despacharPages, publicarPages, publicarRelease } from '../build/publicar-pages.ts';
 
 const revisao = '0123456789abcdef0123456789abcdef01234567';
 
@@ -65,4 +65,23 @@ test('propaga a falha de acompanhamento sem repetir o despacho', async () => {
   await assert.rejects(publicarPages(revisao, 'main', gh), /execução cancelada/);
   assert.equal(chamadas.length, 2);
   assert.equal(chamadas[1][1], 'watch');
+});
+
+test('seleciona o workflow do release somente com versão estável explícita', async () => {
+  const chamadas = [];
+  const gh = async args => {
+    chamadas.push(args);
+    if (args[0] === 'api') return '{"workflow_run_id":17}';
+    if (args[1] === 'watch') return '';
+    return JSON.stringify({ headSha: revisao, status: 'completed', conclusion: 'success' });
+  };
+  for (const invalida of ['', 'latest', '1.00.1', '1.0.0-alpha']) {
+    await assert.rejects(publicarRelease(revisao, 'main', gh, invalida));
+  }
+  assert.equal(chamadas.length, 0);
+  assert.equal(await publicarRelease(revisao, 'main', gh, '0.1.0'), 17);
+  assert.ok(chamadas[0].includes('repos/{owner}/{repo}/actions/workflows/release-produto.yml/dispatches'));
+  assert.ok(chamadas[0].includes('inputs[versao]=0.1.0'));
+  assert.ok(chamadas[0].includes('inputs[revisao]=' + revisao));
+  assert.deepEqual(chamadas.slice(1).map(args => args.slice(0, 3)), [['run', 'watch', '17'], ['run', 'view', '17']]);
 });

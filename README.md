@@ -18,7 +18,11 @@ npm ci --prefix _i.caminus/produto
 npm run build
 ```
 
-O build escreve `_i.caminus/dist/produto/404.html` com o JavaScript, o CSS e as traduções incorporados. Para testar a resolução, sirva esse arquivo como página de erro mantendo o endereço curto no navegador e publique os arquivos de dados sob a mesma origem. Cada recompilação lê as fontes editáveis das três interfaces. A distribuição do banco compactado, a gestão e a publicação automatizada seguem em implementação.
+O build escreve `_i.caminus/dist/produto/404.html` com o JavaScript, o CSS e as traduções incorporados. Cada recompilação lê as fontes editáveis das três interfaces. A gestão de cadastros por Issues segue em implementação.
+
+Para hospedar o produto em outro repositório, extraia `caminus-X.Y.Z.tar.gz` na raiz publicada. Configure o host para servir `404.html` nas rotas ausentes preservando a URI solicitada. Mantenha o índice, os diretórios manuais e os shards da revisão nas posições em que foram extraídos. As notas de release incluem os hashes para conferência.
+
+Com o GitHub CLI autenticado, `npm run publish` publica a revisão no Pages e acompanha a conferência da 404 no domínio. Em uma árvore limpa, `npm run release -- produto X.Y.Z` solicita a distribuição do pacote para a versão estável indicada. Acrescente `--dry-run` para conferir a versão e o nome do arquivo sem publicar.
 
 Para editar, abra `_i.caminus/prototipos/interfaces/`. Os arquivos `404.model.html` e `noscript.html` podem ser abertos diretamente no navegador. Edite as interações em `previa.ts` e os estilos em `visual.scss`. Use `npm ci` e `npm run build` nesse diretório para reproduzir os artefatos. Durante a edição, `npm run watch` recompila as fontes a cada alteração.
 
