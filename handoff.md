@@ -2,6 +2,8 @@
 
 ## Conformidade da 404 e distribuição independente
 
+O workflow de release agora inicializa um repositório na extração do tar e chama o ensaio de navegação no Firefox antes do upload. O supervisor conferiu a posição da etapa no YAML e executou o ensaio no artefato do Pages já extraído, com saída zero. O novo despacho com um alvo e um verificador foi recusado antes da admissão porque o provedor não confirmou o vínculo com o turno. Não houve novo ID nem execução do Worker para essa edição.
+
 O tar da publicação `48167576703` foi baixado do Actions e extraído em um repositório Git temporário. Havia apenas `404.html` e `index.html`. A 404 extraída teve o mesmo SHA-256 do domínio. O Firefox abriu o bundle com dados locais de ensaio, seguiu os destinos de `/~A` e `/guia/inicio/` com um GET de dados por rota e passou nos casos de streams nativos e legados. A CI do commit `dcde990` passou na execução `48168723171`. A instalação do asset de GitHub Release ainda depende da publicação da versão do produto.
 
 O job `8e0e12d1-9ce8-4210-94a5-0939f9c38c02` também parou na admissão com `NEEDS_SUPERVISOR`, antes de executar qualquer ação. A única alteração local era o teste preparado. A revisão Q8S 0/10 foi registrada com recibo. O contrato de admissão exige incluir literalmente a evidência de `recovery.change` em `task`; o despacho indicou o predecessor correto e omitiu essa cópia literal. A causa identificada está na composição do pedido pelo supervisor. O supervisor implementou a espera de um segundo entre até três consultas ao mesmo ID para o 404 transitório do GitHub. Os sete testes de publicação passaram, inclusive falha persistente e propagação imediata de cancelamento, sempre com um único despacho.

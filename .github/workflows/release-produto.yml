@@ -56,6 +56,8 @@ jobs:
           node _i.caminus/build/montar-produto.ts "$RUNNER_TEMP/referencia"
           tar -xzf "$pacote" -C "$RUNNER_TEMP/extraido"
           diff -qr "$RUNNER_TEMP/referencia" "$RUNNER_TEMP/extraido"
+          git -C "$RUNNER_TEMP/extraido" init --quiet
+          node _i.caminus/produto/ensaios/navegar-404.mjs "$(command -v firefox)" "$RUNNER_TEMP/extraido/404.html"
           digest=$(sha256sum "$pacote" | cut -d' ' -f1)
           echo "digest=$digest" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
