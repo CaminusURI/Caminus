@@ -1,3 +1,3 @@
 # Implementação em andamento
 
-[FT-001 — integração de produção do Caminus](.ia.rules/state/contexts/FT-001/plano.md). A extração da base e a localização dos códigos do banco estão verificadas. A próxima unidade normaliza e valida os segmentos manuais para integrar as duas modalidades ao resolvedor.
+[FT-001 — integração de produção do Caminus](.ia.rules/state/contexts/FT-001/plano.md). As rotas manuais e do banco selecionam o arquivo de dados conforme o perfil. A próxima unidade valida o envelope manual e a correspondência entre a pasta solicitada e o destino canônico.
