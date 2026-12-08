@@ -3,7 +3,7 @@ import { once } from 'node:events';
 import { readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { test } from 'node:test';
-import { resolverRotaLiteral, resolverTentativa } from '../produto/src/resolver-rota.ts';
+import { DadosInvalidos, resolverRotaLiteral, resolverTentativa } from '../produto/src/resolver-rota.ts';
 
 const perfil = JSON.parse(readFileSync(new URL('../config/caminus.json', import.meta.url), 'utf8'));
 const destino = 'https://example.org/a%2Fb?x=1&x=2#';
@@ -51,7 +51,7 @@ test('resolve ambas as modalidades pelo HTTP real e conta as consultas por tenta
     resposta = { status, tipo, corpo };
     const antes = pedidos.length;
     const resultado = resolverRotaLiteral(caminho, origem, sinal, montagem);
-    if (esperado === TypeError) await assert.rejects(resultado, TypeError);
+    if (esperado === TypeError) await assert.rejects(resultado, erro => erro instanceof DadosInvalidos && erro.cause instanceof TypeError);
     else assert.deepEqual(await resultado, esperado);
     assert.deepEqual(pedidos.slice(antes), [['GET', arquivo]]);
   }

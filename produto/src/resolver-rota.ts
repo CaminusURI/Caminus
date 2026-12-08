@@ -14,6 +14,9 @@ export interface PerfilResolucao extends PerfilRotas {
   resolvedor: { marcador404: string };
 }
 
+/** A resposta chegou, mas o registro não pôde fornecer um destino válido. */
+export class DadosInvalidos extends TypeError {}
+
 /** Inicia uma tentativa da interface com prazo desde a classificação até a validação do destino. */
 export function resolverTentativa(
   pathname: string, origem: string, perfil: PerfilResolucao & { resolvedor: { prazoMs: number } },
@@ -30,11 +33,16 @@ export async function resolverRotaLiteral(pathname: string, origem: string, sina
   const resultado = await examinarRespostaDados(resposta, perfil.dados.limiteLeituraBytes, perfil.resolvedor.marcador404);
   if (resultado.estado !== 'dados') return resultado;
 
-  const dado = interpretarJsonPublico(resultado.bytes, resultado.tipo);
-  const destino = rota.modalidade === 'manual'
-    ? lerDestinoManual(dado, rota.codigo, perfil.dados)
-    : lerDestinoShardLiteral(dado, rota.codigo, perfil.dados, perfil.banco);
-  if (destino === null) return { estado: 'codigo-ausente' } as const;
-  const seguro = validarDestinoSemLaco(destino, new URL(pathname, origem).href, perfil, perfil.aliasesPublicacao ?? []);
-  return { estado: 'destino', destino: seguro } as const;
+  try {
+    const dado = interpretarJsonPublico(resultado.bytes, resultado.tipo);
+    const destino = rota.modalidade === 'manual'
+      ? lerDestinoManual(dado, rota.codigo, perfil.dados)
+      : lerDestinoShardLiteral(dado, rota.codigo, perfil.dados, perfil.banco);
+    if (destino === null) return { estado: 'codigo-ausente' } as const;
+    const seguro = validarDestinoSemLaco(destino, new URL(pathname, origem).href, perfil, perfil.aliasesPublicacao ?? []);
+    return { estado: 'destino', destino: seguro } as const;
+  } catch (causa) {
+    if (!(causa instanceof TypeError)) throw causa;
+    throw new DadosInvalidos(causa.message, { cause: causa });
+  }
 }
