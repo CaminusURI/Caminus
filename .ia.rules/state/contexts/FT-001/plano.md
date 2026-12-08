@@ -36,3 +36,9 @@ A última compactação da segunda tentativa passou de 18.627 para 14.324 tokens
 ### Aceite da canonização
 
 A supervisão aplicou as duas regras restantes ao componente original da URL antes do parsing. Os 49 vetores passaram em Node 22.21.0, Node 24.22.3 e Chromium 148.0.7778.96, com o mesmo arquivo de expectativas. A unidade cobre a conversão para o destino canônico e a validação estrita da grafia armazenada. A proibição de laços depende da configuração de rotas e a navegação efetiva será verificada no resolvedor integrado.
+
+### Unidade 2 · escrita dos dígitos posicionais
+
+O LocalWorker criou `produto/src/codigo-posicional.ts` e executou os vetores autorizados. O recibo identificou o arquivo novo e zero commits. Sete referências independentes obtidas por agrupamento binário de seis bits confirmaram a representação do perfil inicial, inclusive no máximo de 64 bits. A revisão reproduziu uma divergência para um alfabeto customizado: o Worker contou unidades UTF-16 ao validar o comprimento do dígito. Q8S 8/10, revisão 1. A supervisão corrigiu a contagem de pontos de código e incluiu regressão com um dígito fora do plano básico. A suíte passou nos 52 testes em Node 22 e 24 e as fontes do produto passaram na verificação TypeScript estrita.
+
+A próxima unidade implementa a leitura posicional canônica usando o alfabeto e o limite fornecidos pelo perfil. A classificação da rota, o prefixo de modalidade e a alocação permanecem responsabilidades separadas.
