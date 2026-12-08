@@ -1,3 +1,3 @@
 # Implementação em andamento
 
-[FT-001 — integração de produção do Caminus](.ia.rules/state/contexts/FT-001/plano.md). As rotas manuais e do banco selecionam o arquivo de dados conforme o perfil. A próxima unidade valida o envelope manual e a correspondência entre a pasta solicitada e o destino canônico.
+[FT-001 — integração de produção do Caminus](.ia.rules/state/contexts/FT-001/plano.md). A gestão e o resolvedor dispõem do leitor estrito do registro manual. A próxima unidade limita os bytes lidos da resposta antes de interpretar os dados.
