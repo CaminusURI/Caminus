@@ -68,9 +68,13 @@ test('o bundle tem um documento, um modelo e recursos inline, com o marcador no 
 });
 
 test('incorpora no documento os avisos do leitor zlib', () => {
-  for (const aviso of ['../../produto/node_modules/pako/LICENSE', '../../produto/licencas/pako-zlib.txt']) {
-    assert.ok(html.includes(ler(aviso).trim().replace(/\r\n/g, '\n')));
-  }
+  const nos = elementos(parse(html, { scriptingEnabled: false }));
+  const licenca = unico(nos, no => no.tagName === 'meta' && atributo(no, 'name') === 'license');
+  const fontes = ['../../produto/node_modules/pako/LICENSE', '../../produto/licencas/pako-zlib.txt'];
+  assert.equal(atributo(licenca, 'content'), fontes.map(f => ler(f).trim().replace(/\s+/gu, ' ')).join(' '));
+  const script = unico(nos, no => no.tagName === 'script').childNodes[0].value;
+  assert.doesNotMatch(script, /\/\*!|[\r\n\t]/u);
+  assert.ok(html.endsWith('</script></body></html>'));
 });
 
 test('preserva os textos e controles nativos do NOSCRIPT editável e as duas artes aprovadas', () => {

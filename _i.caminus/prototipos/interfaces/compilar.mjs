@@ -93,25 +93,22 @@ const avisosPako = produto ? await Promise.all([
 ]) : [];
 const js = buildSync({
   entryPoints: [fileURLToPath(entrada)], bundle: true, write: false,
-  banner: produto ? { js: '/*! pako\n' + avisosPako.map(texto => texto.trim().replace(/\r\n/g, '\n')).join('\n\n') + '\n*/' } : undefined,
   format: 'iife', target: 'es2023', minify: true, legalComments: 'none'
 }).outputFiles[0].text;
 if (/<\/style/i.test(css) || /<\/script/i.test(js)) throw new Error('Fechamento HTML em recurso inline');
-const bundle = `<!doctype html>
-<html lang="pt-BR">
-<head>
-<meta charset="utf-8">${marcador}<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex"><link rel="icon" href="data:,">
-<title>Caminus</title>
-<style>${css}</style>
-</head>
-<body data-page="erro">
-<template data-modelo>${serializeOuter(model)}</template>
-<noscript>${serializeOuter(fallback)}</noscript>
-<script>${js}</script>
-</body>
-</html>
-`;
+const licencas = avisosPako.map(texto => texto.trim().replace(/\s+/gu, ' ')
+  .replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;')).join(' ');
+const bundle = [
+  '<!doctype html><html lang=pt-BR><head><meta charset=utf-8>',
+  marcador,
+  '<meta name=viewport content="width=device-width,initial-scale=1">',
+  '<meta name=robots content=noindex><link rel=icon href=data:,><title>Caminus</title>',
+  licencas ? `<meta name=license content="${licencas}">` : '',
+  `<style>${css}</style></head><body data-page=erro>`,
+  `<template data-modelo>${serializeOuter(model)}</template>`,
+  `<noscript>${serializeOuter(fallback)}</noscript>`,
+  `<script>${js.trimEnd()}</script></body></html>`,
+].join(produto ? '' : '\n');
 if (produto) {
   if (!Buffer.from(bundle).subarray(0, 1024).includes(Buffer.from(marcador))) throw new Error('Marcador fora do prefixo.');
   for (const scriptingEnabled of [true, false]) {

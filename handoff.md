@@ -2,6 +2,10 @@
 
 ## Conformidade da 404 e distribuição independente
 
+O job `41c112b6-44e1-488e-aca2-a8b5e07d4581` leu o compilador e o teste do bundle. O comando tentado foi rejeitado e as releituras terminaram pela guarda de estagnação após 658 s. O último contexto passou de 16.338 para 12.334 tokens numa janela de 18.432. Havia 27 threads de CPU e 10.679 MiB livres na GPU. O Git permaneceu limpo, sem edição nem teste executado pelo Worker. Revisão Q8S registrada em 1/10.
+
+Na primeira parte da minificação, o compilador removeu os separadores externos do documento e passou os textos integrais dos avisos do pako para um único metadado HTML, normalizando os espaços. Cinco testes do bundle passaram, incluindo comparação dos avisos com as duas fontes e conferência das artes e dos textos do NOSCRIPT. O resultado intermediário tem 72.448 bytes, JavaScript em uma linha e 35 quebras ainda presentes nos fragmentos HTML.
+
 O vínculo foi restabelecido e o job `a0725f6f-ff69-43fd-b108-8d8160a1f63c` chegou ao teste no Caminus. Em 176 s, leu uma vez o escritor de shards e uma vez o teste, editou o import e executou o verificador. Os dois casos falharam com `ReferenceError` porque a chamada ainda usava `deflate`. O Git confirmou uma única alteração no gerador. A revisão Q8S registrada foi 3/10. O supervisor preservou o import do Worker, corrigiu a chamada para `deflateSync` e verificou os quatro casos de geração e distribuição de shards. O ensaio de medição, a minificação e o release autônomo seguem pendentes neste ponto.
 
 A referência de produção examinada foi `_i.caminus/dist/produto/404.html`, com 72.459 bytes, 95 LF, zero tabulações e zero aberturas de comentário HTML. O compilador comprime o SCSS com Sass e o JavaScript com esbuild. Depois, monta HTML com quebras de linha e acrescenta ao JavaScript um cabeçalho do pako com avisos de licença. O anexo recebido continha o pedido em texto. As páginas editáveis continuam disponíveis no projeto.
