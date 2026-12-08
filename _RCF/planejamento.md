@@ -8,9 +8,10 @@
 
 O cadastro manual usa exclusivamente o JSON configurado e a URL literal. Diretórios intermediários existentes sem esse arquivo reservam o caminho. Uma pasta inteiramente vazia não gera reserva persistente. O primeiro arquivo de dados do banco acompanha a criação do diretório que o recebe. A gestão distingue reserva, validade e inexistência. Quando a resposta não permite essa distinção no navegador, o visitante recebe mensagem neutra. O leitor de compactação do banco deve funcionar sem API nativa. A prévia local e o disparo local da publicação por Actions são obrigatórios.
 
+O mantenedor aprovou em 8 de dezembro de 2026 as três interfaces de processamento, erro e navegação sem JavaScript. A FT-001 acompanha a integração dessas telas ao [resolvedor](arquitetura/resolvedor.md). O aceite visual está concluído. O aceite funcional exige exercitar o artefato de produção.
+
 | Questão aberta para aprovação | Alternativas e consequências | Recomendação |
 | --- | --- | --- |
-| **A versão refinada das três prévias pode seguir para integração?** | A aprovação permite levar o modelo da 404 e o NOSCRIPT para o resolvedor. Outra rodada permite ajustar hierarquia, ilustração e uso no celular enquanto as páginas ainda são protótipos. | Avaliar as três telas e a 404 autocontida com JavaScript ligado e desligado antes da integração definitiva. |
 | **Se o Pages acrescentar uma barra ao endereço manual antes de servir a 404, o salto medido será aceitável?** | Aceitá-lo amplia a compatibilidade de hospedagem e acrescenta uma ida à rede. Exigir resposta inicial direta preserva a latência e pode restringir a hospedagem. | Decidir apenas se o ensaio no host demonstrar esse comportamento. As grafias permanecem equivalentes no cadastro. |
 
 **Decisões operacionais.** O contrato de `dev-live` e `publish` consta da [norma de publicação](operacao/publicacao.md#entradas-operacionais-obrigatórias-na-primeira-versão). Para o banco, testar primeiro DEFLATE binário sobre a string JSON dos shards densos, com decodificador JavaScript local, e comparar com JSON direto nos esparsos. A escolha da representação a publicar depende do ganho total e das medições no cliente.
