@@ -1,0 +1,15 @@
+@use "../../prototipos/interfaces/visual";
+
+[data-interface="erro"] [data-cena="processamento"],
+[data-interface="processamento"] [data-cena="erro"] {
+  display: none;
+}
+
+// O título é visível. A região anuncia a mesma mudança aos leitores de tela.
+[data-estado]:not([data-estado="http"]) #notice:not(:empty) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
