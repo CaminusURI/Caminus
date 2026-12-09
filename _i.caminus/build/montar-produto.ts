@@ -41,8 +41,8 @@ if (args[0] === '--pacote' && args.length === 2 && args[1].endsWith('.zip')) {
       target: 'node24',
     });
     const entradas = ['404.html', 'index.html', ...arquivosGestao.values(), cliInstalada];
-    const zip = fileURLToPath(new URL('arquivo-zip.py', import.meta.url));
-    await executar(process.platform === 'win32' ? 'python' : 'python3', [zip, 'produto', temporario, estagio, ...entradas]);
+    const zip = fileURLToPath(new URL('arquivo-zip.ts', import.meta.url));
+    await executar(process.execPath, [zip, 'produto', temporario, estagio, ...entradas]);
     await link(temporario, saida);
   } finally {
     await rm(trabalho, { recursive: true, force: true });

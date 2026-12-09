@@ -4,5 +4,8 @@
   "type": "module",
   "dependencies": {
     "pako": "3.0.3"
+  },
+  "devDependencies": {
+    "fflate": "0.8.4"
   }
 }

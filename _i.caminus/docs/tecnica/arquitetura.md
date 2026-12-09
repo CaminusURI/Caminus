@@ -23,7 +23,7 @@ O compilador lê as fontes TypeScript e SCSS e os modelos de interface. Os arqui
 
 ## Preparar um release
 
-Use uma revisão Git limpa do produto, Python 3 e acesso às dependências fixadas nos lockfiles. Escolha uma versão estável `X.Y.Z` e um diretório de saída que ainda não exista, de preferência fora do checkout. Na raiz de `CaminusURI/Caminus`, o comando abaixo usa `0.3.0` como exemplo de versão a preparar.
+Use uma revisão Git limpa do produto com acesso às dependências fixadas nos lockfiles. O build usa a mesma implementação JavaScript de DEFLATE no Windows e no Linux. Escolha uma versão estável `X.Y.Z` e um diretório de saída que ainda não exista, de preferência fora do checkout. Na raiz de `CaminusURI/Caminus`, o comando abaixo usa `0.3.0` como exemplo de versão a preparar.
 
 ```sh
 npm run release -- preparar 0.3.0 ../entrega-caminus-0.3.0

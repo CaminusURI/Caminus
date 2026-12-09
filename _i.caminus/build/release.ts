@@ -36,8 +36,7 @@ function preparar(pasta: string, trabalho: string) {
     else executar('npm',['ci','--no-audit','--no-fund'],cwd);
   }
   executar(process.execPath,['_i.caminus/build/montar-produto.ts','--pacote',join(pasta,nomes[0])],fonte);
-  executar(process.platform === 'win32' ? 'python' : 'python3',
-    ['_i.caminus/build/arquivo-zip.py','docs',join(pasta,nomes[1]),versao,revisao],fonte);
+  executar(process.execPath, ['_i.caminus/build/arquivo-zip.ts','docs',join(pasta,nomes[1]),versao,revisao],fonte);
 }
 
 const trabalho = mkdtempSync(join(tmpdir(),'caminus-release-'));
