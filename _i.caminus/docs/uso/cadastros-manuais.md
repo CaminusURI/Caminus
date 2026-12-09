@@ -1,6 +1,6 @@
 # Cadastros manuais
 
-Para escolher `/guia/inicio/` como link curto, o mantenedor cria `guia/inicio/data.json` no repositório de instalação. No checkout de desenvolvimento do Caminus, o mesmo cadastro da demo ficaria em `_i.acervo/manual/guia/inicio/data.json`. Nos dois casos, o navegador vai consultar `guia/inicio/data.json` sob a base publicada.
+Para escolher `/guia/inicio/` como link curto, o mantenedor cria `guia/inicio/data.json` no repositório de instalação. A demonstração mantém seus dados no repositório CaminusURI/demo. O navegador consulta `guia/inicio/data.json` sob a base publicada.
 
 ## Conteúdo de um arquivo
 
@@ -54,4 +54,4 @@ Faça commit identificado como mantenedor e integre-o pelo branch autorizado. De
 
 Para mudar `/guia/inicio/`, edite somente a URL do par em `guia/inicio/data.json`. Para retirar `/guia/` e conservar o filho, remova apenas `guia/data.json`. Revise a mudança, faça commit e acompanhe a publicação. Issues processam os códigos distribuídos. A edição destes caminhos manuais cabe ao mantenedor pelo Git.
 
-Na demo pública, [o código manual git](https://caminus.jcem.pro/git/) abre o repositório e [o código distribuído ~A](https://caminus.jcem.pro/~A) abre o release mais recente. [Formato do banco e regras de canonização](../../../_i.rcf/arquitetura/dados.md) · [Pedidos por Issue](instalacao.md)
+Na demo pública, [o código manual git](https://d.caminus.jcem.pro/git/) abre o repositório e [o código distribuído ~A](https://d.caminus.jcem.pro/~A) abre o release mais recente. [Formato do banco e regras de canonização](../../../_i.rcf/arquitetura/dados.md) · [Pedidos por Issue](instalacao.md)
