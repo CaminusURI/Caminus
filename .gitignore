@@ -219,5 +219,3 @@
 /.ia.rules/agents-update.lock.json
 /agents-governance-backups/
 # END agents-governance managed
-!/.ia.rules/hooks/
-!/.ia.rules/hooks/publish.js

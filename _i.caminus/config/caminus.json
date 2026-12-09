@@ -1,6 +1,6 @@
 {
   "basePublica": "/",
-  "aliasesPublicacao": ["https://caminus.jcem.pro/", "https://jeancarloem.github.io/Caminus/"],
+  "aliasesPublicacao": [],
   "prefixosInternos": ["_i."],
   "resolvedor": {
     "prazoMs": 15000,

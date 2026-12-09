@@ -17,14 +17,14 @@ export function validarNamespaces(config = perfil, politica = estrutura): void {
       reservados.some(p => !/^[a-z0-9_-]*\.$/.test(p) || p.startsWith(banco))) {
     throw new Error('Namespaces internos, manuais e distribuídos incompatíveis.');
   }
-  const raizes = [...politica.raizesInternas, politica.acervo.raiz, politica.site.montagem, config.banco.shard.raiz];
+  const raizes = [...politica.raizesInternas, config.banco.shard.raiz];
   for (const raiz of raizes) {
     if (!/^[a-z0-9_-]+(?:\.[a-z0-9_-]+)+$/i.test(raiz) || !reservados.some(p => raiz.toLowerCase().startsWith(p))) {
       throw new Error('Raiz fora do namespace interno: ' + raiz);
     }
   }
   if (new Set(raizes.map(r => r.toLowerCase())).size !== raizes.length) {
-    throw new Error('As raízes do projeto, acervo, site e shards devem ser distintas.');
+    throw new Error('As raízes do projeto e dos shards devem ser distintas.');
   }
   for (const nome of [...politica.arquivosDaRaiz, ...politica.entradasPages]) {
     if (!/^[\w-]+(?:\.[\w-]+)+$/.test(nome)) throw new Error('Entrada de raiz ambígua: ' + nome);
@@ -32,11 +32,7 @@ export function validarNamespaces(config = perfil, politica = estrutura): void {
   for (const nome of [...politica.diretoriosDeFerramentas, ...politica.arquivosDeFerramentas]) {
     if (!/^\.[\w-]+(?:\.[\w-]+)*$/.test(nome)) throw new Error('Entrada de ferramenta ambígua: ' + nome);
   }
-  const { manual, banco: registros } = politica.acervo;
-  if (manual.split('/')[0].toLowerCase() === registros.split('/')[0].toLowerCase()) {
-    throw new Error('As fontes manual e distribuída precisam de diretórios distintos.');
-  }
-  for (const caminho of [...Object.values(politica.fontesProduto), manual, registros]) {
+  for (const caminho of Object.values(politica.fontesProduto)) {
     if (!caminho.split('/').every(parte => /^[a-z0-9_-]+(?:\.[a-z0-9_-]+)*$/i.test(parte))) {
       throw new Error('Fonte do produto fora da árvore interna: ' + caminho);
     }
@@ -49,7 +45,7 @@ export async function validarRaizRepositorio(raiz: string): Promise<void> {
   for (const item of await readdir(raiz, { withFileTypes: true })) {
     if (item.isSymbolicLink()) throw new Error('Link na raiz do checkout: ' + item.name);
     const admitido = item.isDirectory()
-      ? item.name === estrutura.acervo.raiz || estrutura.raizesInternas.includes(item.name) || estrutura.diretoriosDeFerramentas.includes(item.name)
+      ? estrutura.raizesInternas.includes(item.name) || estrutura.diretoriosDeFerramentas.includes(item.name)
       : item.isFile() && (estrutura.arquivosDaRaiz.includes(item.name) || estrutura.arquivosDeFerramentas.includes(item.name));
     if (!admitido) throw new Error('Entrada fora da estrutura reservada do checkout: ' + item.name);
   }
