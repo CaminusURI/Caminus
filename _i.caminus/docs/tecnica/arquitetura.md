@@ -11,28 +11,44 @@ Os shards agrupam destinos para equilibrar o tamanho do download e a quantidade 
 
 ## Trabalhar no checkout
 
-Use Node.js 24, a versão usada pelo CI. Na raiz do checkout, instale as dependências das ferramentas e compile:
+Use Git, Node.js 24 e npm. Na raiz do checkout, instale as dependências das ferramentas e compile:
 
 ```sh
 npm ci --prefix _i.caminus/produto
 npm ci --prefix _i.caminus/prototipos/interfaces
 npm run build
-node --test _i.caminus/testes/*.test.mjs
 ```
 
 O compilador lê as fontes TypeScript e SCSS e os modelos de interface. Os arquivos `404.model.html` e `noscript.html` em `_i.caminus/prototipos/interfaces/` podem ser editados e visualizados separadamente. O build incorpora os fragmentos, o JavaScript, o CSS e as traduções em `_i.caminus/dist/produto/404.html`.
 
-## Preparar os dados e a publicação
+## Preparar um release
 
-O perfil está em `_i.caminus/config/caminus.json`; as fontes de montagem estão em `_i.caminus/config/estrutura.json`. Coloque os arquivos manuais em `_i.acervo/manual/` e mantenha os pares de código e destino em `_i.acervo/banco/registros.json`. A seção `acervo` configura esses caminhos. O construtor valida os dados e deriva os caminhos dos shards antes da publicação. Os espaços internos têm prefixo reservado com ponto. Consulte o [formato de cadastro manual](../uso/cadastros-manuais.md).
+Use uma revisão Git limpa do produto, Python 3 e acesso às dependências fixadas nos lockfiles. Escolha uma versão estável `X.Y.Z` e um diretório de saída que ainda não exista, de preferência fora do checkout. Na raiz de `CaminusURI/Caminus`, o comando abaixo usa `0.3.0` como exemplo de versão a preparar.
 
-Com o GitHub CLI autenticado e permissão no repositório, `npm run publish` despacha o workflow do Pages para o SHA atual e acompanha sua conclusão. O workflow de release é separado. Em uma árvore limpa, `npm run release -- produto X.Y.Z --dry-run` verifica o nome do pacote. Retire `--dry-run` para solicitar a publicação da versão. O workflow compara o arquivo extraído com a montagem de referência, testa o resolvedor e publica o tar com seus hashes.
+```sh
+npm run release -- preparar 0.3.0 ../entrega-caminus-0.3.0
+```
 
-## Gerar o site e a documentação
+O comando cria um checkout limpo do commit atual, recompila o produto, confere o conteúdo dos ZIPs e imprime o SHA da revisão e os SHA-256. Ele gera exatamente dois arquivos:
 
-Antes de publicar a apresentação, execute `npm ci --prefix _i.caminus/site --ignore-scripts` e `npm run build:site`. O segundo comando usa o GitHub CLI para consultar as versões e os arquivos de download. O gerador converte os guias e RCFs diretamente do Markdown, preserva as âncoras e confere as referências locais. A saída independente fica em `_i.caminus/dist/site/`. No Pages, o gerador coloca a apresentação em `/index.html` e seus recursos e documentos em `site.montagem`. Os códigos manuais e distribuídos continuam acessíveis desde a raiz do domínio. O antigo endereço da apresentação encaminha à raiz e conserva as âncoras com JavaScript ativo. O empacotador do release monta a 404 e o índice mínimo sem ler os cadastros. O Pages lê o acervo versionado e publica cada JSON manual na rota do código e cada shard na raiz interna do banco.
+| Arquivo | Conteúdo e consumidor |
+| --- | --- |
+| `caminus-X.Y.Z.zip` | Duas páginas HTML, workflow, template de Issue, CLI empacotada e política inicial. Extraído na raiz do repositório da instalação. |
+| `caminus-docs-X.Y.Z.zip` | `VERSION` com `X.Y.Z`, README, licença, RCF, as normas Markdown de `_i.rcf/` e os guias Markdown de `_i.caminus/docs/`. Pronto para leitura offline e renderização por versão no portal. |
 
-No branch principal, mudanças nas fontes do site, dos guias, dos RCFs, na configuração ou nos cadastros acionam o Pages. A conclusão bem-sucedida do workflow de release também atualiza a lista de downloads. O comando manual de publicação continua disponível.
+A preparação termina localmente. Após autorização de publicação, use `npm run release -- publicar X.Y.Z <diretório-dos-ZIPs>` com o GitHub CLI autenticado e permissão para criar releases no produto. O comando confirma o SHA de `main`, recusa uma versão já existente, recompila os dois arquivos e compara seus digests antes de anexá-los a um rascunho. Somente após validar os dois assets o torna público. Cada atualização adota uma nova tag. As tags 0.1.0 e 0.2.0 conservam sua distribuição histórica em `.tar.gz`.
+
+## Montar os consumidores
+
+| Repositório | Como reproduzir o build ou a publicação |
+| --- | --- |
+| [Portal institucional](https://github.com/CaminusURI/institucional) | No checkout do portal, com GitHub CLI autenticado para leitura, execute `npm ci --ignore-scripts`, `npm test` e `npm run build`. Sirva `dist/` ou execute **Publicar portal institucional → Run workflow**. O gerador usa os ZIPs documentais das tags oficiais e publica em [caminus.jcem.pro](https://caminus.jcem.pro/). |
+| [Demonstração](https://github.com/CaminusURI/demo) | Em **Publicar demonstração → Run workflow**, reconstrua a demo. Cada build obtém o pacote estável e o perfil e construtores do commit de sua tag. Publica a projeção de `_i.acervo/manual/` e `_i.acervo/banco/registros.json` em [d.caminus.jcem.pro](https://d.caminus.jcem.pro/). A reimplantação preserva as fontes do acervo. |
+| [Suíte de testes](https://github.com/CaminusURI/tests) | No checkout de testes, execute `node scripts/verificar.mjs` com Git, Node.js 24, npm, Python 3 e Firefox. Em **Testar Caminus → Run workflow**, informe o SHA do produto quando precisar de uma revisão específica. O runner instala dependências, compila os ZIPs, exercita os contratos e publica o [relatório identificado pelo SHA](https://t.caminus.jcem.pro/). |
+
+No portal, `/docs/` seleciona a versão documentada mais recente e `/docs/vX.Y.Z/` conserva um endereço por versão. Quando uma tag histórica dispõe apenas do pacote instalável, a interface indica a indisponibilidade de documentação empacotada para aquela tag. Os guias canônicos seguem no repositório principal.
+
+O endereço curto da demo começa na raiz do próprio domínio. A origem de seus cadastros anteriores e as evidências de emissão disponíveis estão descritas no [histórico do acervo](https://github.com/CaminusURI/demo#proveni%C3%AAncia-e-emiss%C3%A3o). Em uma instalação que aceite Issues, a autoridade para a emissão é o estado versionado daquela instalação. [Guia de operação](../uso/instalacao.md)
 
 ## Diagnosticar uma resolução
 

@@ -1,6 +1,6 @@
 # Cadastros manuais
 
-Para escolher `/guia/inicio/` como link curto, o mantenedor cria `guia/inicio/data.json` no repositório de instalação. A demonstração mantém seus dados no repositório CaminusURI/demo. O navegador consulta `guia/inicio/data.json` sob a base publicada.
+Para escolher `/guia/inicio/` como link curto, o mantenedor cria `guia/inicio/data.json` no repositório de instalação. A demonstração mantém seus dados no repositório [CaminusURI/demo](https://github.com/CaminusURI/demo). O navegador consulta `guia/inicio/data.json` sob a base publicada.
 
 ## Conteúdo de um arquivo
 

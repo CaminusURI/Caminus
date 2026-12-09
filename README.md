@@ -1,6 +1,6 @@
-# <img src="_i.caminus/site/marca.png" alt="" width="32" height="32"> Caminus
+# <img src="https://raw.githubusercontent.com/CaminusURI/institucional/main/marca.png" alt="" width="32" height="32"> Caminus
 
-[![Build e testes do Caminus](https://github.com/CaminusURI/Caminus/actions/workflows/blindagem.yml/badge.svg?branch=main)](https://github.com/CaminusURI/Caminus/actions/workflows/blindagem.yml) [![Release do produto](https://img.shields.io/github/v/release/CaminusURI/Caminus?label=release)](https://github.com/CaminusURI/Caminus/releases/latest)
+[![Build e testes do Caminus](https://github.com/CaminusURI/tests/actions/workflows/testes.yml/badge.svg?branch=main)](https://github.com/CaminusURI/tests/actions/workflows/testes.yml) [![Release do produto](https://img.shields.io/github/v/release/CaminusURI/Caminus?label=release)](https://github.com/CaminusURI/Caminus/releases/latest)
 
 Caminus é um encurtador de URLs para quem publica um site estático e quer manter seus links no próprio domínio. O navegador encontra o destino com um único GET de dados. O site pode ser hospedado no GitHub Pages ou em outro host que sirva uma página 404 personalizada na URI solicitada.
 
@@ -10,13 +10,13 @@ Caminus é um encurtador de URLs para quem publica um site estático e quer mant
 
 ## Instalação
 
-Baixe o arquivo `caminus-X.Y.Z.tar.gz` anexado ao [release mais recente](https://github.com/CaminusURI/Caminus/releases/latest). A versão 0.1.0 distribui a 404 e o índice. Para usar o cadastro por Issues, escolha um pacote que inclua `.github/workflows/caminus.yml`, extraia-o na raiz do seu repositório e configure o Pages para publicar por GitHub Actions. O guia cobre as permissões, a ativação do fluxo e as atualizações. [Instalar e usar o Caminus](_i.caminus/docs/uso/instalacao.md)
+Abra os [releases oficiais](https://github.com/CaminusURI/Caminus/releases/latest) e escolha o pacote instalável `caminus-X.Y.Z.zip` da versão desejada. O arquivo `caminus-docs-X.Y.Z.zip` reúne os guias e o RCF da mesma revisão. Os releases históricos 0.1.0 e 0.2.0 usam `.tar.gz`; o primeiro contém apenas o resolvedor e o índice, e o segundo já inclui a gestão por Issues. Extraia o pacote instalável na raiz do seu repositório e configure o Pages para publicar por GitHub Actions. O guia cobre as permissões, a ativação do fluxo e as atualizações. [Instalar e usar o Caminus](_i.caminus/docs/uso/instalacao.md)
 
 Para solicitar um link na instalação, abra uma Issue com o título `[Caminus]` e o corpo `Criar <https://example.org/guia>`. O fluxo informa o código na própria Issue após a confirmação no host. Quem mantém o domínio também pode escolher um nome por diretório e editar sua URL por extenso. [Cadastros manuais](_i.caminus/docs/uso/cadastros-manuais.md)
 
 ## Documentação
 
-[Página do Caminus](https://caminus.jcem.pro/) · [Documentação publicada](https://caminus.jcem.pro/#guias)
+[Portal institucional](https://caminus.jcem.pro/) · [Documentação por versão](https://caminus.jcem.pro/docs/) · [Demonstração](https://d.caminus.jcem.pro/) · [Relatório de testes](https://t.caminus.jcem.pro/)
 
 [Instalar e usar](_i.caminus/docs/uso/instalacao.md) · [Desenvolver e publicar](_i.caminus/docs/tecnica/arquitetura.md) · [RCF do Caminus](RCF.md)
 
