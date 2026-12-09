@@ -53,7 +53,7 @@ test('o Git exclui a raiz do acervo da exportação do código-fonte', async () 
   assert.equal(stdout.trim(), estrutura.acervo.raiz + ': export-ignore: set');
 });
 
-test('distribui exclusivamente os dois HTMLs do produto e preserva um pacote anterior', async t => {
+test('instala e monta o produto com a automação de Issues fora do checkout e preserva um pacote anterior', async t => {
   const raiz = await mkdtemp(join(tmpdir(), 'caminus-release-'));
   t.after(() => rm(raiz, { recursive: true, force: true }));
   const estagio = join(raiz, 'estágio');
@@ -63,17 +63,44 @@ test('distribui exclusivamente os dois HTMLs do produto e preserva um pacote ant
   const empacotar = () => executar(process.execPath, [cli, '--pacote', pacote], { cwd: raiz });
   await executar(process.execPath, [cli, estagio], { cwd: raiz });
   await empacotar();
+  const esperados = [
+    '.github/ISSUE_TEMPLATE/caminus.md', '.github/workflows/caminus.yml',
+    '404.html', '_i.actions/caminus.mjs', '_i.actions/politica.json', 'index.html',
+  ];
+  const { stdout } = await executar('tar', ['-tzf', pacote], { cwd: raiz });
+  assert.deepEqual(stdout.trim().split(/\r?\n/).sort(), esperados);
   await executar('tar', ['-xzf', pacote, '-C', extraido], { cwd: raiz });
 
-  const entradas = ['404.html', 'index.html'];
-  assert.deepEqual((await readdir(extraido)).sort(), entradas);
-  for (const nome of entradas) {
+  for (const nome of ['404.html', 'index.html']) {
     assert.deepEqual(await readFile(join(extraido, nome)), await readFile(join(estagio, nome)), nome);
   }
   assert.deepEqual(await readFile(join(extraido, 'index.html')),
     await readFile(new URL('../produto/src/index.html', import.meta.url)), 'O pacote deve conter o índice mínimo');
+  for (const [fonte, arquivo] of [
+    ['caminus.yml', '.github/workflows/caminus.yml'], ['caminus.md', '.github/ISSUE_TEMPLATE/caminus.md'],
+    ['politica.json', '_i.actions/politica.json'],
+  ]) {
+    assert.deepEqual(await readFile(join(extraido, arquivo)),
+      await readFile(new URL('../gestao/distribuicao/' + fonte, import.meta.url)), arquivo);
+  }
+  const publica = join(raiz, 'publicada');
+  await mkdir(publica);
+  await executar(process.execPath, ['_i.actions/caminus.mjs', 'montar', publica], { cwd: extraido });
+  assert.deepEqual((await readdir(publica)).sort(), ['404.html', 'index.html']);
+  for (const nome of ['404.html', 'index.html']) {
+    assert.deepEqual(await readFile(join(publica, nome)), await readFile(join(extraido, nome)), nome);
+  }
+  const manual = join(extraido, 'ajuda', 'inicio');
+  await mkdir(manual, { recursive: true });
+  const cadastro = JSON.stringify(['to.jcem', 1, 1, [['ajuda/inicio', 'https://example.org/manual']]]);
+  await writeFile(join(manual, 'data.json'), cadastro);
+  const subcaminho = join(raiz, 'projeto-pages');
+  await executar(process.execPath, ['_i.actions/caminus.mjs', 'montar', subcaminho, 'https://example.org/projeto/'], { cwd: extraido });
+  assert.deepEqual((await readdir(subcaminho)).sort(), ['404.html', 'ajuda', 'index.html']);
+  assert.match(await readFile(join(subcaminho, '404.html'), 'utf8'), /<meta name="caminus-base" content="\/projeto\/">/);
+  assert.equal(await readFile(join(subcaminho, 'ajuda', 'inicio', 'data.json'), 'utf8'), cadastro);
   const anterior = await readFile(join(raiz, pacote));
   await assert.rejects(empacotar);
   assert.deepEqual(await readFile(join(raiz, pacote)), anterior);
-  assert.deepEqual((await readdir(raiz)).sort(), ['estágio', 'extraído', pacote]);
+  assert.deepEqual((await readdir(raiz)).sort(), ['estágio', 'extraído', pacote, 'projeto-pages', 'publicada']);
 });

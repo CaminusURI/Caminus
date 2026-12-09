@@ -52,7 +52,8 @@ jobs:
           node --test _i.caminus/testes/*.test.mjs
           pacote="$RUNNER_TEMP/caminus-$VERSAO.tar.gz"
           node _i.caminus/build/montar-produto.ts --pacote "$pacote"
-          diff <(printf '%s\n' 404.html index.html) <(tar -tzf "$pacote" | LC_ALL=C sort)
+          entradas=(404.html index.html .github/workflows/caminus.yml .github/ISSUE_TEMPLATE/caminus.md _i.actions/caminus.mjs _i.actions/politica.json)
+          diff <(printf '%s\n' "${entradas[@]}" | LC_ALL=C sort) <(tar -tzf "$pacote" | LC_ALL=C sort)
           mkdir "$RUNNER_TEMP/extraido"
           tar -xzf "$pacote" -C "$RUNNER_TEMP/extraido"
           cmp _i.caminus/dist/produto/404.html "$RUNNER_TEMP/extraido/404.html"
@@ -104,7 +105,7 @@ jobs:
             echo
             echo "Release anterior: ${anterior:-primeira publicação}"
             echo
-            echo 'SHA-256 do pacote e dos arquivos públicos:'
+            echo 'SHA-256 do pacote e dos arquivos instaláveis:'
             echo '~~~'
             sha256sum "$pacote"
             (cd "$RUNNER_TEMP/conteudo" && find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum)

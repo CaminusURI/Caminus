@@ -1,10 +1,19 @@
 import { execFile } from 'node:child_process';
-import { link, mkdir, mkdtemp, rm } from 'node:fs/promises';
+import { copyFile, link, mkdir, mkdtemp, rm } from 'node:fs/promises';
+import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { montarProdutoConfigurado, montarResolvedorNoEstagio } from './montar-resolvedor.ts';
 
 const executar = promisify(execFile);
+const fontesGestao = new URL('../gestao/', import.meta.url);
+const arquivosGestao = new Map([
+  ['caminus.yml', '.github/workflows/caminus.yml'],
+  ['caminus.md', '.github/ISSUE_TEMPLATE/caminus.md'],
+  ['politica.json', '_i.actions/politica.json'],
+]);
+const cliInstalada = '_i.actions/caminus.mjs';
 
 const args = process.argv.slice(2);
 if (args[0] === '--pacote') {
@@ -16,7 +25,22 @@ if (args[0] === '--pacote') {
     const temporario = join(trabalho, 'produto.tar.gz');
     await mkdir(estagio);
     await montarResolvedorNoEstagio(estagio, []);
-    await executar('tar', ['-czf', temporario, '-C', estagio, '404.html', 'index.html'], { windowsHide: true });
+    for (const [fonte, relativo] of arquivosGestao) {
+      const destino = join(estagio, relativo);
+      await mkdir(dirname(destino), { recursive: true });
+      await copyFile(new URL('distribuicao/' + fonte, fontesGestao), destino);
+    }
+    const dependencias = createRequire(new URL('../prototipos/interfaces/package.json', import.meta.url));
+    await dependencias('esbuild').build({
+      entryPoints: [fileURLToPath(new URL('cli.ts', fontesGestao))],
+      outfile: join(estagio, cliInstalada),
+      bundle: true,
+      platform: 'node',
+      format: 'esm',
+      target: 'node24',
+    });
+    const entradas = ['404.html', 'index.html', ...arquivosGestao.values(), cliInstalada];
+    await executar('tar', ['-czf', temporario, '-C', estagio, ...entradas], { windowsHide: true });
     await link(temporario, saida);
   } finally {
     await rm(trabalho, { recursive: true, force: true });

@@ -59,7 +59,9 @@ function montar(): void {
       rotuloRepetir: textos.repetir, rotuloDestino: textos.abrir,
       podeRepetir: ['ausente', 'rede', 'timeout', 'http', 'html'].includes(chave) });
   };
-  const tentar = criarNavegacao(location, perfil, destino, atualizar);
+  const baseInstalada = document.querySelector<HTMLMetaElement>('meta[name="caminus-base"]')?.content;
+  const perfilLocal = baseInstalada ? { ...perfil, basePublica: baseInstalada, aliasesPublicacao: [] } : perfil;
+  const tentar = criarNavegacao(location, perfilLocal, destino, atualizar);
   seletor.addEventListener('change', () => atualizar(atual));
   repetir.addEventListener('click', tentar);
   void tentar();

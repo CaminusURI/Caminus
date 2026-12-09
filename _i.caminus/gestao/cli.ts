@@ -1,0 +1,108 @@
+import { execFileSync } from 'node:child_process';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { setTimeout as esperar } from 'node:timers/promises';
+import perfil from '../config/caminus.json' with { type:'json' };
+import { arquivoDoCodigoBanco } from '../produto/src/rotas.ts';
+import { distribuirShards } from '../produto/src/distribuir-shards.ts';
+import { aplicarPedido, interpretarPedido } from './operacoes.ts';
+import { arquivoEstado, basePages, carregarEstado, inventariar, montar } from './instalacao.ts';
+
+function env(nome: string) {
+  const valor = process.env[nome];
+  if (!valor) throw Error('Variável obrigatória ausente: ' + nome);
+  return valor;
+}
+async function api(caminho: string) {
+  const resposta = await fetch('https://api.github.com/repos/' + env('GITHUB_REPOSITORY') + caminho, {
+    headers:{Authorization:'Bearer ' + env('GH_TOKEN'), Accept:'application/vnd.github+json'}, redirect:'error',
+    signal:AbortSignal.timeout(15000)
+  });
+  if (!resposta.ok) throw Error('Consulta autenticada ao GitHub falhou (HTTP ' + resposta.status + ').');
+  return resposta.json();
+}
+function id(valor: unknown) {
+  if (!Number.isSafeInteger(valor) || Number(valor) <= 0) throw Error('ID da conta ou da Issue sem representação exata.');
+  return String(valor);
+}
+async function evento() {
+  const e = JSON.parse(await readFile(env('GITHUB_EVENT_PATH'), 'utf8'));
+  if (!['opened','edited','reopened'].includes(e.action) || e.repository.full_name !== env('GITHUB_REPOSITORY') ||
+      !Number.isSafeInteger(e.issue.number) || e.issue.number < 1) throw Error('Evento de Issue incompatível.');
+  return e;
+}
+async function solicitar(gravar:boolean) {
+  const e = await evento();
+  const atual = await api('/issues/' + e.issue.number);
+  const titulo = atual.title, corpo = atual.body ?? '';
+  if (atual.pull_request || atual.state !== 'open' || id(atual.id) !== id(e.issue.id) ||
+      id(atual.user.id) !== id(e.issue.user.id) || titulo !== e.issue.title || corpo !== (e.issue.body ?? ''))
+    throw Error('A Issue mudou. Confirme o pedido em uma nova edição.');
+  const politica = JSON.parse(await readFile('_i.actions/politica.json','utf8'));
+  if (typeof politica.allowRemovals !== 'boolean' || typeof politica.allowDestinationChanges !== 'boolean')
+    throw Error('Confira as duas chaves booleanas da política.');
+  const estado = await carregarEstado(true);
+  const anterior = estado.operacoes.find(op=>op.issue === id(atual.id));
+  // Comentários automáticos também avançam updated_at. A reexecução de operação já aceita apenas acompanha a publicação.
+  if (!anterior && atual.updated_at !== e.issue.updated_at) throw Error('Revisão da Issue superada. Edite o pedido para confirmar.');
+  const ator = id(e.sender.id);
+  const pedido = interpretarPedido(titulo, corpo.replace('<!-- Escreva um único pedido abaixo. Exemplo: Criar <https://example.org/guia> -->','').trim());
+  const alvo = pedido.tipo === 'criar' ? undefined : pedido.seletor;
+  const registro = alvo && estado.registros.find(r=>'codigo' in alvo ? r.codigo === alvo.codigo : r.destino === alvo.atual);
+  const verificarAcesso = !anterior && registro && registro.titular !== ator;
+  const acesso = verificarAcesso ? await api('/collaborators/' + encodeURIComponent(e.sender.login) + '/permission') : null;
+  const mantenedor = acesso?.user && id(acesso.user.id) === ator && (acesso.user.permissions?.push === true ||
+    ['admin','write'].includes(acesso.permission));
+  const base = basePages(env('PAGES_URL')).href;
+  const {ocupados,manuais} = await inventariar();
+  const novo = aplicarPedido(estado,pedido,{repo:e.repository.full_name,issue:id(atual.id),numero:atual.number,
+    titular:id(atual.user.id),ator,mantenedor:Boolean(mantenedor),revisao:e.issue.updated_at,
+    ...politica,ocupados,manuais,base});
+  if (gravar && !anterior) {
+    await mkdir('_i.estado',{recursive:true});
+    await writeFile(arquivoEstado,JSON.stringify(novo,null,2)+'\n');
+  }
+  const op = novo.operacoes.find(o=>o.issue === id(atual.id));
+  console.log('Pedido verificado para ' + op.codigo + '.');
+}
+async function confirmar(base:string) {
+  const e = await evento();
+  const atual = await api('/issues/' + e.issue.number);
+  if (atual.state !== 'open' || atual.title !== e.issue.title || (atual.body ?? '') !== (e.issue.body ?? ''))
+    throw Error('A solicitação mudou antes da confirmação. Confira a revisão atual.');
+  const estado = await carregarEstado(true);
+  const op = estado.operacoes.find(o=>o.issue === id(e.issue.id) && o.repo === e.repository.full_name);
+  if (!op) throw Error('O pedido ainda não foi integrado ao branch publicado.');
+  const corrente = estado.registros.find(r=>r.codigo === op.codigo);
+  if ((corrente?.destino ?? null) !== op.destino) throw Error('Uma revisão posterior modificou o cadastro.');
+  const caminho = arquivoDoCodigoBanco(op.codigo,perfil.banco);
+  const esperado = distribuirShards(estado.registros.map(r=>[r.codigo,r.destino]),perfil.dados,perfil.banco).get(caminho);
+  const raiz = basePages(base);
+  const url = new URL(caminho,raiz);
+  url.searchParams.set('revisao',execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim());
+  for (let i=0;i<12;i++) {
+    const resposta = await fetch(url,{redirect:'error',signal:AbortSignal.timeout(12000)});
+    if (esperado ? resposta.status === 200 && Buffer.from(await resposta.arrayBuffer()).equals(Buffer.from(esperado)) :
+        [404,410].includes(resposta.status)) {
+      const destino = new URL(op.codigo,raiz);
+      await writeFile(join(env('RUNNER_TEMP'),'resposta-caminus.md'),
+        (corrente ? 'Link publicado: ' : 'Remoção publicada: ') + destino.href + '\n');
+      return;
+    }
+    await resposta.body?.cancel().catch(()=>{});
+    await esperar(4000);
+  }
+  throw Error('O Pages ainda não confirmou o shard esperado. Reexecute todos os jobs.');
+}
+const [acao,...args] = process.argv.slice(2);
+try {
+  if (acao === 'montar' && args.length >= 1 && args.length <= 2) await montar(args[0],args[1]);
+  else if (acao === 'validar' || acao === 'aplicar') await solicitar(acao === 'aplicar');
+  else if (acao === 'confirmar' && args.length === 1) await confirmar(args[0]);
+  else throw Error('Uso: caminus.mjs montar <estágio> [URL Pages] | validar | aplicar | confirmar <URL Pages>');
+} catch (erro) {
+  // No comentário público, exponha apenas diagnóstico sem dados da Issue, credenciais ou destinos.
+  const msg = erro instanceof Error ? erro.message.replace(/https?:\/\/\S+/gi,'[URL]') : 'Falha na operação.';
+  console.error(msg);
+  process.exitCode = 1;
+}
