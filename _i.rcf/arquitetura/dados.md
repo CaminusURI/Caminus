@@ -24,6 +24,19 @@ O perfil manual literal usa JSON textual UTF-8 na fonte e na publicação. O des
 
 O nome do arquivo é único na configuração central e não faz parte do código. Uma pasta presente na árvore examinada ocupa o caminho, mesmo sem JSON. Uma pasta manual intermediária com filhos preservados mantém a reserva na revisão. Uma pasta completamente vazia não tem cadastro nem reserva a reconstituir após desaparecer. Só um registro válido para a própria pasta autoriza navegar. Recusar arquivo incompatível ou inválido com diagnóstico, sem tentar outro formato ou recurso. Enquanto o leitor publicado aceitar somente o envelope legado, a instalação DEVE continuar servindo dados compatíveis. A meta de 40% aplica-se aos arquivos do banco distribuído.
 
+### Transição do cadastro manual
+
+Na rota manual, o leitor DEVE interpretar o corpo de um único GET e distinguir as duas formas pela estrutura do JSON recebido.
+
+- No formato literal novo, aceitar somente um array de um elemento do tipo string. O código vem do diretório.
+- No envelope manual legado, exigir exatamente quatro elementos: marcador de formato, versão literal, versão de canonização e lista de registros. No perfil publicado a forma é `["to.jcem",1,1,[[codigo,url]]]`. Exigir o marcador e as versões reconhecidos pelo perfil e exatamente uma tupla com duas strings. O código armazenado DEVE coincidir com o código canônico do diretório solicitado.
+
+Em ambos os casos, aplicar os limites de bytes e o prazo da tentativa, validar o [destino canônico](#canonização-de-destinos) e excluir [laços](#destinos-vedados-e-laços) antes da navegação. Uma forma desconhecida ou inválida encerra a tentativa sem reinterpretar o corpo nem fazer outro GET.
+
+Atualizar primeiro os leitores do resolvedor e da gestão. Enquanto um leitor antigo em cache puder consumir o arquivo no caminho fixo, servir o formato legado. Ativar a escrita no formato novo somente depois de verificar a compatibilidade da publicação com a política de cache do host. Conservar os bytes dos cadastros existentes, sem conversão automática do acervo.
+
+Para a reversão (rollback), suspender a escrita no formato novo. A partir da revisão corrente do acervo, preparar e conferir a projeção legível pelo leitor antigo, incluindo os cadastros criados, alterados ou removidos durante a transição. Publicar essa projeção antes de reativar o leitor antigo e considerar também as respostas de dados ainda em cache. O aceite exige os mesmos pares ativos de código e destino nas duas projeções.
+
 ## Representação reversível das URLs do banco
 
 A ordem de escrita é validar e canonizar, codificar a URL, serializar o shard em JSON compacto e aplicar a compactação de arquivo definida pelo perfil. A leitura inverte as etapas, verifica a versão e valida novamente a URL reconstruída antes da navegação. Gestão, build, verificação e cliente DEVEM compartilhar a mesma interpretação bidirecional. A versão de dados define a representação em cada modalidade. Preservar leitores anteriores em transições apenas a partir de formatos efetivamente publicados, sem criar adaptadores para experimentos. A canonização só muda de versão se mudar a equivalência de destinos.
