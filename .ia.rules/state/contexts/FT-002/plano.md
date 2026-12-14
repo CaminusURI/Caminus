@@ -61,3 +61,7 @@ No exemplo, o array literal mede 35 bytes UTF-8 e o opcional mede 28, incluindo 
 Antes da conferência final, o atualizador oficial instalou a governança v0.1.21 no commit `77c3d70`. O check posterior retornou 0 e os SHA-256 dos dez arquivos em revisão coincidiram antes e depois da atualização. A revisão final conferiu a canonização e as tabelas de `a1:` na revisão Git indicada e 92 referências locais, incluindo âncoras, nos oito documentos do RCF.
 
 **Estado da fase.** A FT-002 aguarda o aceite humano do RCF. Os controles acima exercitam exemplos e componentes existentes. A implementação da FT-003, o ensaio de migração dos pacotes, as métricas e as capturas do portal e o aceite integrado da issue #1 permanecem pendentes. A autorização de publicação da candidata v0.3.0 é separada.
+
+## Abertura da implementação
+
+Em 14/12/2026, o mantenedor aprovou o RCF em `bef780f` e autorizou a FT-003 neste chat. A [autorização integral](../../requests/FT-002/adendo-03.md) corresponde ao blob Git `cc0adf25a365cbc4a57de6ac191cfb115150af93`. A primeira unidade estende o leitor manual comum ao build e ao resolvedor. O aceite exige resolver a URL literal a partir de um diretório aninhado, preservar o envelope publicado e rejeitar estruturas, destinos e identificadores inválidos. A ativação de escritores e a representação opcional seguem em unidades posteriores. Cada evolução validada terá commit e push. Publicar a v0.3.0 exige autorização posterior.

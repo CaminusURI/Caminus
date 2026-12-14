@@ -1,2 +1,2 @@
-FT-003|status=aguardando fase normativa|origem=.ia.rules/state/requests/FT-002/adendo-01.md|contexto=.ia.rules/state/contexts/FT-002/plano.md
+FT-003|status=em desenvolvimento|origem=.ia.rules/state/requests/FT-002/adendo-01.md|autorizacao=.ia.rules/state/requests/FT-002/adendo-03.md|contexto=.ia.rules/state/contexts/FT-002/plano.md
 Implementar e validar a transição dos formatos manual e distribuído e os guias do produto após aceite da FT-002. Integrar resultados dos consumidores nas raízes competentes.

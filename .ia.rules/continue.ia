@@ -1,4 +1,4 @@
 FT-001|status=em desenvolvimento|origem=.ia.rules/state/requests/FT-001/request.md|contexto=.ia.rules/state/contexts/FT-001/plano.md
 Integrar o Caminus de produção com o LocalWorker. Conferir o aceite de cada unidade antes de fazer commit e push.
-FT-002|status=aguardando aceite humano do RCF|contexto=.ia.rules/state/contexts/FT-002/plano.md
-FT-003|status=aguardando fase normativa|depende=FT-002|contexto=.ia.rules/state/contexts/FT-002/plano.md
+FT-002|status=RCF aprovado|contexto=.ia.rules/state/contexts/FT-002/plano.md
+FT-003|status=em desenvolvimento|depende=FT-002|contexto=.ia.rules/state/contexts/FT-002/plano.md
