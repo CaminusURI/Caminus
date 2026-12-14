@@ -7,6 +7,7 @@ import { arquivoDoCodigoBanco } from '../produto/src/rotas.ts';
 import { distribuirShards } from '../produto/src/distribuir-shards.ts';
 import { aplicarPedido, interpretarPedido } from './operacoes.ts';
 import { arquivoEstado, basePages, carregarEstado, inventariar, montar } from './instalacao.ts';
+import { serializarDestinoManual } from '../produto/src/dados-manual.ts';
 
 function env(nome: string) {
   const valor = process.env[nome];
@@ -99,7 +100,9 @@ try {
   if (acao === 'montar' && args.length >= 1 && args.length <= 2) await montar(args[0],args[1]);
   else if (acao === 'validar' || acao === 'aplicar') await solicitar(acao === 'aplicar');
   else if (acao === 'confirmar' && args.length === 1) await confirmar(args[0]);
-  else throw Error('Uso: caminus.mjs montar <estágio> [URL Pages] | validar | aplicar | confirmar <URL Pages>');
+  else if (acao === 'formatar-manual' && (args.length === 1 || (args.length === 2 && args[1] === '--a1'))) {
+    console.log(serializarDestinoManual(args[0], perfil.dados, args[1] === '--a1'));
+  } else throw Error('Uso: caminus.mjs montar <estágio> [URL Pages] | validar | aplicar | confirmar <URL Pages> | formatar-manual <URL> [--a1]');
 } catch (erro) {
   // No comentário público, exponha apenas diagnóstico sem dados da Issue, credenciais ou destinos.
   const msg = erro instanceof Error ? erro.message.replace(/https?:\/\/\S+/gi,'[URL]') : 'Falha na operação.';
