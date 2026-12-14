@@ -65,3 +65,7 @@ Antes da conferência final, o atualizador oficial instalou a governança v0.1.2
 ## Abertura da implementação
 
 Em 14/12/2026, o mantenedor aprovou o RCF em `bef780f` e autorizou a FT-003 neste chat. A [autorização integral](../../requests/FT-002/adendo-03.md) corresponde ao blob Git `cc0adf25a365cbc4a57de6ac191cfb115150af93`. A primeira unidade estende o leitor manual comum ao build e ao resolvedor. O aceite exige resolver a URL literal a partir de um diretório aninhado, preservar o envelope publicado e rejeitar estruturas, destinos e identificadores inválidos. A ativação de escritores e a representação opcional seguem em unidades posteriores. Cada evolução validada terá commit e push. Publicar a v0.3.0 exige autorização posterior.
+
+## Publicação da v0.3.0
+
+Em 14/12/2026, o mantenedor [autorizou a publicação da v0.3.0](../../requests/FT-002/adendo-04.md). A autorização substitui a espera registrada na abertura da FT-003. A publicação depende do aceite técnico da versão e da conferência dos dois ZIPs correspondentes à mesma revisão, um do produto e outro do RCF e da documentação.
