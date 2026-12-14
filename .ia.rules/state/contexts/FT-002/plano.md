@@ -19,3 +19,9 @@ A [solicitação](../../requests/FT-002/request.md), o [corpo integral da issue]
 4. Integrar as evidências dos consumidores, manter dados da demo e conferir regressões antes de dar aceite à issue. A emissão na demo continua condicionada às provas de autoria e ao diário. Manter a issue aberta até cumprir também os critérios do portal.
 
 A linha de base física de `npm run verificar:raiz` nesta cópia é falha de saída 1 na pasta residual `prototipos`. A regra de proteção continua exigível. Os ensaios positivos anteriores da v0.3.0 referem-se à revisão dos ZIPs preparados e não validam estas mudanças.
+
+## Revisão da primeira edição da FT-002
+
+Em 14/12/2026 às 01:16 UTC, o job `cfca4221-53eb-4bb1-89c3-f9b506c0ffe6` encerrou após 369.350 ms. O Worker leu uma vez o RCF de publicação e uma vez este plano. O provedor recusou a chamada inicial ao comando e uma edição com caminho absoluto. A edição por caminho relativo removeu a instrução de gerar um catálogo. O verificador executou no passo 5, com saída 1 na asserção `main`. O estado Git determinístico e a conferência do supervisor mostraram somente o RCF modificado, sem commit do Worker. A Q8S da entrega parcial ficou em 4/10, revisão 1.
+
+O supervisor preservou a remoção do catálogo e corrigiu a indicação de uma entrada por release para uma entrada institucional única. A conferência dessa linha cobre o destino do botão, a entrada dos guias e o limite que inclui o fallback. A unidade seguinte trata somente da proveniência, do fallback documental e da falha de publicação em caso de fonte inválida. Navegação entre versões, custo no limite e capturas mobile ainda exigem aceite próprio. A conferência do texto não demonstra funcionamento do site publicado.

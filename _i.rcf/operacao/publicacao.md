@@ -7,7 +7,7 @@ A estrutura abaixo define fronteiras. Os nomes de fontes e artefatos são refer�
 | Repositório | Autoridade e saídas |
 | --- | --- |
 | [CaminusURI/Caminus](https://github.com/CaminusURI/Caminus) | Produto TypeScript e SCSS, fontes editáveis `404.model.html` e `noscript.html`, compiladores, perfis, gestão instalável, guias e RCF. Entrega o ZIP do produto e o ZIP documental da mesma revisão. |
-| [CaminusURI/institucional](https://github.com/CaminusURI/institucional) | Layout e assets do portal. Gera catálogo de releases, navegação e guias publicados a partir do ZIP documental de cada versão. Serve o domínio `caminus.jcem.pro`. |
+| [CaminusURI/institucional](https://github.com/CaminusURI/institucional) | Serve `caminus.jcem.pro`. A página institucional DEVE ter uma única entrada **Documentação** para o portal dos guias técnicos e de uso. Um único botão de download DEVE abrir a [página oficial de releases](https://github.com/CaminusURI/Caminus/releases). O catálogo, o histórico de releases e o destaque da versão estável pertencem ao GitHub. O portal oferece um seletor acessível de até dez versões documentais distintas, contando `main` quando usada como fallback. |
 | [CaminusURI/demo](https://github.com/CaminusURI/demo) | Detém o acervo persistente da demonstração e publica os códigos desde a raiz de `d.caminus.jcem.pro`. Obtém o produto do release e o perfil e construtores de sua revisão. |
 | [CaminusURI/tests](https://github.com/CaminusURI/tests) | Detém a suíte, fixtures, ensaios e workflows de verificação. Testa uma revisão identificada do upstream e publica resultados em `t.caminus.jcem.pro`. |
 
