@@ -17,7 +17,9 @@ Na demo, as fontes versionadas são `_i.acervo/manual/` e `_i.acervo/banco/regis
 
 O banco é uma parte lógica própria com duas fontes de dados e um canal de gestão. O build entrega ao redirecionador apenas a projeção pública. Identidade, autorização, histórico e alocação ficam na gestão. A configuração central fornece ao build a mesma revisão de caminhos, perfis e dicionários usada na validação. O redirecionador recebe embutida a projeção necessária no navegador. Nenhuma página do site, serviço de gestão, fonte de documentação ou ferramenta de build é dependência de execução do produto extraído.
 
-Os Markdown em `_i.caminus/docs/`, `_i.rcf/` e `RCF.md` são fontes editoriais canônicas. A versão do release e o commit estabelecem a proveniência. O portal DEVE renderizar o conteúdo por versão, escapar entradas, conferir links e âncoras e indicar releases históricos sem pacote documental. Os componentes de interface e navegação do portal pertencem ao seu repositório.
+Os Markdown em `_i.caminus/docs/`, `_i.rcf/` e `RCF.md` são fontes editoriais canônicas. Cada novo release DEVE incluir o ZIP documental da mesma revisão do produto. O portal DEVE abrir por padrão a documentação do pacote da versão estável vigente. Quando esse pacote estiver ausente, DEVE gerar os guias técnicos e de uso a partir de um único SHA de `main`, exibir o SHA e identificar a documentação como **em desenvolvimento**, sem atribuí-la a uma tag. Se um pacote existente for inválido ou as fontes forem insuficientes para gerar a documentação vigente, a publicação DEVE falhar explicitamente e preservar a última publicação válida.
+
+Ao consultar uma versão histórica que contenha apenas um dos tipos de guia, o portal DEVE indicar qual está ausente e oferecer acesso explícito à documentação vigente desse tipo. Uma versão sem documentação fica fora do seletor. O portal DEVE renderizar cada versão com suas próprias fontes, escapar entradas e conferir links e âncoras. Seus componentes de interface e navegação pertencem ao repositório institucional.
 
 ## Configuração centralizada
 
