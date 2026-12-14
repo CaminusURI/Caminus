@@ -10,6 +10,7 @@
     "identificador": "to.jcem",
     "versaoLiteral": 1,
     "versaoCanonizacao": 1,
+    "manualA1": false,
     "limiteBuildBytes": 16384,
     "limiteLeituraBytes": 32768,
     "aliases": {

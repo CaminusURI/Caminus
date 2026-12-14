@@ -85,3 +85,9 @@ O Supervisor aplicou a correção delimitada no leitor comum usando o validador 
 ## Guia dos cadastros manuais
 
 O job `acd00ace-6ec4-4db8-a39c-793e5df90512` leu e editou apenas o guia. O verificador do Worker aceitou quatro exemplos JSON no leitor real. O recibo indicou zero commits e a única alteração prevista, confirmada pelo Git. Q8S 6/10, revisão 1. O Supervisor condicionou a escrita do formato direto à compatibilidade do cache, explicitou a conferência do código no envelope e ajustou a instrução de alteração para os dois formatos. O validador de build aceitou os quatro exemplos nas respectivas pastas com os destinos esperados. Ambos os links relativos do guia apontaram para arquivos existentes.
+
+## Leitura manual opcional a1
+
+O job `4704dbc8-f8be-40d8-be9f-b8c01572a5f2` alterou apenas o leitor, como informa o Git determinístico. O Worker leu os três arquivos previstos. Após 592 segundos, o comando obrigatório saiu com código 1: a configuração do chamador trocou o destino HTTPS em `example.org` por HTTP em `example.net`. O ensaio independente também encontrou um limite implícito de 31 bytes quando a configuração omitia o orçamento. Q8S 4/10, revisão 1. O provedor classificou o erro como `WORKER_INCOMPLETE` na validação.
+
+O Supervisor preservou a detecção da tag e as verificações de ativação e canonização, fixou o codec à tabela de `9232ed6`, retirou o orçamento implícito e tornou explícito o padrão desabilitado na configuração. O mesmo ensaio que revelou os dois defeitos passou em duas origens, com 14 casos de build e resolução por origem, incluindo legado, literal, limite de expansão e laço. O resolvedor efetuou exatamente 28 GETs para 28 tentativas. A compilação de produção `npm run build:404` terminou com saída zero. A seleção do formato na escrita, o ciclo de migração, os shards e os pacotes ainda exigem aceite próprio.
