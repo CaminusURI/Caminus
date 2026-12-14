@@ -69,3 +69,9 @@ Em 14/12/2026, o mantenedor aprovou o RCF em `bef780f` e autorizou a FT-003 nest
 ## Publicação da v0.3.0
 
 Em 14/12/2026, o mantenedor [autorizou a publicação da v0.3.0](../../requests/FT-002/adendo-04.md). A autorização substitui a espera registrada na abertura da FT-003. A publicação depende do aceite técnico da versão e da conferência dos dois ZIPs correspondentes à mesma revisão, um do produto e outro do RCF e da documentação.
+
+## Verificação do leitor manual em 14/12/2026
+
+O job `6037b278-26e4-452f-9323-973a9105e05a` leu os três fontes previstos e encerrou com `WORKER_INCOMPLETE` após 3.851 segundos. A edição preservada em `dados-manual.ts` explica o envelope. O diff e o estado Git do recibo confirmam esse único arquivo alterado durante a unidade. O verificador saiu com código 1 no primeiro caso positivo de `[URL]`. A leitura do novo formato continua pendente. A janela de 24.576 tokens exigiu compactação, de 43.160 para 13.064 tokens no histórico do provedor.
+
+Em ensaio independente, `resolverRota` usou a configuração pública e consultou `/guia/ajuda/data.json` uma vez por tentativa. O envelope antigo com código `guia/ajuda` retornou o destino exato, o envelope com outro código foi rejeitado e `[URL]` continuou a falhar. Q8S 2/10 registrada na revisão 1. A unidade corretiva parte da edição preservada, limita a leitura ao arquivo alvo e exige que o ramo de array unitário aceite uma URL canônica antes da validação do envelope legado.
