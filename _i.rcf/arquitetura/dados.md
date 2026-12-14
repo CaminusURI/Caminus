@@ -28,7 +28,7 @@ O nome do arquivo é único na configuração central e não faz parte do códig
 
 Na rota manual, o leitor DEVE interpretar o corpo de um único GET e distinguir as duas formas pela estrutura do JSON recebido.
 
-- No formato literal novo, aceitar somente um array de um elemento do tipo string. O código vem do diretório.
+- No formato novo, exigir um array com exatamente uma string. O código vem do diretório. Os prefixos `http://` e `https://` identificam um destino literal. O prefixo `a1:` identifica a [representação opcional](#cadastro-manual-opcional-com-string-compactada) quando habilitada. Qualquer outro prefixo é inválido.
 - No envelope manual legado, exigir exatamente quatro elementos: marcador de formato, versão literal, versão de canonização e lista de registros. No perfil publicado a forma é `["to.jcem",1,1,[[codigo,url]]]`. Exigir o marcador e as versões reconhecidos pelo perfil e exatamente uma tupla com duas strings. O código armazenado DEVE coincidir com o código canônico do diretório solicitado.
 
 Em ambos os casos, aplicar os limites de bytes e o prazo da tentativa, validar o [destino canônico](#canonização-de-destinos) e excluir [laços](#destinos-vedados-e-laços) antes da navegação. Uma forma desconhecida ou inválida encerra a tentativa sem reinterpretar o corpo nem fazer outro GET.
@@ -36,6 +36,16 @@ Em ambos os casos, aplicar os limites de bytes e o prazo da tentativa, validar o
 Atualizar primeiro os leitores do resolvedor e da gestão. Enquanto um leitor antigo em cache puder consumir o arquivo no caminho fixo, servir o formato legado. Ativar a escrita no formato novo somente depois de verificar a compatibilidade da publicação com a política de cache do host. Conservar os bytes dos cadastros existentes, sem conversão automática do acervo.
 
 Para a reversão (rollback), suspender a escrita no formato novo. A partir da revisão corrente do acervo, preparar e conferir a projeção legível pelo leitor antigo, incluindo os cadastros criados, alterados ou removidos durante a transição. Publicar essa projeção antes de reativar o leitor antigo e considerar também as respostas de dados ainda em cache. O aceite exige os mesmos pares ativos de código e destino nas duas projeções.
+
+### Cadastro manual opcional com string compactada
+
+O padrão de edição manual é escrever a URL canônica por extenso. O mantenedor PODE habilitar a representação textual com aliases e escolhê-la para um cadastro. O escritor só deve gerá-la se o array JSON UTF-8 completo, incluindo a tag, ocupar menos bytes que o array literal equivalente, ambos serializados sem espaços. Habilitar a opção preserva os arquivos do acervo.
+
+No exemplo, `["a1:0example!fguia#inicio"]` deve expandir exatamente para `https://example.org/guia#inicio`.
+
+A tag `a1:` fixa a canonização 1 e as regras de prefixos, segmentos e escapes do perfil de referência. As tabelas são `dados.aliases.prefixos` e `dados.aliases.segmentos` da [configuração que define a1](https://github.com/CaminusURI/Caminus/blob/9fba595e4b1195e43c72a0f61c8b1fe11f4367b1/_i.caminus/config/caminus.json). Embuti-las no leitor durante o build. Uma tabela customizada ou outra regra de interpretação exige tag distinta. Orçamentos locais podem ser mais restritivos sem alterar o significado da tag.
+
+Build, gestão e resolvedor DEVEM usar o mesmo codec JavaScript. Limitar os bytes durante a expansão e conferir a forma codificada canônica, a URL reconstruída e a ausência de laço antes de navegar. A gestão compara destinos já expandidos para verificar a unicidade global. Tag desconhecida, opção desabilitada, escape inválido, codificação ambígua ou excesso de bytes encerram a tentativa no mesmo GET. Aplicar a ordem de ativação e reversão da transição manual também ao habilitar ou desabilitar a opção.
 
 ## Formato mínimo dos shards
 

@@ -8,7 +8,7 @@ GitHub Issues é o canal preferencial do banco distribuído. A automação cria 
 
 ### Raízes com acervo anterior
 
-O cadastro por Git exige a [URL canônica literal](../arquitetura/dados.md#arquivo-de-cadastro-manual) no JSON da pasta. A conferência administrativa deve distinguir caminho inexistente, pasta reservada sem registro, cadastro válido e arquivo inválido. Registrar a causa e a revisão examinada. A reserva de nome independe de autoria comprovada e, isoladamente, não autoriza navegação.
+O cadastro por Git usa por padrão a [URL canônica literal](../arquitetura/dados.md#arquivo-de-cadastro-manual) no JSON da pasta. Se a representação facultativa estiver habilitada, a gestão deve decodificá-la antes de comparar o destino com os demais cadastros. A conferência administrativa deve distinguir caminho inexistente, pasta reservada sem registro, cadastro válido e arquivo inválido. Registrar a causa e a revisão examinada. A reserva de nome independe de autoria comprovada e, isoladamente, não autoriza navegação.
 
 Neste projeto, o **acervo anterior** é o conjunto de diretórios manuais já criados na raiz e seus aninhamentos. Distinguir existência da pasta, presença de um cadastro interpretável e prova de autoria para integrá-lo. Mesmo sem arquivo de cadastro ou sem autoria comprovada, o nome de uma pasta real na raiz é considerado na verificação de colisões. Uma pasta inteiramente vazia não gera registro ou reserva persistente. Uma pasta com filhos rastreados e sem JSON próprio reserva seu caminho enquanto integrar a árvore. A conferência global inclui os registros do banco se existirem. Descobrir uma pasta manual não exige histórico de emissão do banco e não prova que seu nome foi emitido pelo contador.
 
@@ -18,7 +18,7 @@ A descoberta DEVE preservar o conteúdo encontrado. Inconsistências de código,
 
 ### Estado administrativo da emissão
 
-Para cada revisão e perfil aplicável, a gestão DEVE relacionar configuração, contador de emissão, reservas, códigos ativos, evidência de emissão anterior ou remoção, titularidade, operações e revisões de aceitação e publicação. O conjunto deve permitir explicar qual código pode ser emitido a seguir ou por que a emissão está impedida. O formato físico desses elementos permanece uma decisão de gestão. O [envelope público](../arquitetura/dados.md) contém apenas os dados de resolução previstos em sua versão.
+Para cada revisão e perfil aplicável, a gestão DEVE relacionar configuração, contador de emissão, reservas, códigos ativos, evidência de emissão anterior ou remoção, titularidade, operações e revisões de aceitação e publicação. O conjunto deve permitir explicar qual código pode ser emitido a seguir ou por que a emissão está impedida. O formato físico desses elementos permanece uma decisão de gestão. A [representação pública](../arquitetura/dados.md) contém apenas os dados de resolução previstos em sua versão.
 
 Ao pular um candidato ocupado na raiz, registrar o valor e o motivo da lacuna na mesma revisão que confirma o avanço da sequência. Distinguir valor pulado de código emitido e depois removido. Se o obstáculo desaparecer, o contador monotônico não retrocede para preencher a lacuna. Uma reexecução não avança duas vezes o contador. Se não houver valor elegível até o limite, informar esgotamento sem voltar a zero.
 
