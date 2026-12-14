@@ -42,3 +42,29 @@ export function lerDestinoManual(dado: unknown, codigoEsperado: string, perfil: 
 
   return destino;
 }
+
+/** Serializa um destino em JSON, respeitando perfil e opções de compactação manual a1. */
+export function serializarDestinoManual(
+  destino: string, perfil: PerfilManualA1 & { limiteBuildBytes: number }, usarAliases = false
+): string {
+  const destinoValidado = validarDestinoCanonico(destino);
+  if (!Number.isSafeInteger(perfil.limiteBuildBytes) || perfil.limiteBuildBytes <= 0) {
+    throw new RangeError('Limite de build inválido.');
+  }
+  const utf8 = new TextEncoder();
+  let saida = JSON.stringify([destinoValidado]);
+  let bytesSaida = utf8.encode(saida).length;
+  const limiteExpandido = perfil.aliases?.limiteDestinosBytes;
+  if (usarAliases && perfil.manualA1 === true && perfil.versaoCanonizacao === 1 &&
+      limiteExpandido !== undefined && Number.isSafeInteger(limiteExpandido) &&
+      utf8.encode(destinoValidado).length <= limiteExpandido) {
+    const candidato = JSON.stringify(['a1:' + codecManualA1.codificar(destinoValidado)]);
+    const bytesCandidato = utf8.encode(candidato).length;
+    if (bytesCandidato < bytesSaida) {
+      saida = candidato;
+      bytesSaida = bytesCandidato;
+    }
+  }
+  if (bytesSaida > perfil.limiteBuildBytes) throw new RangeError('Cadastro excede o limite de build.');
+  return saida;
+}
