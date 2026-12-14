@@ -37,6 +37,22 @@ Atualizar primeiro os leitores do resolvedor e da gestão. Enquanto um leitor an
 
 Para a reversão (rollback), suspender a escrita no formato novo. A partir da revisão corrente do acervo, preparar e conferir a projeção legível pelo leitor antigo, incluindo os cadastros criados, alterados ou removidos durante a transição. Publicar essa projeção antes de reativar o leitor antigo e considerar também as respostas de dados ainda em cache. O aceite exige os mesmos pares ativos de código e destino nas duas projeções.
 
+## Formato mínimo dos shards
+
+No novo layout, o corpo lógico é uma lista JSON UTF-8 compacta e não vazia de pares `[codigo,valor]`. O caminho identifica o bucket. Como vários códigos podem apontar para esse mesmo arquivo, cada par precisa da chave canônica completa, relativa à base. O layout configurado no leitor antes do GET fixa a canonização e a tabela imutável de aliases. O corpo dispensa envelope, domínio de instalação e números de versão.
+
+No perfil com 256 buckets, os códigos abaixo pertencem ao bucket zero.
+
+```json
+[["~A","https://exemplo.org/caminho"],["~EA","https://exemplo.org/outro"]]
+```
+
+Um shard DEVE ser homogêneo. Em um shard literal, todos os valores começam com `http://` ou `https://`. Em um shard com aliases, todos começam com um seletor da tabela (no perfil de referência, `0` a `3`). A configuração DEVE garantir discriminação inequívoca antes de publicar. Rejeitar mistura de representações, seletor desconhecido e perfil ambíguo. Validar todos os pares, inclusive os vizinhos da chave solicitada: tipos, ordem ASCII estrita das chaves, pertencimento ao bucket, unicidade dos destinos canônicos e limites de bytes e expansão cumulativa. Omitir buckets vazios. Só devolver o destino ou indicar ausência depois de validar todo o shard.
+
+O escritor DEVE comparar os bytes efetivamente transferidos, sem depender de compressão HTTP. Para cada JSON elegível pelo limite descompactado (literal ou com aliases), considerar a forma direta e o mesmo JSON em zlib. Escolher a menor saída elegível. Em empate, preferir a forma direta e, dentro da mesma forma, o JSON literal. Se nenhuma representação respeitar os limites, a publicação falha e conserva a revisão válida.
+
+Publicar o novo layout em caminho distinto do layout com envelope. Durante a [transição de caches](rotas.md#derivação-e-escala-dos-shards), gerar ambos a partir da mesma revisão, incluindo alterações e remoções. Cada resolvedor consulta somente o caminho de seu perfil, com um GET de dados. Antes de retirar a projeção anterior ou reverter o leitor, conferir a política de cache e a equivalência dos pares ativos.
+
 ## Representação reversível das URLs do banco
 
 A ordem de escrita é validar e canonizar, codificar a URL, serializar o shard em JSON compacto e aplicar a compactação de arquivo definida pelo perfil. A leitura inverte as etapas, verifica a versão e valida novamente a URL reconstruída antes da navegação. Gestão, build, verificação e cliente DEVEM compartilhar a mesma interpretação bidirecional. A versão de dados define a representação em cada modalidade. Preservar leitores anteriores em transições apenas a partir de formatos efetivamente publicados, sem criar adaptadores para experimentos. A canonização só muda de versão se mudar a equivalência de destinos.
