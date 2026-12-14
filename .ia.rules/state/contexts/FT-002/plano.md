@@ -33,3 +33,9 @@ Em 14/12/2026 às 01:42 UTC, o job `4727a2d4-98d2-4942-ae39-39274796ce93` entreg
 ## Aceite do contrato de navegação e capturas
 
 O job `f4a20d74-1757-40d7-98d1-bdc81bfca489` alterou a seção de documentação. O recibo das 02:08 UTC de 14/12/2026 registrou a leitura do alvo, saída 0 de `conferir_aceite_portal` e zero commits. O checkout confirmou a única modificação indicada pelo Git do Worker. O texto especificou ordenação, teto prévio, quatro cenários, três medições e capturas reais. A revisão Q8S ficou em 8/10 (revisão 1). O supervisor corrigiu a deduplicação, explicitou a rota quando a seção não existe e restringiu as capturas a mobile. A medição de desempenho, as capturas e os testes de navegação são critérios para o repositório institucional e continuam pendentes de execução. O formato de dados é a próxima unidade normativa.
+
+## Cadastro manual de um destino
+
+O job `8dc5b3f7-2338-4958-ae82-7775afbe7b16` preservou o exemplo correto após ler o RCF e o leitor. O verificador encerrou no passo 6, após 443.697 ms, com saída 1 na frase que negava a existência do legado. O Git determinístico às 02:21 UTC de 14/12/2026 e a inspeção local mostraram somente a mudança do exemplo no RCF de dados. Q8S 4/10, revisão 1. A falha foi de conteúdo incompleto. A supervisão conciliou a descrição do exemplo com o código identificado pelo diretório, delimitou o envelope do banco e corrigiu a referência desatualizada no RCF principal.
+
+O ensaio com o leitor atual e o perfil real confirmou três resultados: aceita o envelope do caminho correto, rejeita o código divergente e rejeita o novo formato. Para `amendoa/plus` com o destino do exemplo, o JSON UTF-8 sem espaços mede 68 bytes no legado e 35 no formato proposto. A medição cobre um arquivo manual. A unidade seguinte se restringe às regras de discriminação, validação e ativação dos escritores diante do cache e do rollback. A implementação e os testes de ponta a ponta continuam na FT-003 após aceite normativo.
