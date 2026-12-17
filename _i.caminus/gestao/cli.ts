@@ -39,9 +39,14 @@ async function solicitar(gravar:boolean) {
   if (atual.pull_request || atual.state !== 'open' || id(atual.id) !== id(e.issue.id) ||
       id(atual.user.id) !== id(e.issue.user.id) || titulo !== e.issue.title || corpo !== (e.issue.body ?? ''))
     throw Error('A Issue mudou. Confirme o pedido em uma nova edição.');
-  const politica = JSON.parse(await readFile('_i.actions/politica.json','utf8'));
-  if (typeof politica.allowRemovals !== 'boolean' || typeof politica.allowDestinationChanges !== 'boolean')
-    throw Error('Confira as duas chaves booleanas da política.');
+  const textoPolitica = await readFile('_i.actions/politica.json','utf8');
+  const politica = JSON.parse(textoPolitica);
+  // Neste objeto plano de dois booleanos, cada ":" é um campo, inclusive os repetidos que JSON.parse sobrescreve.
+  if (!politica || typeof politica !== 'object' || Array.isArray(politica) ||
+      textoPolitica.split(':').length !== 3 || Object.keys(politica).length !== 2 ||
+      !Object.hasOwn(politica,'allowRemovals') || !Object.hasOwn(politica,'allowDestinationChanges') ||
+      typeof politica.allowRemovals !== 'boolean' || typeof politica.allowDestinationChanges !== 'boolean')
+    throw Error('A política deve conter somente allowRemovals e allowDestinationChanges, ambos booleanos e sem repetição.');
   const estado = await carregarEstado(true);
   const anterior = estado.operacoes.find(op=>op.issue === id(atual.id));
   // Comentários automáticos também avançam updated_at. A reexecução de operação já aceita apenas acompanha a publicação.
@@ -58,7 +63,8 @@ async function solicitar(gravar:boolean) {
   const {ocupados,manuais} = await inventariar();
   const novo = aplicarPedido(estado,pedido,{repo:e.repository.full_name,issue:id(atual.id),numero:atual.number,
     titular:id(atual.user.id),ator,mantenedor:Boolean(mantenedor),revisao:e.issue.updated_at,
-    ...politica,ocupados,manuais,base});
+    allowRemovals:politica.allowRemovals,allowDestinationChanges:politica.allowDestinationChanges,
+    ocupados,manuais,base});
   if (gravar && !anterior) {
     await mkdir('_i.estado',{recursive:true});
     await writeFile(arquivoEstado,JSON.stringify(novo,null,2)+'\n');
