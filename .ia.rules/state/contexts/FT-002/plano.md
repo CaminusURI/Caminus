@@ -139,3 +139,9 @@ O distribuidor já agrupa os pares por caminho e recusa destinos repetidos. Pres
 O job `ed821a24-7cd3-4626-abf2-8fb5bccc0a32` leu e editou somente `rotas.ts`. Recibo e Git coincidiram, sem commit do Worker. O verificador passou em 24 caminhos, 12 rotas ativas e 16 rejeições. Q8S 8/10 registrada na revisão 1. O Supervisor detectou e corrigiu a propagação da chave `layoutCompativel` quando fornecida com valor `undefined`, além do espaço residual no diff. Passaram o mesmo verificador, o controle de ausência da chave, `git diff --check` e o build da 404.
 
 Nos dois sentidos da transição sob a base `/sub/`, a resolução com respostas simuladas fez dez GETs em dez tentativas. Resposta válida, formato trocado, 404, 500 e falha de rede usaram exclusivamente o caminho ativo. A seleção de perfis ainda precisa ser consumida pelo distribuidor, pela blindagem e pela confirmação da publicação.
+
+## Distribuição simultânea
+
+O job `e5a9a10f-fb9b-4a9d-9684-4f8ccdc79648` leu o distribuidor e as rotas. O recibo indicou somente a edição de `distribuir-shards.ts` e nenhum commit, de acordo com o Git. O Worker separou o agrupamento de um perfil e reuniu os mapas em memória com rejeição de caminhos duplicados. O verificador passou em quatro revisões nos dois sentidos. Com limite de 30 bytes, p1l1 coube e p1 excedeu o limite. A geração conjunta propagou o erro do segundo perfil. Q8S 10/10 registrada na revisão 1.
+
+O ensaio independente comparou ordem e bytes com as saídas isoladas e usou o resolvedor com respostas simuladas, inclusive zlib. Em quatro revisões e duas ordens de publicação, os dois leitores consultaram 17 códigos por cenário. Os 272 GETs produziram 132 destinos corretos, 64 ausências de código em shard existente e 76 ausências de arquivo. A blindagem da árvore pública e a confirmação remota ainda precisam considerar os dois caminhos antes de habilitar a transição no perfil de fábrica.
