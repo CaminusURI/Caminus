@@ -3,7 +3,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { setTimeout as esperar } from 'node:timers/promises';
 import perfil from '../config/caminus.json' with { type:'json' };
-import { arquivoDoCodigoBanco } from '../produto/src/rotas.ts';
+import { arquivoDoCodigoBanco, perfisDePublicacao } from '../produto/src/rotas.ts';
 import { distribuirShards } from '../produto/src/distribuir-shards.ts';
 import { aplicarPedido, interpretarPedido } from './operacoes.ts';
 import { arquivoEstado, basePages, carregarEstado, inventariar, montar } from './instalacao.ts';
@@ -76,22 +76,41 @@ async function confirmar(base:string) {
   if (!op) throw Error('O pedido ainda não foi integrado ao branch publicado.');
   const corrente = estado.registros.find(r=>r.codigo === op.codigo);
   if ((corrente?.destino ?? null) !== op.destino) throw Error('Uma revisão posterior modificou o cadastro.');
-  const caminho = arquivoDoCodigoBanco(op.codigo,perfil.banco);
-  const esperado = distribuirShards(estado.registros.map(r=>[r.codigo,r.destino]),perfil.dados,perfil.banco).get(caminho);
+  const shards = distribuirShards(estado.registros.map(r=>[r.codigo,r.destino]),perfil.dados,perfil.banco);
   const raiz = basePages(base);
-  const url = new URL(caminho,raiz);
-  url.searchParams.set('revisao',execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim());
+  const revisao = execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();
+  const projecoes = perfisDePublicacao(perfil.banco).map(banco => {
+    const caminho = arquivoDoCodigoBanco(op.codigo,banco);
+    if (!caminho) throw Error('Código sem caminho de publicação.');
+    const esperado = shards.get(caminho);
+    if (corrente && !esperado) throw Error('O cadastro ativo não possui shard de publicação.');
+    const url = new URL(caminho,raiz);
+    url.searchParams.set('revisao',revisao);
+    return {url,esperado};
+  });
+  // Não combine respostas de revisões diferentes durante a propagação no Pages.
   for (let i=0;i<12;i++) {
-    const resposta = await fetch(url,{redirect:'error',signal:AbortSignal.timeout(12000)});
-    if (esperado ? resposta.status === 200 && Buffer.from(await resposta.arrayBuffer()).equals(Buffer.from(esperado)) :
-        [404,410].includes(resposta.status)) {
+    let completa = true;
+    for (const {url,esperado} of projecoes) {
+      try {
+        const resposta = await fetch(url,{redirect:'error',signal:AbortSignal.timeout(12000)});
+        completa = esperado
+          ? resposta.status === 200 && Buffer.from(await resposta.arrayBuffer()).equals(esperado)
+          : [404,410].includes(resposta.status);
+        if (!resposta.bodyUsed) await resposta.body?.cancel().catch(()=>{});
+      } catch (erro) {
+        if (!(erro instanceof TypeError || (erro instanceof DOMException && erro.name === 'TimeoutError'))) throw erro;
+        completa = false;
+      }
+      if (!completa) break;
+    }
+    if (completa) {
       const destino = new URL(op.codigo,raiz);
       await writeFile(join(env('RUNNER_TEMP'),'resposta-caminus.md'),
         (corrente ? 'Link publicado: ' : 'Remoção publicada: ') + destino.href + '\n');
       return;
     }
-    await resposta.body?.cancel().catch(()=>{});
-    await esperar(4000);
+    if (i < 11) await esperar(4000);
   }
   throw Error('O Pages ainda não confirmou o shard esperado. Reexecute todos os jobs.');
 }
