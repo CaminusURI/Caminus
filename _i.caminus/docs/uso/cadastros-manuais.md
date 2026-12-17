@@ -14,7 +14,34 @@ Em uma instalação nova com o leitor atualizado, grave apenas a URL canônica e
 ["https://example.org/guia"]
 ```
 
+#### Gerar o conteúdo pelo terminal
+
+Na raiz da instalação, execute **um** dos comandos abaixo. A CLI imprime um registro na saída padrão. Confira o resultado e copie a linha inteira para o `data.json` da pasta escolhida. O comando não cria pastas, não grava arquivos e não publica o cadastro.
+
+```bash
+node _i.actions/caminus.mjs formatar-manual "https://example.org/guia#inicio"
+node _i.actions/caminus.mjs formatar-manual "https://example.org/guia#inicio" --a1
+```
+
+No perfil de fábrica, ambos imprimem `["https://example.org/guia#inicio"]`. Se o comando falhar, corrija o destino ou o limite indicado antes de editar o arquivo. Redirecionar a saída diretamente para um cadastro existente pode apagar o conteúdo anterior mesmo em caso de erro.
+
+#### Usar aliases em um cadastro
+
+Para habilitar a leitura de `a1:`, defina `dados.manualA1` como `true` em `_i.caminus/config/caminus.json` no código-fonte, com canonização 1. Recompile e distribua a 404 e a CLI de gestão com o mesmo perfil. Antes de gravar o primeiro registro compactado, confirme que os leitores anteriores já saíram do cache.
+
+Mesmo com o perfil habilitado, o primeiro comando sempre imprime a URL por extenso. O segundo pede compactação apenas para esse cadastro. A URL expandida precisa caber em `dados.aliases.limiteDestinosBytes` e o JSON completo em UTF-8 precisa ficar menor. Em empate, perda ou orçamento de expansão insuficiente, prevalece a forma literal. Se a saída exceder `dados.limiteBuildBytes`, o comando falha. No exemplo, a segunda saída passa de 35 para 28 bytes, sem contar a quebra de linha do terminal.
+
+```json
+["a1:0example!fguia#inicio"]
+```
+
+O leitor habilitado reconstrói exatamente `https://example.org/guia#inicio`. O perfil de fábrica rejeita o registro com a tag. Para trocar o destino, gere outra linha com a nova URL completa.
+
+#### Atualizar ou reverter uma instalação
+
 Ao atualizar uma instalação, publique primeiro os leitores do resolvedor e da gestão. Enquanto a política de cache do host permitir que um leitor antigo consulte os dados, continue usando o envelope legado nas inclusões e alterações. Use o formato direto para novos arquivos depois de verificar essa condição. Conserve os bytes dos cadastros existentes durante a atualização.
+
+Para desabilitar os aliases ou voltar a um leitor anterior, interrompa as gravações. A partir da revisão atual, prepare os arquivos no formato aceito pelo leitor de destino. Confira se todos os pares de código e URL continuam iguais, inclusive depois de inclusões, alterações e remoções. Publique os dados compatíveis e aguarde a expiração das respostas antigas antes de reativar o leitor anterior. Restaurar uma cópia antiga do banco pode perder mudanças ou reativar links removidos.
 
 ### Formato legado (envelope)
 
