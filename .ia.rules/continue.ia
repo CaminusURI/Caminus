@@ -1,4 +1,10 @@
 FT-001|status=em desenvolvimento|origem=.ia.rules/state/requests/FT-001/request.md|contexto=.ia.rules/state/contexts/FT-001/plano.md
 Integrar o Caminus de produção com o LocalWorker. Conferir o aceite de cada unidade antes de fazer commit e push.
-FT-002|status=RCF aprovado|contexto=.ia.rules/state/contexts/FT-002/plano.md
-FT-003|status=em desenvolvimento|depende=FT-002|contexto=.ia.rules/state/contexts/FT-002/plano.md
+FT-002|status=RCF aprovado|origem=.ia.rules/state/requests/FT-002/request.md|contexto=.ia.rules/state/contexts/FT-002/plano.md
+Conciliar os contratos de publicação documental e formatos públicos da issue #1. Vinculada à FT-001. O código da FT-003 depende do aceite normativo.
+FT-003|status=em desenvolvimento|depende=FT-002|origem=.ia.rules/state/requests/FT-002/adendo-01.md|autorizacao=.ia.rules/state/requests/FT-002/adendo-03.md|contexto=.ia.rules/state/contexts/FT-002/plano.md
+Implementar e validar a transição dos formatos manual e distribuído e os guias do produto após aceite da FT-002. Integrar resultados dos consumidores nas raízes competentes.
+FT-004|status=registrada|origem=.ia.rules/state/requests/FT-004/request.md|contexto=.ia.rules/state/contexts/FT-004/plano.md
+Conciliar as Issues #1, #2 e #3 com o RCF, a distribuição e o aceite integrado.
+FT-005|status=registrada|depende=FT-004|origem=.ia.rules/state/requests/FT-004/adendo-01.md|autorizacao=.ia.rules/state/requests/FT-004/request.md|contexto=.ia.rules/state/contexts/FT-004/plano.md
+Implementar integrações, começando por Jekyll, com controles de isolamento e conformidade.

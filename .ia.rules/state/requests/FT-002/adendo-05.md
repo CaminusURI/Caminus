@@ -1,0 +1,1 @@
+Esta conversa e este repositório e projeto fica expressamente, e excepcionalmene, autorizadoa geriri e editar em odo repositório canonico de github.com/CaminusURI pois, embore em repositórios distintos, pertencem ao mesmo produto/projeto.

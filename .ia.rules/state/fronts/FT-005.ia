@@ -1,0 +1,2 @@
+FT-005|status=registrada|depende=FT-004|origem=.ia.rules/state/requests/FT-004/adendo-01.md|autorizacao=.ia.rules/state/requests/FT-004/request.md|contexto=.ia.rules/state/contexts/FT-004/plano.md
+Implementar integrações, começando por Jekyll, com controles de isolamento e conformidade.
