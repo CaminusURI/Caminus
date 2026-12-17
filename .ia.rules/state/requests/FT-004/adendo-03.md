@@ -1,0 +1,7 @@
+Continue, e sem prejuízo das solicitações já realizadas, avalie o que se pede... "https://github.com/CaminusURI/Caminus/issues/2, o RCF, _i.caminus/gestao/operacoes.ts e _i.rcf/operacao/cadastros.md. Defina o contrato canônico do núcleo multiplataforma, resolvendo autorização, titularidade, transações, sincronização, interoperabilidade e conformidade entre linguagens. Demonstre a integração prioritária com Jekyll, preserve o funcionamento nativo e não modifique o repositório".
+
+Vamos discutir sobre "O principal risco está em permitir que uma integração editorial adquira poderes de cadastro que o RCF atualmente reserva a identidades comprovadas. O contrato proposto resolve essa fronteira e preserva a independência do produto estático".  O plugin diretamente com o CMS/SSG é opcional, e aí distribuído como uma forma de uso do produto, logo, a mera utilizacao dele, evoca a intencionalidade do administrador do site em que, o CMS detenha poder de criar e, alterar e remover os código exclusivamente por ele gerados. Portanto, me parece que, a simples escola de usar a integração, já é por si só, uma decisão do próprio administrador, já que ela é totalmente opcional.
+
+A gestão de usuários do CMS compete ao CMS, perante o caminhão, o CMS é um único usuário .
+
+Aplique,implemente e publique release, documentação e atualização do site do produto e portal da documentação, utilizando o localworker.
