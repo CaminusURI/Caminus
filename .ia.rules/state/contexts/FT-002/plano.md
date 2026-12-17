@@ -185,3 +185,22 @@ O ZIP de ensaio p1 com SHA-256 E6EDD9D2C590674684D4B784D3538501DB28B248EE43DEA33
 Em 17/12/2026, após o aceite da confirmação em `c2d84ad`, a configuração passa a ler p1l1 e publicar também p1. O ZIP de ensaio 4EFCA582AF2A229CD10A98EF008BE724336254BC48A01238AF3224F0078E524F entregou seis entradas. A CLI extraída preservou o manual, a inclusão, a alteração e a remoção nas duas projeções. Passaram sete cenários de confirmação da CLI empacotada com transporte simulado e a verificação da raiz. A nova 404 mediu 72.721 bytes.
 
 Executados os scripts incorporados nas duas páginas extraídas dos ZIPs de ensaio, em Node com DOM e HTTP simulados. Quatorze tentativas, um GET cada, sem consulta ao outro formato. Os dois leitores resolveram inclusão e alteração, impediram navegação após remoção e com destino proibido, leram cadastro manual anterior, singleton com barra e manual aninhado. Esta prova não cobre browser real nem cache do host. Manter a projeção p1 durante a transição. Nenhum release ou deploy foi efetuado nesta etapa.
+
+## Prova de recuperação e medição em 17/12/2026
+
+A admissão recusou o critério de edição `acceptance_arg` em modo de sequência antes de criar job. Confirmada fila vazia, o Supervisor removeu esse campo e preservou as asserções. O job de recuperação `9fbec230-fd3b-419e-8c4b-067c3595dab2` executou apenas `conferir_transicao`, sem inferência, com exit 0 e stderr vazio. Q8S 10/10 na revisão 1 pela execução determinística solicitada. O Git do recibo e o checkout coincidiram, limpos em `6167923`, nenhum commit do Worker. A prova exercitou perfis único e duplo, dados antigos e incompletos, remoção total e parcial, respostas alternadas, recuperação por atualização, rede transitória e indisponibilidade persistente. Conferiu uma leitura de HEAD, reconsulta de ambos os perfis após falha e ausência de escrita de resposta nas doze tentativas sem sucesso. Transporte simulado, sem validar Pages real.
+
+O roteiro `CaminusURI/tests/ensaios/medir-shards.mjs` (blob `657960f28140c6b9030f4e0ffa44a596227d62b4`) assume envelope em todos os arquivos e um único layout. Pendente atualizar na raiz própria. O Supervisor mediu os dois layouts em memória com os módulos de produção e as [duas amostras do RCF](../../../../_i.rcf/planejamento.md#medição-de-compactação-em-urls-públicas). Mesmos recortes e digests SHA-256 das 445 URLs do encurtador e das 474 do Hacker News. Nenhum destino foi visitado. Para n arquivos ocupados, URL de índice i recebe o valor 256 × piso(i/n) + (i mod n). Conferidos caminho, expansão zlib independente por Node e recuperação exata de 3.676 destinos contando ambas as ocupações e layouts.
+
+| Fonte | n | Layout | Bytes dos shards | Bytes só de URLs codificadas | Redução com tabela | P50 / P95 / máximo por consulta em bytes |
+| --- | ---: | --- | ---: | ---: | ---: | --- |
+| Encurtador | 12 | p1l1 | 18.241 | 16.938 | 47,52% | 1.461 / 2.193 / 2.193 |
+| Encurtador | 12 | p1 | 18.412 | 16.938 | 47,52% | 1.475 / 2.208 / 2.208 |
+| Encurtador | 256 | p1l1 | 30.283 | 26.851 | 17,31% | 116 / 186 / 831 |
+| Encurtador | 256 | p1 | 33.527 | 26.868 | 17,25% | 128 / 197 / 846 |
+| Hacker News | 12 | p1l1 | 15.655 | 14.177 | 48,77% | 1.322 / 1.471 / 1.471 |
+| Hacker News | 12 | p1 | 15.828 | 14.177 | 48,77% | 1.337 / 1.487 / 1.487 |
+| Hacker News | 256 | p1l1 | 25.502 | 21.815 | 21,70% | 105 / 161 / 190 |
+| Hacker News | 256 | p1 | 28.916 | 21.859 | 21,54% | 117 / 174 / 202 |
+
+Corpos sem compressão HTTP, uma consulta por código. Percentis pelo posto superior. Para a redução, somar à seção isolada de URLs a tabela de 276 bytes uma vez por linha e comparar com os 32.804 ou 28.212 bytes canônicos. A seção usa a forma física do shard, JSON direto ou zlib nível 6. A 404 de 72.721 bytes já inclui o leitor e as tabelas. O ganho de 40% permanece pendente na ocupação esparsa de um ou dois registros, que oferece pouca repetição. A distribuição densa aumenta o P95 por consulta e não justifica trocar o módulo de roteamento sem avaliar a carga real.
