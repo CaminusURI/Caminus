@@ -1,4 +1,4 @@
-# Banco distribuído do Caminus — perfil p1
+# Banco distribuído do Caminus — leitura p1l1 e compatibilidade p1
 
 Um cliente com o código `~EA` consegue calcular o único arquivo que deve baixar, mesmo sem conhecer os demais cadastros. Um administrador que possui a árvore completa consegue fazer a operação inversa e listar, pesquisar ou analisar todos os destinos. Ambos usam o mesmo perfil de caminhos, números, versões e aliases descrito abaixo.
 
@@ -17,13 +17,25 @@ raiz publicada/
   404.html
   index.html
   _i.s/
-    p1/
+    p1l1/
       0/
         0.json       ~A e ~EA
         1.json       ~B
+    p1/
+      0/
+        0.json       ~A e ~EA (layout compatível)
+        1.json       ~B (layout compatível)
 ```
 
-Cada arquivo público contém **um array de quatro elementos**. A tabela usa posições a partir de zero.
+O leitor ativo consulta `_i.s/p1l1/0/0.json` tanto para `~A` quanto para `~EA`. A lista literal contém os dois pares em ordem ASCII de código, sem envelope.
+
+```json
+[["~A","https://example.org/artigos/um"],["~EA","https://example.org/artigos/dois"]]
+```
+
+Essa lista já é um arquivo válido em UTF-8. O gerador também avalia a representação com aliases e a compactação zlib. Dentro de um mesmo arquivo, use URLs literais em todos os pares ou aliases em todos. O leitor rejeita a mistura mesmo quando a chave solicitada está correta.
+
+O leitor anterior consulta `_i.s/p1/0/0.json`. Durante a transição, a gestão gera os dois arquivos a partir da mesma revisão. Cada navegador faz um único GET de dados no formato do seu leitor, mesmo se a resposta falhar. O envelope de quatro elementos da tabela abaixo pertence exclusivamente a `p1`. As posições começam em zero.
 
 | Posição | Tipo | Significado e valores |
 | --- | --- | --- |
@@ -34,14 +46,14 @@ Cada arquivo público contém **um array de quatro elementos**. A tabela usa pos
 
 Parênteses, comentários, trailing commas, chaves nomeadas, tuplas abreviadas ou campos adicionais são inválidos. Aplicam-se os delimitadores, as aspas duplas e os escapes normais de JSON. O escritor usa UTF-8 sem BOM, espaços supérfluos ou quebra de linha final. O leitor textual aceita espaços JSON antes do array e um BOM UTF-8 inicial. Os registros têm ordem ASCII estritamente crescente de **código completo**. Isso difere de ordenar o valor inteiro ou usar regras de idioma. Todo registro precisa pertencer ao bucket físico que o contém. O leitor examina inclusive as tuplas posteriores ao resultado encontrado.
 
-No cadastro manual, o envelope tem as mesmas quatro posições, versão de dados 1 e **uma** tupla. O código é o caminho manual canônico, sem barras externas, e o destino é literal. Para publicar dois links manuais, cada pasta recebe seu próprio `data.json`. [Cadastro manual](../uso/cadastros-manuais.md)
+No [cadastro manual](../uso/cadastros-manuais.md), o caminho da pasta determina o código e o arquivo `data.json` pode conter apenas `["https://example.org/"]`. O envelope manual antigo continua aceito com versão de dados 1, uma única tupla, código igual ao caminho canônico sem barras externas e URL literal.
 
 ## Inteiro, código e caminho
 
 1. O intervalo inclusivo dos identificadores é de 0 a 18.446.744.073.709.551.615. Trabalhe com inteiros exatos (`BigInt` em JavaScript). Para codificar, escreva o número em base 64 posicional, com o dígito mais significativo à esquerda, e anteponha `~`. O alfabeto, em ordem de valor, é `ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_`. A comparação distingue caixa. `A` é zero e `_` é 63. Não há padding.
 2. Para decodificar, remova exatamente um `~`. Com o acumulador iniciado em zero, multiplique por 64 e some o índice de cada símbolo. Exija ao menos um dígito e rejeite caracteres fora do alfabeto, zero inicial em mais de um dígito e transbordamento. `~A` representa zero, `~BA` representa 64 e `~P__________` representa o máximo. Uma barra ao final invalida a rota distribuída.
-3. O bucket é o resto do inteiro por 256. Expresse-o em **dois** dígitos hexadecimais minúsculos, com zero à esquerda. O recurso relativo à base pública é `_i.s/p1/<primeiro>/<segundo>.json`. Assim, `~EA` vale 256, com resto 0, e `~D_` vale 255, com resto 255 e caminho `_i.s/p1/f/f.json`.
-4. Agrupe pelo caminho e ordene cada grupo por código ASCII. Um novo registro pode ocupar um bucket vazio ou juntar-se aos registros de um arquivo já existente. O conjunto admite até 16 diretórios com até 16 arquivos cada. Um bucket vazio é omitido. O limite por arquivo é em bytes, sem quantidade fixa de linhas ou de tuplas. O perfil não subdivide automaticamente um bucket cheio e não cria um índice de descoberta.
+3. O bucket é o resto do inteiro por 256. Expresse-o em **dois** dígitos hexadecimais minúsculos, com zero à esquerda. O recurso relativo à base pública é `_i.s/p1l1/<primeiro>/<segundo>.json`. Assim, `~EA` vale 256, com resto 0, e `~D_` vale 255, com resto 255 e caminho `_i.s/p1l1/f/f.json`. Para o leitor anterior, troque apenas o segmento `p1l1` por `p1`.
+4. Agrupe pelo caminho e ordene cada grupo por código ASCII. Um novo registro pode ocupar um bucket vazio ou juntar-se aos registros de um arquivo já existente. Cada layout admite até 16 diretórios com até 16 arquivos cada. Um bucket vazio é omitido. O limite por arquivo é em bytes, sem quantidade fixa de linhas ou de tuplas. O perfil não subdivide automaticamente um bucket cheio e não cria um índice de descoberta.
 
 A emissão automática sequencial e a preservação de lacunas e códigos removidos têm contrato próprio. A criação manual de um vetor em uma árvore de ensaio apenas estabelece as associações daquela árvore. Importar dados públicos para gestão exige também a evidência administrativa correspondente. [Alocação e layouts](../../../_i.rcf/arquitetura/rotas.md) · [Estado de emissão](../../../_i.rcf/operacao/cadastros.md)
 
@@ -53,7 +65,7 @@ Por exemplo, a entrada de cadastro `HTTPS://EXAMPLE.ORG:443` canoniza para `http
 
 ## Dicionário de aliases da versão 2
 
-O primeiro caractere seleciona um prefixo. Cada token subsequente é um caractere literal, `!!` para uma exclamação literal, ou `!` seguido de um identificador de segmento. Os valores do dicionário são literais com distinção de caixa.
+Em `p1`, a versão 2 do envelope indica o uso de aliases. Em `p1l1`, cada URL começa com `http://` ou `https://` quando literal, ou com um dos seletores `0` a `3` quando codificada. O perfil fixa a tabela abaixo para ambos os leitores. O primeiro caractere seleciona um prefixo. Cada token subsequente é um caractere literal, `!!` para uma exclamação literal, ou `!` seguido de um identificador de segmento. Os valores do dicionário são literais com distinção de caixa.
 
 | Seletor | Prefixo | Seletor | Prefixo |
 | --- | --- | --- | --- |
@@ -73,7 +85,18 @@ Escolha o maior prefixo que combina com o início. Percorra o restante da URL um
 
 ## Quatro representações físicas
 
-Para cada bucket ocupado, o escritor serializa um envelope literal e outro com aliases. Valida os dois, incluindo o orçamento acumulado de 32.768 bytes UTF-8 para os destinos expandidos do envelope com aliases. Mantém somente os JSONs de até **16.384 bytes** cada, contando também delimitadores, aspas, escapes e códigos. Sem candidato elegível, a montagem falha. Para cada elegível produz também um único fluxo zlib contendo DEFLATE nível 6, janela de 32 KiB, sem dicionário externo. Escolhe a menor sequência de bytes. Em empate, a prioridade decresce de JSON literal para JSON com aliases, zlib do literal e zlib com aliases. A escolha é independente por arquivo.
+Para cada bucket ocupado, o escritor serializa uma versão literal e outra com aliases, no formato próprio de cada layout. Valida ambas e limita a 32.768 bytes UTF-8 a soma dos destinos reconstruídos em `p1l1` e no envelope com aliases de `p1`. Mantém somente os JSONs de até **16.384 bytes** cada, contando também delimitadores, aspas, escapes e códigos. Sem candidato elegível, a montagem falha. Para cada elegível produz também um único fluxo zlib contendo DEFLATE nível 6, janela de 32 KiB, sem dicionário externo. Escolhe a menor sequência de bytes. Em empate, a prioridade decresce de JSON literal para JSON com aliases, zlib do literal e zlib com aliases. A escolha é independente por arquivo.
+
+Para os três registros deste guia, os tamanhos em bytes antes de qualquer compressão HTTP foram os seguintes. O menor valor de cada linha corresponde ao arquivo escolhido.
+
+| Caminho | JSON literal | JSON com aliases | zlib literal | zlib com aliases |
+| --- | ---: | ---: | ---: | ---: |
+| `_i.s/p1l1/0/0.json` | 84 | 64 | 62 | **52** |
+| `_i.s/p1l1/0/1.json` | 31 | **21** | 39 | 29 |
+| `_i.s/p1/0/0.json` | 100 | 80 | 78 | **68** |
+| `_i.s/p1/0/1.json` | 47 | **37** | 55 | 45 |
+
+O leitor ativo encontra `[["~B","0example!f"]]` diretamente em `1.json`. Para ler `0.json`, primeiro expande o fluxo zlib e depois decodifica os aliases. Os próximos exemplos mostram o envelope preservado para leitores anteriores.
 
 No caminho `_i.s/p1/0/0.json` do vetor, os dois candidatos textuais têm, respectivamente, 100 e 80 bytes.
 
@@ -166,14 +189,18 @@ console.log([...indice].find(([, url]) => url === 'https://example.org/')[0]);
 console.log([...indice.values()].filter(url => new URL(url).pathname.startsWith('/artigos/')).length);
 ```
 
-A saída esperada contém `https://example.org/artigos/dois`, `~B` e `2` em três linhas. Para montar a árvore sem executar o programa, crie `_i.s/p1/0/`, salve os bytes do vetor hexadecimal em `0.json` e o envelope de 37 bytes em `1.json`. Também é válido salvar o envelope literal de 100 bytes em `0.json`. Copie os dois HTMLs do release à raiz e configure a hospedagem para entregar a 404 preservando a rota solicitada. Ao abrir `/~EA` no navegador, a consulta de dados deve ser um GET para `/_i.s/p1/0/0.json` e o destino deve ser `https://example.org/artigos/dois`.
+A saída esperada contém `https://example.org/artigos/dois`, `~B` e `2` em três linhas. Para montar a árvore de ensaio manualmente, use uma pasta vazia e siga estes passos.
+
+1. Em `_i.s/p1l1/0/0.json`, salve a lista literal de `~A` e `~EA` mostrada no início. Em `_i.s/p1l1/0/1.json`, grave `[["~B","0example!f"]]`.
+2. Em `_i.s/p1/0/`, salve os bytes do vetor hexadecimal em `0.json` e o envelope de 37 bytes em `1.json`. Também é válido salvar o envelope literal de 100 bytes em `0.json`.
+3. Copie os dois HTMLs do pacote à raiz e configure a hospedagem para entregar a 404 preservando a rota solicitada. Ao abrir `/~EA`, confira um GET para `/_i.s/p1l1/0/0.json` com o leitor ativo ou `/_i.s/p1/0/0.json` com o anterior. Ambos devem levar a `https://example.org/artigos/dois`.
 
 ## Implementar um leitor de produção
 
-- **Descoberta local.** Em um snapshot completo, percorra os arquivos sob `_i.s/p1/`, valide o caminho de cada um e confira todas as tuplas. Um banco vazio pode omitir até o diretório `_i.s`. Mantenha um mapa de código para URL e outro de URL para código para detectar duplicações globais e oferecer busca reversa. Para incluir cadastros manuais nas estatísticas, leia os `data.json` das pastas válidas e aplique a mesma unicidade de destino. Uma cópia parcial não demonstra ausência global.
+- **Descoberta local.** Em um snapshot completo, percorra `_i.s/p1l1/` e confira `_i.s/p1/` separadamente. Compare os mapas finais de código e destino sem contar duas vezes os mesmos registros. Em cada layout, valide o caminho de cada um e confira todas as tuplas. Um banco vazio pode omitir até o diretório `_i.s`. Mantenha um mapa de código para URL e outro de URL para código para detectar duplicações globais e oferecer busca reversa. Para incluir cadastros manuais nas estatísticas, leia os `data.json` das pastas válidas e aplique a mesma unicidade de destino. Uma cópia parcial não demonstra ausência global.
 - **Consulta remota.** A 404 valida a grafia do código e calcula o caminho na base pública. Rota inválida termina antes de consultar dados. Para uma rota válida, solicita somente o shard na mesma origem, sem credenciais, com cache `no-store`, recusando redirecionamentos do arquivo. O prazo do perfil é de 15.000 ms para a tentativa, incluindo o processamento. O leitor de dados exige HTTP 200. Uma resposta 404/410 indica recurso ausente. Um shard válido sem o código indica código ausente. HTML no lugar de dados, falha de rede e resposta HTTP inesperada têm tratamentos próprios. A consulta não segue links da árvore para procurar outro arquivo.
 - **Entrada física.** Limite o corpo lido a 32.768 bytes, mesmo sem Content-Length. Se o primeiro byte for `78` hexadecimal, infle **um** fluxo zlib com o mesmo limite de saída, exigindo fim do fluxo, checksum válido e consumo de toda a entrada. Recuse truncamento, bytes adicionais, gzip ou DEFLATE cru. Nos demais casos, interprete o corpo como JSON textual. Decodifique UTF-8 estrito e confira o tipo de conteúdo, quando presente. São aceitos `application/json`, subtipos com sufixo `+json`, `text/plain` e `application/octet-stream`. O servidor pode enviar os bytes armazenados sem Content-Encoding. Eventual compressão HTTP é desfeita pelo navegador antes da inspeção do corpo.
-- **Validação lógica.** Confira a forma integral do envelope e das tuplas, a versão, a ordenação, a pertença ao bucket e cada URL. Na versão 2, contabilize os bytes UTF-8 conforme expande os tokens e rejeite a tentativa de ultrapassar o saldo de 32.768 bytes de destinos do arquivo. Falhas de qualquer tupla invalidam o shard inteiro. Use a URL reconstruída somente após completar a validação. A navegação faz uma checagem adicional contra laço com o próprio endereço, o resolvedor e seus caminhos de dados nas montagens configuradas.
+- **Validação lógica.** Confira a lista de pares em `p1l1` ou o envelope e a versão em `p1`. Verifique todas as tuplas, a ordenação, a pertença ao bucket e cada URL. Em `p1l1` e na versão 2 de `p1`, contabilize os bytes UTF-8 conforme expande os tokens e rejeite a tentativa de ultrapassar o saldo de 32.768 bytes de destinos do arquivo. Falhas de qualquer tupla invalidam o shard inteiro. Use a URL reconstruída somente após completar a validação. A navegação faz uma checagem adicional contra laço com o próprio endereço, o resolvedor e seus caminhos de dados nas montagens configuradas.
 - **Casos de rejeição.** `~AA` tem zero inicial; `~B` em `0/0.json` pertence a outro bucket; duas tuplas `~A` violam ordenação estrita; o seletor inicial `4` é desconhecido; `0example!fpath!` termina em escape incompleto. Um HTML que veio com status 200 não é shard. Em caso de falha, preserve a última publicação válida antes de gerar uma substituta.
 
-A configuração da revisão contém os limites, os alfabetos e o dicionário efetivamente embutidos. Outros layouts discutidos no planejamento exigem instalação de um perfil que os suporte. [Perfil de referência](https://github.com/CaminusURI/Caminus/blob/4b4bc086198d84b8f27371a8a9929ef1d1fcd02d/_i.caminus/config/caminus.json) · [Contrato de dados](../../../_i.rcf/arquitetura/dados.md) · [Contrato de resolução](../../../_i.rcf/arquitetura/resolvedor.md)
+A configuração da revisão contém os limites, os alfabetos e o dicionário efetivamente embutidos. Outros layouts discutidos no planejamento exigem instalação de um perfil que os suporte. [Perfil de referência](https://github.com/CaminusURI/Caminus/blob/6167923a50d94eb3b66b617b703d1e5a8fb17e34/_i.caminus/config/caminus.json) · [Contrato de dados](../../../_i.rcf/arquitetura/dados.md) · [Contrato de resolução](../../../_i.rcf/arquitetura/resolvedor.md)
