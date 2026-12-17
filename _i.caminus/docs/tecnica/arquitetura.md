@@ -2,12 +2,16 @@
 
 O Caminus usa a página de erro da hospedagem como ponto de entrada para links curtos. Em uma visita a uma rota válida, o host entrega o `404.html` preservando a URI. O resolvedor classifica o caminho no navegador, deriva o nome do arquivo na mesma origem e consulta seus dados. Depois de validar o registro e o destino, inicia a navegação. A entrega do HTML e a navegação final são operações distintas do GET de dados.
 
-| Rota de exemplo | Arquivo consultado no perfil inicial | Como o destino é localizado |
+| Rota de exemplo | Arquivo consultado no perfil ativo | Como o destino é localizado |
 | --- | --- | --- |
-| `/guia/inicio/` | `/guia/inicio/data.json` | A pasta e o código do registro devem coincidir. |
-| `/~A` | `/_i.s/p1/0/0.json` | O identificador determina o shard; o leitor busca o registro correspondente dentro dele. |
+| `/guia/inicio/` | `/guia/inicio/data.json` | As pastas dão o código. O arquivo pode conter apenas `["https://example.org/guia"]`. |
+| `/~A` | `/_i.s/p1l1/0/0.json` | O identificador determina o arquivo. O leitor procura o par cuja chave é `~A`. |
 
-Os shards agrupam destinos para equilibrar o tamanho do download e a quantidade de arquivos. Podem conter JSON compacto ou seus bytes comprimidos com DEFLATE no formato zlib. O JavaScript da 404 inclui o leitor necessário para ambientes sem descompactação nativa. O navegador recupera a URL canônica completa antes de navegar. Cada shard contém o envelope e os campos usados pelo resolvedor. A especificação detalha a derivação de caminhos, os formatos literal e compactado e a reconstrução de um banco do zero. [Banco distribuído e vetor de compatibilidade](banco-distribuido.md)
+Em um [cadastro manual](../uso/cadastros-manuais.md), `/guia/inicio` e `/guia/inicio/` consultam o mesmo arquivo. O leitor também aceita o envelope anterior e confere se o código gravado coincide com o caminho da pasta.
+
+No banco distribuído, cada arquivo agrupa um ou mais destinos. Esse arquivo, chamado *shard*, contém no formato `p1l1` uma lista de pares `[código, destino]` sem envelope. O gerador escolhe entre JSON compacto e seus bytes comprimidos com DEFLATE no formato zlib. O JavaScript da 404 inclui o descompactador e reconstrói a URL canônica antes de navegar.
+
+Durante a transição, a gestão gera também `/_i.s/p1/0/0.json` com o envelope `p1` para leitores antigos. Ambos os arquivos representam a mesma revisão. Para confirmar uma inclusão, alteração ou remoção, a gestão verifica os dois formatos na mesma tentativa. Cada navegador faz **um GET de dados** no caminho do seu leitor. Mesmo em caso de falha, ele encerra a tentativa sem consultar o outro formato. Veja o [banco distribuído e o vetor de compatibilidade](banco-distribuido.md).
 
 ## Trabalhar no checkout
 

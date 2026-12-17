@@ -204,3 +204,9 @@ O roteiro `CaminusURI/tests/ensaios/medir-shards.mjs` (blob `657960f28140c6b9030
 | Hacker News | 256 | p1 | 28.916 | 21.859 | 21,54% | 117 / 174 / 202 |
 
 Corpos sem compressão HTTP, uma consulta por código. Percentis pelo posto superior. Para a redução, somar à seção isolada de URLs a tabela de 276 bytes uma vez por linha e comparar com os 32.804 ou 28.212 bytes canônicos. A seção usa a forma física do shard, JSON direto ou zlib nível 6. A 404 de 72.721 bytes já inclui o leitor e as tabelas. O ganho de 40% permanece pendente na ocupação esparsa de um ou dois registros, que oferece pouca repetição. A distribuição densa aumenta o P95 por consulta e não justifica trocar o módulo de roteamento sem avaliar a carga real.
+
+## Guia de arquitetura em 17/12/2026
+
+O job `ca4f77fa-3552-4f43-82f1-e400960f53dd` confirmou a admissão de escrita após a prova determinística. Leu o guia e a configuração uma vez. Foram recusadas a leitura de outro guia, uma chamada de comando e a edição por caminho absoluto. A edição relativa corrigiu ~A, mas aplicou o mesmo caminho à rota manual. O teste saiu com código 1 na afirmação de envelope universal. WORKER_INCOMPLETE em 284,295 s, 27 threads, 14.051.033.088 bytes de RAM disponíveis e 2.411 MiB livres na GPU na última medição. Git determinístico confirmado, apenas o guia modificado. Q8S 3/10 registrada na revisão 1.
+
+O Supervisor conferiu as duas rotas nos dois perfis, preservou a projeção correta de ~A, corrigiu a linha manual e restringiu o envelope do banco ao leitor antigo. O verificador do despacho passou e rejeitou as duas mutações de caminho. Ambos os links locais da introdução existem. O guia detalhado do banco ainda precisa distinguir o vetor de compatibilidade do perfil ativo.
