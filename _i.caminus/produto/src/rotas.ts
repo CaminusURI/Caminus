@@ -8,6 +8,7 @@ export interface PerfilBanco {
   alfabeto: string;
   maximo: string;
   shard: PerfilShard;
+  layoutCompativel?: string;
 }
 
 export interface PerfilRotas {
@@ -76,4 +77,20 @@ export function arquivoDoCodigoBanco(codigo: string, perfil: PerfilBanco): strin
     return null;
   }
   return caminhoShard(valor, perfil.shard);
+}
+
+/** Retorna os perfis de publicação válidos para o banco fornecido. */
+export function perfisDePublicacao(banco: PerfilBanco): PerfilBanco[] {
+  const { layoutCompativel, ...ativo } = banco;
+  if (layoutCompativel === undefined) return [ativo];
+
+  const layoutAtivo = banco.shard.layout;
+  const parValido = (layoutAtivo === 'p1' && layoutCompativel === 'p1l1') ||
+                    (layoutAtivo === 'p1l1' && layoutCompativel === 'p1');
+
+  if (!parValido) {
+    throw new TypeError(`layoutCompativel inválido: (${layoutAtivo}, ${layoutCompativel})`);
+  }
+
+  return [ativo, { ...ativo, shard: { ...ativo.shard, layout: layoutCompativel } }];
 }
