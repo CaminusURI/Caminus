@@ -26,6 +26,7 @@ export function lerDestinoShard(
 
 function lerDestinoShardP1L1(
   dado: unknown, codigoEsperado: string, perfil: PerfilDadosShard, banco: PerfilBanco,
+  somenteLiteral = false,
 ): string | null {
   if (!Array.isArray(dado) || dado.length === 0) {
     throw new TypeError('Shard p1l1 exige lista não vazia de pares, sem envelope.');
@@ -38,7 +39,7 @@ function lerDestinoShardP1L1(
     throw new TypeError('Shard p1l1 exige aliases com limiteDestinosBytes inteiro seguro não negativo.');
   }
   const [, primeiro] = lerParTexto(dado[0]);
-  if (!primeiro.startsWith('http://') && !primeiro.startsWith('https://')) {
+  if (!somenteLiteral && !primeiro.startsWith('http://') && !primeiro.startsWith('https://')) {
     const leitor = criarLeitorParAliases({
       ...tabelaFixa, versao: 2, limiteDestinosBytes: aliases.limiteDestinosBytes,
     });
@@ -56,9 +57,9 @@ function lerDestinoShardP1L1(
 }
 
 export function lerDestinoShardLiteral(
-  dado: unknown, codigoEsperado: string, perfil: PerfilDadosLiterais, banco: PerfilBanco,
+  dado: unknown, codigoEsperado: string, perfil: PerfilDadosShard, banco: PerfilBanco,
 ): string | null {
-  if (banco.shard.layout === 'p1l1') throw new TypeError('Envelope incompatível com p1l1.');
+  if (banco.shard.layout === 'p1l1') return lerDestinoShardP1L1(dado, codigoEsperado, perfil, banco, true);
   return buscarNosRegistros(lerRegistrosLiterais(dado, perfil), codigoEsperado, banco, lerParLiteral);
 }
 
