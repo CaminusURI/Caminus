@@ -42,9 +42,10 @@
     "prefixo": "~",
     "alfabeto": "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_",
     "maximo": "18446744073709551615",
+    "layoutCompativel": "p1",
     "shard": {
       "raiz": "_i.s",
-      "layout": "p1",
+      "layout": "p1l1",
       "buckets": 256,
       "digitos": "0123456789abcdef",
       "extensao": "json"
