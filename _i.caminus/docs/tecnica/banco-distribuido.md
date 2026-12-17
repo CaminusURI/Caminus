@@ -122,7 +122,7 @@ A assinatura inicial é `78 9c` neste vetor. O corpo contém os blocos DEFLATE e
 
 ## Reproduzir e consultar o vetor
 
-Em uma pasta nova, salve o primeiro array de três pares como `entrada.json`. Salve o programa abaixo como `exemplo.mjs` e execute `node exemplo.mjs` com Node.js 24. Ele utiliza apenas a biblioteca padrão, gera os dois shards, reabre os arquivos, reconstrói o conjunto e executa busca por código, consulta reversa e filtro. As substituições do programa à esquerda e à direita foram restringidas aos dois fragmentos efetivamente usados pelo vetor. Um leitor geral deve aplicar todo o dicionário e as validações descritas acima.
+Em uma pasta nova, salve o primeiro array de três pares como `entrada.json`. Salve o programa abaixo como `exemplo.mjs` e execute `node exemplo.mjs` com Node.js 24. Ele utiliza apenas a biblioteca padrão, gera dois arquivos por formato, reabre os quatro arquivos e confere os destinos. Em seguida, executa busca por código, consulta reversa e filtro. Para repetir o ensaio, use outra pasta vazia. A gravação exclusiva impede substituir os arquivos anteriores. O programa cobre apenas os dois fragmentos usados pelo vetor. Um leitor geral deve aplicar todo o dicionário e as validações descritas acima.
 
 ```javascript
 import assert from 'node:assert/strict';
@@ -162,6 +162,32 @@ for (const [arquivo, pares] of grupos) {
   const menor = candidatos.reduce((a, b) => b.length < a.length ? b : a);
   mkdirSync(dirname(arquivo), { recursive: true });
   writeFileSync(arquivo, menor, { flag: 'wx' });
+  // Gerar arquivo do bucket ativo com /p1l1/
+  const arquivoL1 = arquivo.replace('/p1/', '/p1l1/');
+  const listas = [pares, compactos]
+    .map(lista => Buffer.from(JSON.stringify(lista)))
+    .filter(bytes => bytes.length <= 16384);
+  assert.ok(listas.length);
+  const candidatosL1 = [...listas, ...listas.map(bytes => deflateSync(bytes, { level: 6 }))];
+  const menorL1 = candidatosL1.reduce((a, b) => b.length < a.length ? b : a);
+  mkdirSync(dirname(arquivoL1), { recursive: true });
+  writeFileSync(arquivoL1, menorL1, { flag: 'wx' });
+  // Validar arquivo gerado
+  const bytesL1 = readFileSync(arquivoL1);
+  let jsonL1 = bytesL1;
+  if (bytesL1[0] === 0x78) {
+    const fluxo = inflateSync(bytesL1, { maxOutputLength: 32768, info: true });
+    assert.equal(fluxo.engine.bytesWritten, bytesL1.length);
+    jsonL1 = fluxo.buffer;
+  }
+  const paresL1 = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(jsonL1));
+  if (paresL1[0][1].startsWith('0example!f')) {
+    assert.deepEqual(paresL1, compactos);
+    const decodificados = paresL1.map(([cod, dest]) => [cod, dest.replace('0example!f', 'https://example.org/')]);
+    assert.deepEqual(decodificados, pares);
+  } else {
+    assert.deepEqual(paresL1, pares);
+  }
 }
 for (const arquivo of grupos.keys()) {
   const bytes = readFileSync(arquivo);
