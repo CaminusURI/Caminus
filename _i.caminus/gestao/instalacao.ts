@@ -6,6 +6,7 @@ import { normalizarCodigoManual } from '../produto/src/codigo-manual.ts';
 import { validarCadastroManual } from '../build/validar-cadastro-manual.ts';
 import { distribuirShards } from '../produto/src/distribuir-shards.ts';
 import { estadoInicial, validarEstado } from './operacoes.ts';
+import { validarArvorePublica } from '../build/blindagem.ts';
 
 export const arquivoEstado = '_i.estado/operacoes.json';
 export async function carregarEstado(mutacao = false) {
@@ -80,6 +81,7 @@ export async function montar(estagio: string, base?: string) {
   });
   const shards = distribuirShards(pares, perfil.dados, perfil.banco);
   await mkdir(saida, {recursive:true});
+  if (!(await lstat(saida)).isDirectory()) throw Error('Raiz de publicação inválida.');
   if ((await readdir(saida)).length) throw Error('O estágio deve estar vazio.');
   const pathname = base ? basePages(base).pathname : '/';
   const html = await readFile('404.html', 'utf8');
@@ -92,4 +94,5 @@ export async function montar(estagio: string, base?: string) {
     await mkdir(dirname(alvo), {recursive:true});
     await writeFile(alvo,bytes,{flag:'wx'});
   }
+  await validarArvorePublica(saida, ['404.html', 'index.html', ...arquivos.keys(), ...shards.keys()]);
 }
