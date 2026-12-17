@@ -1,6 +1,7 @@
 import { criarLeitorParAliases, type PerfilAliases } from './dados-aliases.ts';
-import { lerParLiteral, lerRegistros, lerRegistrosLiterais, type PerfilDadosLiterais } from './dados-literais.ts';
+import { lerParLiteral, lerParTexto, lerRegistros, lerRegistrosLiterais, type PerfilDadosLiterais } from './dados-literais.ts';
 import { arquivoDoCodigoBanco, type PerfilBanco } from './rotas.ts';
+import tabelaFixa from '../../config/aliases-manual-a1.json' with { type: 'json' };
 
 export interface PerfilDadosShard extends PerfilDadosLiterais {
   aliases?: PerfilAliases;
@@ -9,6 +10,9 @@ export interface PerfilDadosShard extends PerfilDadosLiterais {
 export function lerDestinoShard(
   dado: unknown, codigoEsperado: string, perfil: PerfilDadosShard, banco: PerfilBanco,
 ): string | null {
+  if (banco.shard.layout === 'p1l1') {
+    return lerDestinoShardP1L1(dado, codigoEsperado, perfil, banco);
+  }
   const aliases = perfil.aliases;
   if (aliases && Array.isArray(dado) && dado[1] === aliases.versao) {
     if (!Number.isSafeInteger(aliases.versao) || aliases.versao <= 0 || aliases.versao === perfil.versaoLiteral) {
@@ -20,9 +24,41 @@ export function lerDestinoShard(
   return lerDestinoShardLiteral(dado, codigoEsperado, perfil, banco);
 }
 
+function lerDestinoShardP1L1(
+  dado: unknown, codigoEsperado: string, perfil: PerfilDadosShard, banco: PerfilBanco,
+): string | null {
+  if (!Array.isArray(dado) || dado.length === 0) {
+    throw new TypeError('Shard p1l1 exige lista não vazia de pares, sem envelope.');
+  }
+  if (perfil.versaoCanonizacao !== 1) {
+    throw new TypeError('Shard p1l1 exige versão de canonização 1.');
+  }
+  const aliases = perfil.aliases;
+  if (!aliases || !Number.isSafeInteger(aliases.limiteDestinosBytes) || aliases.limiteDestinosBytes < 0) {
+    throw new TypeError('Shard p1l1 exige aliases com limiteDestinosBytes inteiro seguro não negativo.');
+  }
+  const [, primeiro] = lerParTexto(dado[0]);
+  if (!primeiro.startsWith('http://') && !primeiro.startsWith('https://')) {
+    const leitor = criarLeitorParAliases({
+      ...tabelaFixa, versao: 2, limiteDestinosBytes: aliases.limiteDestinosBytes,
+    });
+    return buscarNosRegistros(dado, codigoEsperado, banco, leitor);
+  }
+
+  const utf8 = new TextEncoder();
+  let saldo = aliases.limiteDestinosBytes;
+  return buscarNosRegistros(dado, codigoEsperado, banco, registro => {
+    const par = lerParLiteral(registro);
+    saldo -= utf8.encode(par[1]).byteLength;
+    if (saldo < 0) throw new RangeError('Estouro de orçamento de bytes.');
+    return par;
+  });
+}
+
 export function lerDestinoShardLiteral(
   dado: unknown, codigoEsperado: string, perfil: PerfilDadosLiterais, banco: PerfilBanco,
 ): string | null {
+  if (banco.shard.layout === 'p1l1') throw new TypeError('Envelope incompatível com p1l1.');
   return buscarNosRegistros(lerRegistrosLiterais(dado, perfil), codigoEsperado, banco, lerParLiteral);
 }
 
