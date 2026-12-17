@@ -42,3 +42,26 @@ export function caminhoShard(valor: bigint, perfil: PerfilShard): string {
   const segmentos = bucket.padStart(largura, alfabeto[0]).split('');
   return [perfil.raiz, perfil.layout, ...segmentos].join('/') + '.' + perfil.extensao;
 }
+
+/** Confere o caminho canônico e exige o mesmo bucket em cada layout da transição. */
+export function validarProjecoesShard(
+  arquivo: string, perfis: readonly PerfilShard[], arquivos: ReadonlySet<string>,
+): void {
+  const shard = perfis.find(p => arquivo.startsWith(p.raiz + '/' + p.layout + '/'));
+  if (!shard) throw new Error('Shard fora do layout: ' + arquivo);
+  const prefixo = shard.raiz + '/' + shard.layout + '/';
+  const sufixo = '.' + shard.extensao;
+  const digitos = arquivo.slice(prefixo.length, -sufixo.length).split('/');
+  let valor = 0n;
+  for (const digito of digitos) {
+    const indice = shard.digitos.indexOf(digito);
+    if (digito.length !== 1 || indice < 0) throw new Error('Shard fora do layout: ' + arquivo);
+    valor = valor * BigInt(shard.digitos.length) + BigInt(indice);
+    if (valor >= BigInt(shard.buckets)) throw new Error('Bucket fora do perfil: ' + arquivo);
+  }
+  if (caminhoShard(valor, shard) !== arquivo) throw new Error('Shard fora do layout: ' + arquivo);
+  for (const perfil of perfis) {
+    const esperado = caminhoShard(valor, perfil);
+    if (!arquivos.has(esperado)) throw new Error('Projeção de shard ausente: ' + esperado);
+  }
+}

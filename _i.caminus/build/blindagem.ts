@@ -2,8 +2,8 @@ import { readdir, lstat } from 'node:fs/promises';
 import { join } from 'node:path';
 import perfil from '../config/caminus.json' with { type: 'json' };
 import estrutura from '../config/estrutura.json' with { type: 'json' };
-import { classificarRota } from '../produto/src/rotas.ts';
-import { caminhoShard } from '../produto/src/shard.ts';
+import { classificarRota, perfisDePublicacao } from '../produto/src/rotas.ts';
+import { validarProjecoesShard } from '../produto/src/shard.ts';
 
 /** Os três espaços precisam continuar disjuntos mesmo em um host sem distinção de caixa. */
 export function validarNamespaces(config = perfil, politica = estrutura): void {
@@ -56,21 +56,12 @@ export async function validarArvorePublica(raiz: string, esperados: Iterable<str
   validarNamespaces();
   if (!(await lstat(raiz)).isDirectory()) throw new Error('Raiz de publicação inválida.');
   const arquivos = new Set(esperados);
+  const layouts = perfisDePublicacao(perfil.banco).map(p => p.shard);
   const pastas = new Set<string>();
   const nomes = new Map<string, string>();
   for (const arquivo of arquivos) {
-    const shard = perfil.banco.shard;
-    if (arquivo.startsWith(shard.raiz + '/')) {
-      const prefixo = shard.raiz + '/' + shard.layout + '/';
-      const sufixo = '.' + shard.extensao;
-      const digitos = arquivo.slice(prefixo.length, -sufixo.length).split('/');
-      let valor = 0n;
-      for (const digito of digitos) {
-        const indice = shard.digitos.indexOf(digito);
-        if (digito.length !== 1 || indice < 0) throw new Error('Shard fora do layout: ' + arquivo);
-        valor = valor * BigInt(shard.digitos.length) + BigInt(indice);
-      }
-      if (caminhoShard(valor, shard) !== arquivo) throw new Error('Shard fora do layout: ' + arquivo);
+    if (arquivo.startsWith(perfil.banco.shard.raiz + '/')) {
+      validarProjecoesShard(arquivo, layouts, arquivos);
     } else if (!estrutura.entradasPages.includes(arquivo)) {
       const codigo = arquivo.slice(0, arquivo.lastIndexOf('/'));
       const rota = classificarRota('/' + codigo, { ...perfil, basePublica: '/' });
