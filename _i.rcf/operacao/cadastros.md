@@ -2,6 +2,8 @@
 
 ## Canais e estado
 
+As exigências de conta GitHub, Issue, permissões do solicitante e política de alterações deste módulo regem os canais nativos. Na [gestão delegada](integracoes.md), a titularidade e a evidência da operação pertencem à instalação ativada. O contrato institucional substitui somente os requisitos específicos de identidade, evento, política e resposta de Issues para esses registros. Permanecem comuns o inventário, a autoridade de emissão, a transação, a integridade, a proteção de referências e a confirmação da publicação. Nenhuma integração recebe permissão para modificar cadastros manuais de mantenedores ou registros de Issues. Uma Issue não pode alterar nem remover um registro institucional.
+
 Somente mantenedores podem criar, alterar ou remover [cadastros manuais por diretórios e JSON](../arquitetura/rotas.md), sempre por commit identificado como realizado por mantenedor. Uma Issue, um commit de terceiro ou a aprovação isolada de um PR de terceiro não autoriza a mutação manual. A inclusão exige código e destino. A mudança preserva o código e atualiza sua URL. A remoção exclui o JSON do código e preserva subdiretórios com outros cadastros. O build DEVE aplicar as mesmas validações de rota, [dados e unicidade](../arquitetura/dados.md) usadas pelo canal automatizado.
 
 GitHub Issues é o canal preferencial do banco distribuído. A automação cria códigos pela [política de alocação](../arquitetura/rotas.md#perfil-inicial-de-códigos) e modifica apenas registros do banco. Se a consulta administrativa encontrar um cadastro manual, a resposta aponta para a edição por Git. Busca inversa, detecção de colisões e integridade abrangem as duas modalidades.

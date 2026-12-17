@@ -52,6 +52,8 @@ A preparação e a publicação de releases do principal devem ser operações l
 
 ## Artefatos e publicação no Pages
 
+Os dois ZIPs obrigatórios permanecem independentes. Cada [integração](integracoes.md) entregue DEVE ter distribuição adicional identificada por plataforma e versão, com inventário e digest verificados na mesma revisão. Agrupar somente após provar coexistência, instalação e importação nos mecanismos dos alvos, sem ativação cruzada, conflito de arquivos ou dependências. Documentar o motivo do agrupamento ou do isolamento. O produto nativo não inclui adaptadores, credenciais, acervo, portal ou dependências dos CMS. O portal deve distinguir capacidades disponíveis por versão das metas ainda sem aceite.
+
 O pacote instalável DEVE funcionar em um repositório externo e conter exatamente os seguintes arquivos.
 
 | Caminho instalado | Função |

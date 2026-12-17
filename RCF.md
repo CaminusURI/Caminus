@@ -18,6 +18,7 @@ O RCF fixa o escopo e distribui a autoridade normativa pelas áreas abaixo. A no
 | [Dados e canonização](_i.rcf/arquitetura/dados.md) | Formato do JSON, equivalência de destinos, integridade e consulta reversa. |
 | [Resolvedor](_i.rcf/arquitetura/resolvedor.md) | Consulta HTTP, validação da resposta, navegação e interface do `404.html`. |
 | [Gestão de cadastros](_i.rcf/operacao/cadastros.md) | Identidade e autorização pelo GitHub, edição manual, processamento de Issues e transações. |
+| [Núcleo e integrações opcionais](_i.rcf/operacao/integracoes.md) | Identidade institucional, autorização delegada, sincronização editorial e equivalência entre linguagens. |
 | [Build, publicação e documentação](_i.rcf/operacao/publicacao.md) | [Configuração centralizada](_i.rcf/operacao/publicacao.md#configuração-centralizada), estrutura do projeto, entrega por Actions e independência do produto. |
 | [Verificação e aceite](_i.rcf/verificacao.md) | Critérios de aceite automatizados e operacionais. |
 
