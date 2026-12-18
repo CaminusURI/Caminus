@@ -8,3 +8,5 @@ Em 18/12/2026, o solicitante autorizou norma, implementação, commits, push e p
 EC270040D38ECBB7B8085273C2DAE8A44F0962B53C88AAF4ACAA7FE51E5D1D88 adendo-01.md
 C90E0C0073336A92546DFEA59F861113AE0DEB8A0BC6D29C1A26D2231D5B085E issue.md
 7C428E7BA846EA11C63D3FA4DBFF5C1DB0523A99D831650DA0DC74CEB4DF71B9 request.md
+
+FT-006 definida. As 13 condições da issue estão cobertas por cadastros §Autorização e configuração, integrações §Identidade, publicação e verificação. Três módulos normativos com acréscimo de 1.141 bytes (cerca de 380 tokens estimados), sem módulo adicional. A centralização evita repetir níveis e regras de precedência. O validador global já acusa RCF_SENTENCA_NAO_MAPEADA em RCF.md:7. Usar a opção mapPath do gerador para os seis vínculos em traceability/FT-007.json sem concluir pendências da FT-004. A solicitação original autoriza a implementação após a norma.

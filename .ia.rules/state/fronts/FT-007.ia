@@ -1,2 +1,2 @@
-FT-007|tipo=código|criado_em=2026-12-18T15:04:01-03:00|status=aguarda RCF|origem=.ia.rules/state/requests/FT-006/request.md|contexto=.ia.rules/state/contexts/FT-006/plano.md|issue=4|prioridade=alta|depende=FT-006
+FT-007|tipo=código|criado_em=2026-12-18T15:04:01-03:00|status=autorizada|origem=.ia.rules/state/requests/FT-006/request.md|contexto=.ia.rules/state/contexts/FT-006/plano.md|issue=4|prioridade=alta|depende=FT-006
 Aplicar a política no produto e na documentação. Validar, publicar v0.2.2, atualizar site e demo.

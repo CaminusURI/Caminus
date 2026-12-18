@@ -30,7 +30,7 @@ Manter em `_i.caminus/config/` uma fonte de verdade versionada e validada por es
 | Implantação e namespaces | Base de implantação, aliases, prefixos de modalidade e versão, reservas e montagem opcional do site. A configuração de produção deve montar os códigos em `/` do domínio, com correspondência física direta para a modalidade manual. |
 | Caracteres e perfis | Conjuntos e posição de caracteres por modalidade, alfabeto ordenado de dígitos, conjuntos para representar buckets, distinção de caixa, normalização, limites de tamanho e profundidade, versões, alocação e parâmetros de particionamento. |
 | Caminhos canônicos internos | Raízes e modelos dos caminhos de fonte e publicação, nomes e extensões dos arquivos de dados, caminhos de metadados e índices administrativos, entradas de build e destinos de artefatos. |
-| Operação | Orçamentos, referência de publicação, vocabulário de Issues e chaves booleanas independentes `allowDestinationChanges` e `allowRemovals`, inicialmente desabilitadas. Permissões e proteção das referências são consultadas no próprio GitHub. |
+| Operação | Orçamentos, referência de publicação, vocabulário de Issues e [política de gestão](cadastros.md#autorização-e-configuração) inicialmente restrita ao canal manual. Permissões e proteção das referências são consultadas no próprio GitHub. |
 
 Os nomes de entrada que a plataforma exige, como `404.html` no artefato do GitHub Pages e `.github/workflows/` no repositório, são contratos externos. Os caminhos internos das fontes e a montagem do artefato para esses pontos de entrada continuam configuráveis.
 
@@ -55,6 +55,8 @@ A preparação e a publicação de releases do principal devem ser operações l
 Cada nova integração que cumprir os [critérios de conformidade](integracoes.md#conformidade) DEVE gerar um release próprio do Caminus. Acrescentar `0.0.1` à última versão estável confirmada no repositório principal. Conservar os pacotes das integrações já aceitas e incluir a nova, com os dois ZIPs obrigatórios da mesma revisão. Excluir adaptadores em desenvolvimento. Commits intermediários, ensaios e repetições da entrega não geram incrementos. [PENDENTE-CODIGO]
 
 Cada release DEVE ser acompanhado pela publicação do site do produto e do portal de documentação. Confirmar no domínio institucional o acesso ao release e à documentação vigente proveniente de seu ZIP. Registrar a versão, a revisão e o resultado de cada publicação. Se o release já estiver público e uma dessas publicações falhar, retomar a etapa pendente para a mesma versão, preservando a tag e os artefatos publicados. [PENDENTE-CODIGO]
+
+Um patch de segurança explicitamente autorizado sem nova integração DEVE incrementar apenas o componente final, conservar exatamente as integrações publicadas e identificar a correção e a migração nas notas. A v0.2.2 aplica a issue #4 sobre a v0.2.1. [PENDENTE-CODIGO]
 
 Após o release individual da última integração, o Caminus DEVE receber a versão final `0.3.0` somente quando todas as Issues do escopo e todas as integrações estiverem implementadas, funcionais e testadas. Revalidar o conjunto, incluindo o funcionamento nativo e a compatibilidade das integrações entregues, e aplicar à versão final as mesmas verificações de pacotes, site e portal. [PENDENTE-CODIGO]
 
