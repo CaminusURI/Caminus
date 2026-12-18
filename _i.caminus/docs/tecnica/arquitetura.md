@@ -27,20 +27,41 @@ O compilador lê as fontes TypeScript e SCSS e os modelos de interface. Os arqui
 
 ## Preparar um release
 
-Use uma revisão Git limpa do produto com acesso às dependências fixadas nos lockfiles. O build usa a mesma implementação JavaScript de DEFLATE no Windows e no Linux. Escolha uma versão estável `X.Y.Z` e um diretório de saída que ainda não exista, de preferência fora do checkout. Na raiz de `CaminusURI/Caminus`, o comando abaixo usa `0.3.0` como exemplo de versão a preparar.
+Use uma revisão Git limpa do produto com acesso às dependências fixadas nos lockfiles. O build usa a mesma implementação JavaScript de DEFLATE no Windows e no Linux. Escolha uma versão estável `X.Y.Z` e um diretório de saída que ainda não exista, de preferência fora do checkout.
+
+### Plano de entrega versionado
+
+Em `_i.caminus/build/release.ts`, o plano `entrega` registra a última versão estável (`anterior`) e as integrações que ela distribui (`publicadas`). Preserve todas em `aceitas` e acrescente uma nova integração por release após os testes de conformidade. Incremente a versão estável em `0.0.1`. Cada release inclui os dois ZIPs obrigatórios do produto e da documentação com RCF, mais um ZIP por integração aceita. As versões históricas `0.1.0` e `0.2.0` conservam seus pacotes `.tar.gz`.
+
+### Ensaio local da versão 0.2.1
+
+Na raiz de `CaminusURI/Caminus`, ensaie a passagem de `0.2.0` para `0.2.1`.
 
 ```sh
-npm run release -- preparar 0.3.0 ../entrega-caminus-0.3.0
+npm run release -- preparar 0.2.1 ../entrega-caminus-0.2.1
 ```
 
-O comando cria um checkout limpo do commit atual, recompila o produto, confere o conteúdo dos ZIPs e imprime o SHA da revisão e os SHA-256. Ele gera exatamente dois arquivos:
+O comando recompila em um checkout isolado do commit atual e imprime o SHA da revisão e o SHA-256 de cada arquivo. Neste ensaio local, Jekyll está em validação e Eleventy fica de fora.
 
 | Arquivo | Conteúdo e consumidor |
 | --- | --- |
-| `caminus-X.Y.Z.zip` | Duas páginas HTML, workflow, template de Issue, CLI empacotada e política inicial. Extraído na raiz do repositório da instalação. |
-| `caminus-docs-X.Y.Z.zip` | `VERSION` com `X.Y.Z`, README, licença, RCF, as normas Markdown de `_i.rcf/` e os guias Markdown de `_i.caminus/docs/`. Pronto para leitura offline e renderização por versão no portal. |
+| `caminus-0.2.1.zip` | Extraia na raiz da instalação. Inclui duas páginas HTML, workflow, template de Issue, CLI empacotada e política inicial. |
+| `caminus-docs-0.2.1.zip` | Documentação offline e para o portal com `VERSION` (`0.2.1`), README, licença, RCF, normas Markdown de `_i.rcf/` e guias de `_i.caminus/docs/`. |
+| `caminus-jekyll-0.2.1.zip` | Integração Jekyll com scripts Ruby, workflows editorial e de gestão, licença, `VERSION` e `REVISION`. |
 
-A preparação termina localmente. Após autorização de publicação, use `npm run release -- publicar X.Y.Z <diretório-dos-ZIPs>` com o GitHub CLI autenticado e permissão para criar releases no produto. O comando confirma o SHA de `main`, recusa uma versão já existente, recompila os dois arquivos e compara seus digests antes de anexá-los a um rascunho. Somente após validar os dois assets o torna público. Cada atualização adota uma nova tag. As tags 0.1.0 e 0.2.0 conservam sua distribuição histórica em `.tar.gz`.
+### Publicação autorizada
+
+A CLI bloqueia a publicação enquanto `emValidacao` for diferente de `null`. No ensaio, `emValidacao` contém `'jekyll'` e `publicadas` e `aceitas` começam vazias. Após as provas reais e o aceite da supervisão, registre `aceitas: ['jekyll']` e `emValidacao: null`. Faça commit e push. Repita o preparo em uma pasta nova na revisão limpa.
+
+Com o GitHub CLI autenticado e permissão para criar releases, use `npm run release -- publicar X.Y.Z <diretório-dos-ZIPs>`. Substitua os argumentos pela versão preparada e pela pasta contendo exclusivamente os ZIPs dessa revisão.
+
+O comando confere a base publicada, a correspondência com `main` e a disponibilidade da tag. Reconstrói os pacotes, compara os hashes e anexa a reconstrução ao rascunho. Antes de promovê-lo, verifica a tag, a revisão e os digests dos arquivos no GitHub.
+
+### Regras de versão
+
+A cada release, publique o site e o portal. Confira o acesso à versão e à documentação do ZIP no domínio institucional. Registre versão, revisão e resultados. Se uma etapa falhar após a publicação do release, retome a etapa pendente na mesma versão, preservando tag e arquivos.
+
+Após o release individual da última integração, revalide o funcionamento nativo e as integrações. Reserve `aceiteFinal: true` e a versão `0.3.0` para quando todas as Issues do escopo e integrações estiverem implementadas, funcionais e testadas.
 
 ## Montar os consumidores
 
