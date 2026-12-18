@@ -4,6 +4,40 @@ import { identificador } from "../nucleo/campos.ts";
 import { respostaErro } from "./resposta.ts";
 import { lstat, readFile } from "node:fs/promises";
 
+export async function lerPolitica(): Promise<unknown> {
+  const statDir = await lstat("_i.actions");
+  if (!statDir.isDirectory()) {
+    throw new Error("recusado");
+  }
+
+  const statFile = await lstat("_i.actions/institucional.json");
+  if (!statFile.isFile()) {
+    throw new Error("recusado");
+  }
+
+  const buffer = await readFile("_i.actions/institucional.json");
+  let texto: string;
+  try {
+    texto = new TextDecoder("utf-8", { fatal: true }).decode(buffer);
+  } catch {
+    throw new Error("recusado");
+  }
+
+  const politica = validarPolitica(JSON.parse(texto));
+  // O esquema fechado só tem três objetos. Cada ':' fora de strings
+  // representa uma chave, inclusive as que JSON.parse sobrescreveu.
+  let restantes = Object.keys(politica).length + Object.keys(politica.contexto).length +
+    Object.keys(politica.contexto.permissoes).length;
+  let emString = false;
+  for (let i = 0; i < texto.length; i++) {
+    if (emString && texto[i] === "\\") i++;
+    else if (texto[i] === '"') emString = !emString;
+    else if (!emString && texto[i] === ":") restantes--;
+  }
+  if (restantes !== 0) throw new Error("recusado");
+  return politica;
+}
+
 export async function canalGitHub(
   entrada: AsyncIterable<unknown>,
   ambiente: NodeJS.ProcessEnv
@@ -35,40 +69,6 @@ export async function canalGitHub(
     bytes = Buffer.concat(blocos);
   } catch {
     return respostaErro(null, "invalido", "entrada");
-  }
-
-  async function lerPolitica(): Promise<unknown> {
-    const statDir = await lstat("_i.actions");
-    if (!statDir.isDirectory()) {
-      throw new Error("recusado");
-    }
-
-    const statFile = await lstat("_i.actions/institucional.json");
-    if (!statFile.isFile()) {
-      throw new Error("recusado");
-    }
-
-    const buffer = await readFile("_i.actions/institucional.json");
-    let texto: string;
-    try {
-      texto = new TextDecoder("utf-8", { fatal: true }).decode(buffer);
-    } catch {
-      throw new Error("recusado");
-    }
-
-    const politica = validarPolitica(JSON.parse(texto));
-    // O esquema fechado só tem três objetos. Cada ':' fora de strings
-    // representa uma chave, inclusive as que JSON.parse sobrescreveu.
-    let restantes = Object.keys(politica).length + Object.keys(politica.contexto).length +
-      Object.keys(politica.contexto.permissoes).length;
-    let emString = false;
-    for (let i = 0; i < texto.length; i++) {
-      if (emString && texto[i] === "\\") i++;
-      else if (texto[i] === '"') emString = !emString;
-      else if (!emString && texto[i] === ":") restantes--;
-    }
-    if (restantes !== 0) throw new Error("recusado");
-    return politica;
   }
 
   try {
