@@ -41,7 +41,7 @@ Na raiz de `CaminusURI/Caminus`, ensaie a passagem de `0.2.0` para `0.2.1`.
 npm run release -- preparar 0.2.1 ../entrega-caminus-0.2.1
 ```
 
-O comando recompila em um checkout isolado do commit atual e imprime o SHA da revisão e o SHA-256 de cada arquivo. Neste ensaio local, Jekyll está em validação e Eleventy fica de fora.
+O comando recompila em um checkout isolado do commit atual e imprime o SHA da revisão e o SHA-256 de cada arquivo. A v0.2.1 inclui o complemento Jekyll.
 
 | Arquivo | Conteúdo e consumidor |
 | --- | --- |
@@ -51,7 +51,7 @@ O comando recompila em um checkout isolado do commit atual e imprime o SHA da re
 
 ### Publicação autorizada
 
-A CLI bloqueia a publicação enquanto `emValidacao` for diferente de `null`. No ensaio, `emValidacao` contém `'jekyll'` e `publicadas` e `aceitas` começam vazias. Após as provas reais e o aceite da supervisão, registre `aceitas: ['jekyll']` e `emValidacao: null`. Faça commit e push. Repita o preparo em uma pasta nova na revisão limpa.
+A CLI bloqueia a publicação enquanto `emValidacao` for diferente de `null`. Depois de validar a instalação, a criação, a alteração e a remoção no Pages, a v0.2.1 registra `aceitas: ['jekyll']` e `emValidacao: null`. A lista `publicadas` permanece vazia porque a v0.2.0 não distribuía complementos. A cada alteração do plano, faça commit e push e repita o preparo em uma pasta nova na revisão limpa.
 
 Com o GitHub CLI autenticado e permissão para criar releases, use `npm run release -- publicar X.Y.Z <diretório-dos-ZIPs>`. Substitua os argumentos pela versão preparada e pela pasta contendo exclusivamente os ZIPs dessa revisão.
 

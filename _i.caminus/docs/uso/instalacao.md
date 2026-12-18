@@ -81,4 +81,4 @@ O campo `Destino atual` pode substituir `Código`; use apenas um dos dois. O có
 
 Ao investigar uma falha de abertura, confira a revisão publicada, o código completo e o status HTTP do arquivo de dados no navegador. Uma resposta de ausência pode corresponder a uma pasta reservada sem cadastro ou a um caminho inexistente.
 
-[Cadastros manuais](cadastros-manuais.md) · [Jekyll em validação](jekyll.md) · [Eleventy em validação](eleventy.md) · [Referência técnica](../tecnica/arquitetura.md) · [Regras de gestão](../../../_i.rcf/operacao/cadastros.md)
+[Cadastros manuais](cadastros-manuais.md) · [Integração com Jekyll](jekyll.md) · [Eleventy em validação](eleventy.md) · [Referência técnica](../tecnica/arquitetura.md) · [Regras de gestão](../../../_i.rcf/operacao/cadastros.md)

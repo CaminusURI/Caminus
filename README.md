@@ -20,7 +20,7 @@ Para solicitar um link na instalação, abra uma Issue com o título `[Caminus]`
 
 [Instalar e usar](_i.caminus/docs/uso/instalacao.md) · [Desenvolver e publicar](_i.caminus/docs/tecnica/arquitetura.md) · [RCF do Caminus](RCF.md)
 
-A [integração opcional com Jekyll](_i.caminus/docs/uso/jekyll.md) está em validação. O guia mostra como separar a compilação do site da gestão dos links e testar alterações sem perder o código curto.
+A [integração opcional com Jekyll](_i.caminus/docs/uso/jekyll.md) usa o complemento `caminus-jekyll-X.Y.Z.zip` da mesma versão. Dois ramos protegidos do seu repositório separam a compilação do site da gestão dos links. O guia mostra como mudar o destino sem perder o código e como remover apenas os links criados pela integração.
 
 Consulte a [governança operacional](https://github.com/CaminusURI/Caminus/blob/main/AGENTS.md) para trabalhar no repositório.
 

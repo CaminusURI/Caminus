@@ -18,8 +18,8 @@ const entrega: {
 } = {
   anterior: '0.2.0',
   publicadas: [],
-  aceitas: [],
-  emValidacao: 'jekyll',
+  aceitas: ['jekyll'],
+  emValidacao: null,
   aceiteFinal: false,
 };
 

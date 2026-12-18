@@ -1,6 +1,6 @@
 # Usar o Caminus com Jekyll
 
-Esta integração opcional está em validação. Os dois fluxos funcionam em ramos protegidos de um único repositório. O editorial compila o Jekyll com acesso de leitura. A gestão confere o inventário e publica os links pelo Caminus nativo.
+A partir da v0.2.1, baixe o complemento opcional `caminus-jekyll-0.2.1.zip` junto com `caminus-0.2.1.zip` ou escolha os dois arquivos da mesma versão posterior. Os dois fluxos funcionam em ramos protegidos de um único repositório. O editorial compila o Jekyll com acesso de leitura. A gestão confere o inventário e publica os links pelo Caminus nativo.
 
 O administrador ativa uma única identidade institucional por instalação. O CMS cuida das contas e das permissões editoriais. A integração pode criar, alterar e remover apenas os próprios cadastros, sem abrir Issues. Um destino igual ao de outro cadastro não transfere sua titularidade. Consulte o [contrato de integração](../../../_i.rcf/operacao/integracoes.md).
 
@@ -86,7 +86,7 @@ Copie `_i.jekyll/caminus-editorial.yml` para `.github/workflows/caminus-editoria
 
 ## Ativar a gestão
 
-Obtenha os IDs da origem após registrar o workflow editorial. Substitua `organizacao/blog` pelo repositório real. Use uma sessão autenticada do GitHub CLI.
+Obtenha os IDs da origem após o primeiro build editorial bem-sucedido. Substitua `organizacao/blog` pelo repositório real. Use uma sessão autenticada do GitHub CLI.
 
 ```bash
 editorial=organizacao/blog
@@ -124,7 +124,7 @@ Nunca grave o token no JSON ou no repositório. Copie o modelo `caminus-gestao.y
 
 ### Conferir a primeira execução
 
-1. Confira se a revisão atual de `caminus-editorial` concluiu o build com sucesso. Na gestão, abra **Actions → Caminus gestão → Run workflow** no ramo padrão protegido. O disparo manual usa `workflow_dispatch`. O agendamento solicita uma execução no minuto 17 de cada hora, em UTC.
+1. Confira se a revisão atual de `caminus-editorial` concluiu o build com sucesso. Na gestão, abra **Actions → Caminus gestão → Run workflow** no ramo padrão protegido. O disparo manual usa `workflow_dispatch`. O agendamento solicita uma execução no minuto 17 de cada hora, em UTC. Para sincronizar imediatamente após um novo build, repita o disparo manual.
 2. `selecionar-github` identifica uma execução de push e um artefato da revisão protegida. O fluxo baixa o arquivo e `lote-github` valida a origem e o conteúdo. O modelo limita cada ID de execução e artefato a 15 dígitos.
 3. A gestão monta um estágio, revalida o lote e exige o resultado `repetido`. Só envia o commit se houver mudança em `_i.estado/operacoes.json`. Uma execução repetida preserva os códigos e o contador.
 4. Após o envio ou em disparo manual bem-sucedido, o fluxo aciona `caminus.yml` **na gestão**. Acompanhe essa execução separadamente até o término da publicação. Abra a rota curta e confira o destino. Um commit aceito ainda pode aguardar publicação.
