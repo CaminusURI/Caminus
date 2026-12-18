@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import perfil from '../config/caminus.json' with { type: 'json' };
 import { alocar } from '../nucleo/alocacao.ts';
+import { campos as camposExatos } from '../nucleo/campos.ts';
 import { decodificarPosicional } from '../produto/src/codigo-posicional.ts';
 import { canonizarDestino, validarDestinoCanonico } from '../produto/src/destino.ts';
 import { distribuirShards } from '../produto/src/distribuir-shards.ts';
@@ -13,6 +14,55 @@ export type Pedido =
   | { tipo: 'criar'; destino: string }
   | { tipo: 'alterar'; seletor: Seletor; destino: string }
   | { tipo: 'remover'; seletor: Seletor };
+
+// v1 gravava JSON.stringify na ordem recebida. Gerar primeiro a ordem do
+// parser e só consultar as demais para comparar com o histórico existente.
+function* permutacoesChaves(pedido: Pedido): Generator<Pedido> {
+  if (!camposExatos(pedido, ['tipo', 'seletor', 'destino'], true) || !Object.hasOwn(pedido, 'tipo')) {
+    recusar('Campos inválidos no pedido.');
+  }
+  const { tipo } = pedido;
+  if (tipo === 'criar' && camposExatos(pedido, ['tipo', 'destino']) && typeof pedido.destino === 'string') {
+    const { destino } = pedido;
+    yield { tipo, destino };
+    yield { destino, tipo };
+    return;
+  }
+  if ((tipo !== 'alterar' && tipo !== 'remover') ||
+      !camposExatos(pedido, tipo === 'alterar' ? ['tipo', 'seletor', 'destino'] : ['tipo', 'seletor'])) {
+    recusar('Campos inválidos no pedido.');
+  }
+  const { seletor } = pedido;
+  if (!(camposExatos(seletor, ['codigo']) && 'codigo' in seletor && typeof seletor.codigo === 'string') &&
+      !(camposExatos(seletor, ['atual']) && 'atual' in seletor && typeof seletor.atual === 'string')) {
+    recusar('Seletor inválido no pedido.');
+  }
+  if (tipo === 'remover') {
+    yield { tipo, seletor };
+    yield { seletor, tipo };
+    return;
+  }
+  const { destino } = pedido;
+  if (typeof destino !== 'string') recusar('Destino inválido no pedido.');
+  yield { tipo, seletor, destino };
+  yield { tipo, destino, seletor };
+  yield { seletor, tipo, destino };
+  yield { seletor, destino, tipo };
+  yield { destino, tipo, seletor };
+  yield { destino, seletor, tipo };
+}
+
+function hashDePermutacao(pedido: Pedido): string {
+  return createHash('sha256').update(JSON.stringify(pedido)).digest('hex');
+}
+
+function gerarHashPedido(pedido: Pedido, anterior?: string): string {
+  for (const variante of permutacoesChaves(pedido)) {
+    const hash = hashDePermutacao(variante);
+    if (anterior === undefined || hash === anterior) return hash;
+  }
+  return recusar('A Issue já teve outro pedido aceito. Abra uma nova Issue.');
+}
 
 interface Registro { codigo: string; destino: string; titular: string }
 interface Operacao {
@@ -161,10 +211,10 @@ export function aplicarPedido(estado: Estado, pedido: Pedido, c: Contexto): Esta
   validarEstado(estado);
   identidade(c);
   if (estado.operacoes.some(op => op.repo.toLowerCase() !== c.repo.toLowerCase())) recusar('O histórico pertence a outro repositório.');
-  const hash = createHash('sha256').update(JSON.stringify(pedido)).digest('hex');
   const antiga = estado.operacoes.find(op => op.issue === c.issue);
+  const hash = gerarHashPedido(pedido, antiga?.pedidoHash);
   if (antiga) {
-    if (antiga.pedidoHash !== hash || antiga.numero !== c.numero || antiga.titular !== c.titular) {
+    if (antiga.numero !== c.numero || antiga.titular !== c.titular) {
       recusar('A Issue já teve outro pedido aceito. Abra uma nova Issue.');
     }
     if (estado.operacoes.findLast(op => op.codigo === antiga.codigo) !== antiga) recusar('Uma operação posterior substituiu este resultado.');
