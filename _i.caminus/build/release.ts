@@ -21,7 +21,11 @@ function executar(comando: string, args: string[], cwd: string) {
 const revisao = ler('git',['rev-parse','HEAD']);
 if (ler('git',['status','--porcelain'])) throw Error('Há alterações no checkout. Use a revisão exata do produto.');
 const saida = resolve(destino);
-const nomes = ['caminus-' + versao + '.zip','caminus-docs-' + versao + '.zip'];
+const complementos = ['docs', 'jekyll'].map(modo => ({
+  modo, nome: 'caminus-' + modo + '-' + versao + '.zip',
+}));
+const produto = 'caminus-' + versao + '.zip';
+const nomes = [produto, ...complementos.map(item => item.nome)];
 function hash(pasta: string, nome: string) {
   return createHash('sha256').update(readFileSync(join(pasta,nome))).digest('hex');
 }
@@ -35,8 +39,10 @@ function preparar(pasta: string, trabalho: string) {
     if (process.platform === 'win32') executar('cmd.exe',['/d','/c','npm ci --no-audit --no-fund'],cwd);
     else executar('npm',['ci','--no-audit','--no-fund'],cwd);
   }
-  executar(process.execPath,['_i.caminus/build/montar-produto.ts','--pacote',join(pasta,nomes[0])],fonte);
-  executar(process.execPath, ['_i.caminus/build/arquivo-zip.ts','docs',join(pasta,nomes[1]),versao,revisao],fonte);
+  executar(process.execPath,['_i.caminus/build/montar-produto.ts','--pacote',join(pasta,produto)],fonte);
+  for (const {modo, nome} of complementos) {
+    executar(process.execPath, ['_i.caminus/build/arquivo-zip.ts',modo,join(pasta,nome),versao,revisao],fonte);
+  }
 }
 
 const trabalho = mkdtempSync(join(tmpdir(),'caminus-release-'));
@@ -53,7 +59,10 @@ try {
     const gh = (args: string[]) => ler('gh', [...args, '--repo', repo]);
     if (ler('gh',['api','repos/'+repo+'/commits/main','--jq','.sha']) !== revisao)
       throw Error('A revisão local precisa coincidir com main no upstream.');
-    const distribuicoes = JSON.parse(gh(['release','list','--limit','1000','--json','tagName,isLatest,isDraft']));
+    const distribuicoes: unknown = JSON.parse(gh(['release','list','--limit','1000','--json','tagName,isLatest,isDraft']));
+    if (!Array.isArray(distribuicoes) || distribuicoes.some(r => typeof r?.tagName !== 'string' ||
+        !r.tagName || typeof r.isLatest !== 'boolean' || typeof r.isDraft !== 'boolean'))
+      throw Error('Resposta inválida ao consultar as versões publicadas.');
     const tag = 'v' + versao;
     if (distribuicoes.some(r => r.tagName === tag) ||
         ler('git',['ls-remote','https://github.com/' + repo + '.git','refs/tags/' + tag]))
@@ -71,8 +80,9 @@ try {
       ...nomes.map(n=>hash(saida,n)+'  '+n),'~~~',''].join('\n'));
     gh(['release','create',tag,...nomes.map(n=>join(saida,n)),'--draft','--target',revisao,
       '--title','Caminus ' + tag,'--notes-file',notas]);
-    const arquivos = JSON.parse(gh(['release','view',tag,'--json','assets'])).assets;
-    if (arquivos.length !== 2 || nomes.some(n=>!arquivos.some(a=>a.name===n && a.digest==='sha256:'+hash(saida,n))))
+    const arquivos: unknown = JSON.parse(gh(['release','view',tag,'--json','assets']))?.assets;
+    if (!Array.isArray(arquivos) || arquivos.length !== nomes.length ||
+        nomes.some(n=>!arquivos.some(a=>a?.name===n && a.digest==='sha256:'+hash(saida,n))))
       throw Error('Falha na conferência dos assets. O release permanece em rascunho.');
     gh(['release','edit',tag,'--draft=false','--latest']);
   }
