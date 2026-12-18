@@ -20,4 +20,8 @@ Para solicitar um link na instalação, abra uma Issue com o título `[Caminus]`
 
 [Instalar e usar](_i.caminus/docs/uso/instalacao.md) · [Desenvolver e publicar](_i.caminus/docs/tecnica/arquitetura.md) · [RCF do Caminus](RCF.md)
 
-Autoria de [JeanCarloEM](https://www.jeancarloem.com). Distribuído sob a [Mozilla Public License 2.0](LICENSE.md).
+A [integração opcional com Jekyll](_i.caminus/docs/uso/jekyll.md) está em validação. O guia mostra como separar a compilação do site da gestão dos links e testar alterações sem perder o código curto.
+
+Consulte a [governança operacional](https://github.com/CaminusURI/Caminus/blob/main/AGENTS.md) para trabalhar no repositório.
+
+Autoria de [JeanCarloEM](https://www.jeancarloem.com). [Repositório do Caminus](https://github.com/CaminusURI/Caminus). Distribuído sob a [Mozilla Public License 2.0](LICENSE.md).
