@@ -16,7 +16,7 @@ function jekyll(versao: string, revisao: string): Map<string, Buffer> {
   if (!/^[0-9a-f]{40}$/.test(revisao)) throw Error('Informe o SHA completo da revisão.');
 
   const nomes = ['LICENSE.md', 'captura.rb', 'compilar.rb', 'inventario.rb', 'caminus.rb', 'entrega.rb',
-    'caminus-editorial.yml'];
+    'caminus-editorial.yml', 'caminus-gestao.yml'];
   const arquivos = new Map<string, Buffer>();
 
   for (const nome of nomes) {
