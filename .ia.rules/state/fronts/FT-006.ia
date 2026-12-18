@@ -1,2 +1,2 @@
-FT-006|tipo=normativa|criado_em=2026-12-18T15:04:00-03:00|status=RCF definido|origem=.ia.rules/state/requests/FT-006/request.md|contexto=.ia.rules/state/contexts/FT-006/plano.md|issue=4|prioridade=alta
-Definir no RCF permissões de gestão, migração segura e aceite de patch sem integração nova.
+FT-006|tipo=normativa|criado_em=2026-12-18T15:04:00-03:00|status=validada|release=0.2.2|origem=.ia.rules/state/requests/FT-006/request.md|contexto=.ia.rules/state/contexts/FT-006/plano.md|issue=4|prioridade=alta
+RCF definido em 9950173. Seis vínculos com a implementação em 20c132b conferidos após e5df8ab.

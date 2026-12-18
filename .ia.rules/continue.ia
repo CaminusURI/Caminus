@@ -1,7 +1,3 @@
-FT-006|tipo=normativa|criado_em=2026-12-18T15:04:00-03:00|status=RCF definido|origem=.ia.rules/state/requests/FT-006/request.md|contexto=.ia.rules/state/contexts/FT-006/plano.md|issue=4|prioridade=alta
-Definir no RCF permissões de gestão, migração segura e aceite de patch sem integração nova.
-FT-007|tipo=código|criado_em=2026-12-18T15:04:01-03:00|status=autorizada|origem=.ia.rules/state/requests/FT-006/request.md|contexto=.ia.rules/state/contexts/FT-006/plano.md|issue=4|prioridade=alta|depende=FT-006
-Aplicar a política no produto e na documentação. Validar, publicar v0.2.2, atualizar site e demo.
 FT-001|status=em desenvolvimento|origem=.ia.rules/state/requests/FT-001/request.md|contexto=.ia.rules/state/contexts/FT-001/plano.md
 Integrar o Caminus de produção com o LocalWorker. Conferir o aceite de cada unidade antes de fazer commit e push.
 FT-002|status=RCF aprovado|origem=.ia.rules/state/requests/FT-002/request.md|contexto=.ia.rules/state/contexts/FT-002/plano.md
