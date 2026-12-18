@@ -1,5 +1,14 @@
 import { identificador } from "../nucleo/campos.ts";
 
+/** Respostas REST podem ter campos adicionais. Os exigidos precisam ser dados próprios. */
+export function exigirCamposGitHub(dado: unknown, chaves: readonly string[]): asserts dado is Record<string, unknown> {
+  if (typeof dado !== "object" || dado === null || Array.isArray(dado)) throw new Error("recusado");
+  for (const chave of chaves) {
+    const campo = Object.getOwnPropertyDescriptor(dado, chave);
+    if (!campo?.enumerable || !Object.hasOwn(campo, "value")) throw new Error("recusado");
+  }
+}
+
 /** Não arredondar IDs recebidos em texto nem recuperar números já imprecisos. */
 export function idGitHub(valor: unknown): string {
   if (typeof valor === "string" && /^[1-9][0-9]*$/.test(valor)) return valor;
@@ -20,17 +29,8 @@ function inteiroSeguroPositivo(valor: unknown): valor is number {
 }
 
 export function lerArtefato(dado: unknown) {
-  if (typeof dado !== "object" || dado === null || Array.isArray(dado)) {
-    throw new Error("recusado");
-  }
-
-  if (!Object.hasOwn(dado, "id") || !Object.hasOwn(dado, "name") ||
-      !Object.hasOwn(dado, "size_in_bytes") || !Object.hasOwn(dado, "digest") ||
-      !Object.hasOwn(dado, "expired") || !Object.hasOwn(dado, "workflow_run")) {
-    throw new Error("recusado");
-  }
-
-  const { id, name, size_in_bytes, digest, expired, workflow_run } = dado as Record<string, unknown>;
+  exigirCamposGitHub(dado, ["id", "name", "size_in_bytes", "digest", "expired", "workflow_run"]);
+  const { id, name, size_in_bytes, digest, expired, workflow_run } = dado;
 
   if (expired !== false) {
     throw new Error("recusado");
@@ -52,17 +52,8 @@ export function lerArtefato(dado: unknown) {
 
   const idStr = idGitHub(id);
 
-  if (typeof workflow_run !== "object" || workflow_run === null || Array.isArray(workflow_run)) {
-    throw new Error("recusado");
-  }
-
-  if (!Object.hasOwn(workflow_run, "id") || !Object.hasOwn(workflow_run, "repository_id") ||
-      !Object.hasOwn(workflow_run, "head_repository_id") || !Object.hasOwn(workflow_run, "head_branch") ||
-      !Object.hasOwn(workflow_run, "head_sha")) {
-    throw new Error("recusado");
-  }
-
-  const { id: execucaoId, repository_id, head_repository_id, head_branch, head_sha } = workflow_run as Record<string, unknown>;
+  exigirCamposGitHub(workflow_run, ["id", "repository_id", "head_repository_id", "head_branch", "head_sha"]);
+  const { id: execucaoId, repository_id, head_repository_id, head_branch, head_sha } = workflow_run;
 
   const execucao = idGitHub(execucaoId);
   const repo = idGitHub(repository_id);
