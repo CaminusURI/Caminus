@@ -1,6 +1,19 @@
 import { campos, identificador } from "./campos.ts";
 
 const acoes = ["criar", "alterar", "remover"] as const;
+type ContextoAtivo = {
+  instalacao: string;
+  ativa: true;
+  permissoes: Partial<Record<typeof acoes[number], boolean>>;
+};
+
+/** Exige delegação ativa mesmo em inventários vazios e operações sem mudanças. */
+export function contextoAtivo(contexto: unknown): contexto is ContextoAtivo {
+  if (!campos(contexto, ["instalacao", "ativa", "permissoes"]) ||
+      !identificador(contexto.instalacao) || contexto.ativa !== true) return false;
+  const perms = contexto.permissoes;
+  return campos(perms, acoes, true) && Object.values(perms).every(v => typeof v === "boolean");
+}
 
 /**
  * Política de _i.rcf/operacao/integracoes.md. O executor já autenticou a origem
@@ -13,10 +26,8 @@ export function autorizar(
   entidade: unknown,
   titular: unknown
 ): boolean {
-  if (!campos(contexto, ["instalacao", "ativa", "permissoes"]) ||
-      !identificador(contexto.instalacao) || contexto.ativa !== true) return false;
+  if (!contextoAtivo(contexto)) return false;
   const perms = contexto.permissoes;
-  if (!campos(perms, acoes, true) || Object.values(perms).some(v => typeof v !== "boolean")) return false;
 
   // Validação de ação
   if (acao !== "criar" && acao !== "alterar" && acao !== "remover") {
