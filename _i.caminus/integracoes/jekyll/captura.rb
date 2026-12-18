@@ -15,7 +15,9 @@ module Caminus
           next if object_ids.key?(doc.object_id)
           object_ids[doc.object_id] = true
           raise ArgumentError unless File.file?(doc.destination(site.dest))
-          publicados << ["pagina", doc.relative_path, doc]
+          # Renomear um arquivo não cria outra entidade. Sem ID nativo estável,
+          # exigir caminus.id ou exclusão explícita do inventário (caminus: false).
+          publicados << ["pagina", nil, doc]
         end
 
         # Processa site.docs_to_write filtrando apenas objetos Jekyll::Document
@@ -32,7 +34,7 @@ module Caminus
           else
             "colecao:#{label}"
           end
-          publicados << [tipo, doc.relative_path, doc]
+          publicados << [tipo, nil, doc]
         end
 
         itens = Caminus::Jekyll.inventario(publicados, site.config.fetch("url"), site.config.fetch("baseurl", ""))
