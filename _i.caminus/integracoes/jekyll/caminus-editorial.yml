@@ -1,7 +1,7 @@
 name: Caminus editorial
 on:
   push:
-    branches: [main]
+    branches: [caminus-editorial]
 permissions:
   contents: read
 jobs:

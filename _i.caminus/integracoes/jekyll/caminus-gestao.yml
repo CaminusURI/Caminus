@@ -16,7 +16,7 @@ jobs:
     timeout-minutes: 15
     env:
       BRANCH: ${{ github.event.repository.default_branch }}
-      CAMINUS_REPOSITORIO: ${{ vars.CAMINUS_REPOSITORIO }}
+      CAMINUS_REPOSITORIO: ${{ vars.CAMINUS_REPOSITORIO || github.repository }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
@@ -26,7 +26,7 @@ jobs:
           node-version: '24'
       - id: selecao
         env:
-          GH_TOKEN: ${{ secrets.CAMINUS_LEITURA }}
+          GH_TOKEN: ${{ env.CAMINUS_REPOSITORIO == github.repository && github.token || secrets.CAMINUS_LEITURA }}
         run: |
           set -euo pipefail
           # Fixar os dois IDs na mesma resposta, antes de expô-los à próxima etapa.
@@ -37,17 +37,17 @@ jobs:
           printf '%s\n' "$ids" >> "$GITHUB_OUTPUT"
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
-          github-token: ${{ secrets.CAMINUS_LEITURA }}
+          github-token: ${{ env.CAMINUS_REPOSITORIO == github.repository && github.token || secrets.CAMINUS_LEITURA }}
           run-id: ${{ steps.selecao.outputs.execucao }}
           artifact-ids: ${{ steps.selecao.outputs.artefato }}
-          repository: ${{ vars.CAMINUS_REPOSITORIO }}
+          repository: ${{ env.CAMINUS_REPOSITORIO }}
           path: ${{ runner.temp }}/editorial
           merge-multiple: true
           skip-decompress: true
           digest-mismatch: error
       - id: aplicar
         env:
-          GH_TOKEN: ${{ secrets.CAMINUS_LEITURA }}
+          GH_TOKEN: ${{ env.CAMINUS_REPOSITORIO == github.repository && github.token || secrets.CAMINUS_LEITURA }}
           PAGES_URL: ${{ vars.CAMINUS_PAGES_URL }}
           CAMINUS_EXECUCAO: ${{ steps.selecao.outputs.execucao }}
           CAMINUS_ARTEFATO: ${{ steps.selecao.outputs.artefato }}

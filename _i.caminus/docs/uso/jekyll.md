@@ -1,19 +1,19 @@
 # Usar o Caminus com Jekyll
 
-Esta integração opcional está em validação. O ensaio no GitHub Actions usou dois ramos protegidos do mesmo repositório. O fluxo compilou o site, entregou e conferiu o lote, montou os links e gravou o estado em um destino Git temporário. O acesso entre repositórios distintos e a publicação no Pages ainda precisam de validação.
+Esta integração opcional está em validação. Os dois fluxos funcionam em ramos protegidos de um único repositório. O editorial compila o Jekyll com acesso de leitura. A gestão confere o inventário e publica os links pelo Caminus nativo.
 
 O administrador ativa uma única identidade institucional por instalação. O CMS cuida das contas e das permissões editoriais. A integração pode criar, alterar e remover apenas os próprios cadastros, sem abrir Issues. Um destino igual ao de outro cadastro não transfere sua titularidade. Consulte o [contrato de integração](../../../_i.rcf/operacao/integracoes.md).
 
-## Preparar os dois repositórios
+## Preparar dois ramos no mesmo repositório
 
-| Repositório | Exemplo | Responsabilidade |
+| Papel | Ramo | Responsabilidade |
 | --- | --- | --- |
-| Editorial | `organizacao/blog` | Compila o site em `https://example.org/blog` e entrega o inventário. |
-| Gestão | `organizacao/links` | Valida o lote, grava o estado e publica os links em `https://curto.example/`. |
+| Editorial | `caminus-editorial` | Compila o site em `https://example.org/blog` e entrega o inventário. |
+| Gestão | `main` (padrão) | Valida o lote, grava o estado e publica os links em `https://curto.example/`. |
 
 1. Conclua a [instalação do Caminus](instalacao.md) na gestão. Proteja o ramo padrão. O fluxo confiável precisa poder enviar o commit de estado e acionar o workflow nativo. Se a proteção exigir revisão de todo envio, o modelo para no push. Mantenha a proteção e defina uma via de integração aprovada antes de ativá-lo.
-2. Habilite Actions nos dois repositórios. Proteja a `main` editorial e restrinja alterações nos workflows e nas dependências a mantenedores autorizados. O código do site só deve rodar no editorial.
-3. Use o pacote opcional `caminus-jekyll-X.Y.Z.zip` da mesma versão do produto. Confira `VERSION` e `REVISION`. Extraia os arquivos em `_i.jekyll/` no editorial, sem criar uma subpasta intermediária. Os modelos YAML só ficam ativos quando copiados para `.github/workflows/` no repositório correspondente.
+2. Habilite Actions. Crie e proteja `caminus-editorial` antes do primeiro envio do site. Mantenha os arquivos do Jekyll nesse ramo e restrinja alterações nos workflows e nas dependências a mantenedores autorizados. O código do site só deve rodar no editorial.
+3. Use o pacote opcional `caminus-jekyll-X.Y.Z.zip` da mesma versão do produto. Confira `VERSION` e `REVISION`. Extraia os arquivos em `_i.jekyll/` no editorial, sem criar uma subpasta intermediária. Os modelos YAML só ficam ativos quando copiados para `.github/workflows/` no ramo correspondente.
 
 ## Configurar o editorial
 
@@ -82,7 +82,7 @@ A remoção alcança o vínculo do Caminus. O arquivo do site continua sob contr
 
 ### Entregar o inventário
 
-Copie `_i.jekyll/caminus-editorial.yml` para `.github/workflows/caminus-editorial.yml` no editorial. Envie as mudanças à `main`. O workflow de leitura executa `bundle exec ruby _i.jekyll/compilar.rb` em produção. Após o build, ele envia `caminus.json` como artefato bruto, fora de `_site`. O lote contém a versão, a operação, a revisão, o modo e os itens. Não inclua esse arquivo na publicação do site. Mantenha o processo de publicação editorial separado.
+Copie `_i.jekyll/caminus-editorial.yml` para `.github/workflows/caminus-editorial.yml` no editorial. Envie as mudanças a `caminus-editorial`. O workflow de leitura executa `bundle exec ruby _i.jekyll/compilar.rb` em produção. Após o build, ele envia `caminus.json` como artefato bruto, fora de `_site`. O lote contém a versão, a operação, a revisão, o modo e os itens. Não inclua esse arquivo na publicação do site. Mantenha o processo de publicação editorial separado.
 
 ## Ativar a gestão
 
@@ -105,26 +105,26 @@ Crie e versione `_i.actions/institucional.json` na gestão. Substitua os dois n�
   },
   "repo": "123456789",
   "workflow": "987654321",
-  "ref": "refs/heads/main",
+  "ref": "refs/heads/caminus-editorial",
   "escopo": "caminus.json"
 }
 ```
 
 Com `permissoes` vazio, as três operações sobre os próprios registros ficam habilitadas. Para impedir exclusões, use `"permissoes": {"remover": false}`. As chaves `criar`, `alterar` e `remover` aceitam booleanos independentes. A política das Issues continua separada.
 
-Em **Settings → Secrets and variables → Actions** da gestão, configure estes valores.
+Em **Settings → Secrets and variables → Actions**, configure apenas `CAMINUS_PAGES_URL`. Sem `CAMINUS_REPOSITORIO`, a gestão usa o próprio repositório e o token automático do GitHub. Se já houver uma origem externa configurada, remova a variável para voltar ao modo local e confira os IDs, o ramo e a política antes da próxima sincronização.
 
 | Categoria | Nome | Valor |
 | --- | --- | --- |
-| Variável | `CAMINUS_REPOSITORIO` | `organizacao/blog`, a origem editorial |
+| Variável | `CAMINUS_REPOSITORIO` | Apenas para uma origem externa já configurada, no formato `dono/repositorio` |
 | Variável | `CAMINUS_PAGES_URL` | `https://curto.example/`, a base do encurtador, incluindo o prefixo do Pages se houver |
-| Segredo | `CAMINUS_LEITURA` | Token restrito ao editorial com leitura de Actions e Contents |
+| Segredo | `CAMINUS_LEITURA` | Apenas para origem externa. Token restrito ao editorial com leitura de Actions e Contents |
 
 Nunca grave o token no JSON ou no repositório. Copie o modelo `caminus-gestao.yml` do ZIP opcional para `.github/workflows/caminus-gestao.yml` na gestão. Confira que o fluxo tem as permissões de escrita em Contents e Actions no repositório de gestão.
 
 ### Conferir a primeira execução
 
-1. Confira se a revisão atual da `main` editorial concluiu o build com sucesso. Na gestão, abra **Actions → Caminus gestão → Run workflow** no ramo padrão protegido. O disparo manual usa `workflow_dispatch`. O agendamento solicita uma execução no minuto 17 de cada hora, em UTC.
+1. Confira se a revisão atual de `caminus-editorial` concluiu o build com sucesso. Na gestão, abra **Actions → Caminus gestão → Run workflow** no ramo padrão protegido. O disparo manual usa `workflow_dispatch`. O agendamento solicita uma execução no minuto 17 de cada hora, em UTC.
 2. `selecionar-github` identifica uma execução de push e um artefato da revisão protegida. O fluxo baixa o arquivo e `lote-github` valida a origem e o conteúdo. O modelo limita cada ID de execução e artefato a 15 dígitos.
 3. A gestão monta um estágio, revalida o lote e exige o resultado `repetido`. Só envia o commit se houver mudança em `_i.estado/operacoes.json`. Uma execução repetida preserva os códigos e o contador.
 4. Após o envio ou em disparo manual bem-sucedido, o fluxo aciona `caminus.yml` **na gestão**. Acompanhe essa execução separadamente até o término da publicação. Abra a rota curta e confira o destino. Um commit aceito ainda pode aguardar publicação.
@@ -132,8 +132,8 @@ Nunca grave o token no JSON ou no repositório. Copie o modelo `caminus-gestao.y
 ### Diagnóstico e manutenção
 
 - **Build editorial interrompido.** Confira os IDs de todas as saídas HTML, inclusive as geradas por plugins, o lockfile e a existência do artefato. Corrija a origem e faça um novo build.
-- **Seleção recusada.** Confira a proteção dos ramos, os IDs, o segredo, a revisão atual, a validade do artefato e a existência de uma única execução elegível. Um JSON avulso não prova a origem.
+- **Seleção recusada.** Confira a proteção dos ramos, os IDs, as permissões do token, a revisão atual, a validade do artefato e a existência de uma única execução elegível. Um JSON avulso não prova a origem.
 - **Conflito ou push recusado.** Verifique a titularidade, as rotas, as permissões e se houve outro commit. Resolva a divergência e execute a gestão novamente sobre a ponta atual. Não force o envio.
 - **Falha de publicação após o commit.** Reexecute a publicação nativa `caminus.yml` na gestão e confira o link. Preserve o diário e a última publicação íntegra.
-- **Desativação.** Desabilite o workflow de gestão, grave `"ativa": false` dentro de `contexto` e revogue o segredo de leitura. A política inativa recusa novas operações. Os links já publicados permanecem.
+- **Desativação.** Desabilite o workflow de gestão, grave `"ativa": false` dentro de `contexto` e revogue o segredo de leitura se houver. A política inativa recusa novas operações. Os links já publicados permanecem.
 - **Atualização.** Preserve a política, a identidade e o estado com seu histórico. Atualize o produto, todos os módulos Ruby e os dois modelos a partir da mesma versão. Confira os IDs e o vínculo antes de reativar. Teste um cadastro existente e uma nova publicação.
