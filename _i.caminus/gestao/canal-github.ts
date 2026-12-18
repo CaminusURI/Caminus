@@ -2,42 +2,27 @@ import { aplicarGitHub } from "./aplicar-github.ts";
 import { validarPolitica } from "./origem.ts";
 import { identificador } from "../nucleo/campos.ts";
 import { respostaErro } from "./resposta.ts";
-import { lstat, readFile } from "node:fs/promises";
+import { delegar, lerConfiguracao, lerGestao } from "./permissoes.ts";
 import { clienteGitHub } from "./consultar-github.ts";
 import { selecionarGitHub } from "./selecionar-github.ts";
 
-export async function lerPolitica(): Promise<unknown> {
-  const statDir = await lstat("_i.actions");
-  if (!statDir.isDirectory()) {
-    throw new Error("recusado");
+/** Seleção administrativa. Nenhum identificador do lote escolhe a própria origem. */
+export async function lerPolitica(instalacao?: string) {
+  const dados = await lerConfiguracao('institucional');
+  const origens = (Array.isArray(dados) ? dados : [dados])
+    .filter(p => p?.contexto?.ativa !== false).map(validarPolitica);
+  const ids = new Set(), fontes = new Set();
+  for (const p of origens) {
+    const chave = JSON.stringify([p.repo, p.workflow, p.ref, p.escopo]);
+    if (ids.has(p.contexto.instalacao) || fontes.has(chave)) throw Error('Origem ambígua.');
+    ids.add(p.contexto.instalacao);
+    fontes.add(chave);
   }
-
-  const statFile = await lstat("_i.actions/institucional.json");
-  if (!statFile.isFile()) {
-    throw new Error("recusado");
-  }
-
-  const buffer = await readFile("_i.actions/institucional.json");
-  let texto: string;
-  try {
-    texto = new TextDecoder("utf-8", { fatal: true }).decode(buffer);
-  } catch {
-    throw new Error("recusado");
-  }
-
-  const politica = validarPolitica(JSON.parse(texto));
-  // O esquema fechado só tem três objetos. Cada ':' fora de strings
-  // representa uma chave, inclusive as que JSON.parse sobrescreveu.
-  let restantes = Object.keys(politica).length + Object.keys(politica.contexto).length +
-    Object.keys(politica.contexto.permissoes).length;
-  let emString = false;
-  for (let i = 0; i < texto.length; i++) {
-    if (emString && texto[i] === "\\") i++;
-    else if (texto[i] === '"') emString = !emString;
-    else if (!emString && texto[i] === ":") restantes--;
-  }
-  if (restantes !== 0) throw new Error("recusado");
-  return politica;
+  const selecionada = instalacao ? origens.find(p => p.contexto.instalacao === instalacao)
+    : !Array.isArray(dados) ? origens[0] : undefined;
+  if (!selecionada) throw Error('Origem ausente ou ambígua.');
+  delegar(await lerGestao(), selecionada.contexto);
+  return selecionada;
 }
 
 /** Seleciona o candidato para download. A gravação exige nova prova de origem. */
@@ -46,7 +31,7 @@ export async function selecionarCanalGitHub(ambiente: NodeJS.ProcessEnv) {
     const { CAMINUS_REPOSITORIO, GH_TOKEN } = ambiente;
     if (!CAMINUS_REPOSITORIO || !GH_TOKEN) throw new Error("recusado");
     const consultar = clienteGitHub(CAMINUS_REPOSITORIO, GH_TOKEN);
-    return await selecionarGitHub(await lerPolitica(), consultar);
+    return await selecionarGitHub(await lerPolitica(ambiente.CAMINUS_INSTALACAO), consultar);
   } catch {
     throw new Error("Falha ao selecionar o lote editorial.");
   }
@@ -61,6 +46,7 @@ export async function canalGitHub(
     PAGES_URL,
     CAMINUS_REPOSITORIO,
     CAMINUS_EXECUCAO,
+    CAMINUS_INSTALACAO,
     CAMINUS_ARTEFATO,
     GH_TOKEN,
   } = ambiente;
@@ -94,7 +80,7 @@ export async function canalGitHub(
       CAMINUS_EXECUCAO,
       CAMINUS_ARTEFATO,
       GH_TOKEN,
-      lerPolitica
+      () => lerPolitica(CAMINUS_INSTALACAO)
     );
 
   } catch {

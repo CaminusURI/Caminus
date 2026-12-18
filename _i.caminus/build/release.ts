@@ -15,9 +15,11 @@ const entrega: {
   aceitas: string[];
   emValidacao: string | null;
   aceiteFinal: boolean;
+  patchSeguranca: boolean;
 } = {
-  anterior: '0.2.0',
-  publicadas: [],
+  anterior: '0.2.1',
+  publicadas: ['jekyll'],
+  patchSeguranca: true,
   aceitas: ['jekyll'],
   emValidacao: null,
   aceiteFinal: false,
@@ -40,7 +42,7 @@ if (acao === 'publicar' && entrega.emValidacao !== null) {
   throw Error('Integração em validação. A publicação exige o aceite registrado na revisão.');
 }
 const selecao = entrega.emValidacao === null ? entrega.aceitas : [...entrega.aceitas, entrega.emValidacao];
-const modos = planejarComplementos(entrega.anterior, versao, entrega.publicadas, selecao, entrega.aceiteFinal);
+const modos = planejarComplementos(entrega.anterior, versao, entrega.publicadas, selecao, entrega.aceiteFinal, entrega.patchSeguranca);
 const revisao = ler('git',['rev-parse','HEAD']);
 if (ler('git',['status','--porcelain'])) throw Error('Há alterações no checkout. Use a revisão exata do produto.');
 const saida = resolve(destino);
@@ -68,7 +70,7 @@ function conferirOrigem() {
       atual.publicadas.some(id => !entrega.publicadas.includes(id))) {
     throw Error('A versão ou os pacotes da base publicada divergiram. Revise o plano de entrega.');
   }
-  planejarComplementos(atual.versao, versao, atual.publicadas, entrega.aceitas, entrega.aceiteFinal);
+  planejarComplementos(atual.versao, versao, atual.publicadas, entrega.aceitas, entrega.aceiteFinal, entrega.patchSeguranca);
 }
 
 function hash(pasta: string, nome: string) {
@@ -124,6 +126,8 @@ try {
       throw Error('O arquivo difere da revisão canônica: ' + nome);
     const notas = join(trabalho,'notas.md');
     writeFileSync(notas,['Caminus ' + tag,'','Revisão Git: ' + revisao,'Base: v' + entrega.anterior,
+      ...(entrega.patchSeguranca ? ['#4 · FT-006 e FT-007 — Permissões por canal, operação e instalação.',
+        'Por padrão, só a gestão manual está ativa. Ao atualizar, migre _i.actions/politica.json e autorize explicitamente as operações necessárias. Consulte o guia de instalação antes de reativar a gestão.', ''] : []),
       'Integrações: ' + entrega.aceitas.join(', '),'','SHA-256','','~~~',
       ...nomes.map(n=>hash(referencia,n)+'  '+n),'~~~',''].join('\n'));
     conferirOrigem();

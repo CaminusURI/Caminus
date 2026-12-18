@@ -1,3 +1,4 @@
+import { exigirIssue, type Politica, type Acesso } from './permissoes.ts';
 import { createHash } from 'node:crypto';
 import perfil from '../config/caminus.json' with { type: 'json' };
 import { alocar } from '../nucleo/alocacao.ts';
@@ -79,7 +80,7 @@ type Diario = Awaited<ReturnType<typeof reconstituir>>;
 
 export interface Contexto {
   repo: string; issue: string; numero: number; titular: string; ator: string; mantenedor: boolean;
-  revisao: string; allowDestinationChanges: boolean; allowRemovals: boolean; ocupados: string[];
+  revisao: string; politica: Politica; acesso: Acesso; ocupados: string[];
   manuais: Array<[string, string]>; base: string;
 }
 
@@ -263,6 +264,7 @@ export async function aplicarIssue(estado: Estado | EstadoIntegrado, pedido: Ped
 
 function processarPedido<T extends Estado | EstadoIntegrado>(estado: T, pedido: Pedido, c: Contexto, vinculos: Diario['vinculos']): T {
   identidade(c);
+  exigirIssue(c.politica, pedido.tipo, c.ator, c.acesso);
   if (estado.operacoes.some(op => op.repo.toLowerCase() !== c.repo.toLowerCase())) recusar('O histórico pertence a outro repositório.');
   const antiga = estado.operacoes.find(op => op.issue === c.issue);
   const hash = gerarHashPedido(pedido, antiga?.pedidoHash);
@@ -292,7 +294,6 @@ function processarPedido<T extends Estado | EstadoIntegrado>(estado: T, pedido: 
     const registro = novo.registros.find(r => 'codigo' in alvo ? r.codigo === alvo.codigo : r.destino === alvo.atual);
     if (!registro) return recusar('Código ou destino atual não encontrado.');
     codigo = registro.codigo;
-    if ((pedido.tipo === 'remover' ? c.allowRemovals : c.allowDestinationChanges) !== true) recusar('Operação desabilitada na política.');
     if (c.ator !== registro.titular && c.mantenedor !== true) recusar('Esta operação exige titularidade ou permissão de escrita.');
     const anterior = novo.operacoes.findLast(op => op.codigo === codigo)!;
     if (Date.parse(c.revisao) <= Date.parse(anterior.aceitaEm)) recusar('O registro mudou. Confirme o pedido em uma revisão posterior.');

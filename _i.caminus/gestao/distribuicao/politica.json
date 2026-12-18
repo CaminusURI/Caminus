@@ -1,1 +1,17 @@
-{"allowDestinationChanges":false,"allowRemovals":false}
+{
+  "issues": {
+    "ativa": false,
+    "criar": "nenhum",
+    "alterar": "nenhum",
+    "remover": "nenhum"
+  },
+  "integracoes": {
+    "ativa": false,
+    "permissoes": {
+      "criar": false,
+      "alterar": false,
+      "remover": false
+    },
+    "instalacoes": {}
+  }
+}

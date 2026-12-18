@@ -115,7 +115,8 @@ export async function reconstituir(eventos: unknown, limite: string): Promise<Es
     let resultado: ReturnType<typeof projetar>;
     try {
       resultado = projetar(
-        { instalacao: evento.instalacao, ativa: true, permissoes: {} },
+        // Reproduz somente eventos já aceitos, sem autorizar novas gravações.
+        { instalacao: evento.instalacao, ativa: true, permissoes: { criar:true, alterar:true, remover:true } },
         loteNormalizado, vinculos, evento.inicio, evento.lacunas
       );
     } catch {

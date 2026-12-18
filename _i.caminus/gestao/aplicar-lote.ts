@@ -1,3 +1,4 @@
+import { delegar, lerGestao } from "./permissoes.ts";
 import { isDeepStrictEqual } from "node:util";
 import { basePages, carregarEstado, inventariar } from "./instalacao.ts";
 import { contextoAtivo } from "../nucleo/autoridade.ts";
@@ -17,11 +18,16 @@ export async function aplicarLote(
 ) {
   let bytesFixos: Uint8Array;
   let href: string;
-  let prova: { contexto: unknown; revisao: string };
+  async function autorizar(copia: Uint8Array) {
+    const origem = structuredClone(await confirmar(copia));
+    const politica = await lerGestao();
+    return { ...origem, politicaCentral: politica, contexto: delegar(politica, origem.contexto) };
+  }
+  let prova: Awaited<ReturnType<typeof autorizar>>;
   try {
     href = basePages(base).href;
     bytesFixos = new Uint8Array(bytes);
-    prova = structuredClone(await confirmar(bytesFixos.slice()));
+    prova = await autorizar(bytesFixos.slice());
     if (!contextoAtivo(prova.contexto) || !identificador(prova.revisao)) {
       return respostaErro(null, "recusado", "origem");
     }
@@ -88,7 +94,7 @@ export async function aplicarLote(
       estado,
       r.estado,
       async () => {
-        const novaProva = await confirmar(bytesFixos.slice());
+        const novaProva = await autorizar(bytesFixos.slice());
         if (!isDeepStrictEqual(novaProva, prova)) {
           return false;
         }

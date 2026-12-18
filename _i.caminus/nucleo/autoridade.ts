@@ -34,7 +34,7 @@ export function autorizar(
     return false;
   }
 
-  if (Object.hasOwn(perms, acao) && perms[acao] !== true) return false;
+  if (!Object.hasOwn(perms, acao) || perms[acao] !== true) return false;
   if (!campos(entidade, ["tipo", "id"]) || !identificador(entidade.tipo) || !identificador(entidade.id)) return false;
 
   // Validação de titular

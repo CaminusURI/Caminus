@@ -9,9 +9,11 @@ export function planejarComplementos(
   versao: string,
   publicadas: readonly string[],
   aceitas: readonly string[],
-  aceiteFinal: boolean
+  aceiteFinal: boolean,
+  patchSeguranca = false
 ): string[] {
   // Validação de aceiteFinal
+  if (typeof patchSeguranca !== 'boolean' || (patchSeguranca && aceiteFinal)) throw Error('Patch de segurança incompatível com aceite final.');
   if (typeof aceiteFinal !== 'boolean') {
     throw Error('aceiteFinal deve ser booleano.');
   }
@@ -78,9 +80,10 @@ export function planejarComplementos(
     if (versao !== esperada) {
       throw Error(`Para aceiteFinal=false, versão deve ser ${esperada}, recebida ${versao}.`);
     }
-    // Exatamente uma nova integração
+    // O patch de segurança não altera o conjunto de integrações aceitas.
     const novas = aceitasSet.size - publicadasSet.size;
-    if (novas !== 1) {
+    if (patchSeguranca && novas !== 0) throw Error('Patch de segurança exige o mesmo conjunto de integrações.');
+    if (!patchSeguranca && novas !== 1) {
       throw Error(`O incremento exige uma nova integração. Encontradas ${novas}.`);
     }
   } else {

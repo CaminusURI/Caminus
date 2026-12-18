@@ -6,6 +6,7 @@ import { setTimeout as esperar } from 'node:timers/promises';
 import perfil from '../config/caminus.json' with { type:'json' };
 import { arquivoDoCodigoBanco, perfisDePublicacao } from '../produto/src/rotas.ts';
 import { projetarDados } from './publicacao.ts';
+import { exigirIssue, lerGestao } from './permissoes.ts';
 import { aplicarIssue, interpretarPedido } from './operacoes.ts';
 import { basePages, carregarEstado, inventariar, montar } from './instalacao.ts';
 import { gravarEstado } from './gravar.ts';
@@ -17,12 +18,13 @@ function env(nome: string) {
   if (!valor) throw Error('Variável obrigatória ausente: ' + nome);
   return valor;
 }
-async function api(caminho: string) {
+async function api(caminho: string, verificarVinculo = false) {
   const resposta = await fetch('https://api.github.com/repos/' + env('GITHUB_REPOSITORY') + caminho, {
     headers:{Authorization:'Bearer ' + env('GH_TOKEN'), Accept:'application/vnd.github+json'}, redirect:'error',
     signal:AbortSignal.timeout(15000)
   });
   if (!resposta.ok) throw Error('Consulta autenticada ao GitHub falhou (HTTP ' + resposta.status + ').');
+  if (verificarVinculo) return resposta.status === 204;
   return resposta.json();
 }
 function id(valor: unknown) {
@@ -47,14 +49,7 @@ async function solicitar(gravar:boolean) {
   }
   const atual = await conferirIssue();
   const titulo = atual.title, corpo = atual.body ?? '';
-  const textoPolitica = await readFile('_i.actions/politica.json','utf8');
-  const politica = JSON.parse(textoPolitica);
-  // Neste objeto plano de dois booleanos, cada ":" é um campo, inclusive os repetidos que JSON.parse sobrescreve.
-  if (!politica || typeof politica !== 'object' || Array.isArray(politica) ||
-      textoPolitica.split(':').length !== 3 || Object.keys(politica).length !== 2 ||
-      !Object.hasOwn(politica,'allowRemovals') || !Object.hasOwn(politica,'allowDestinationChanges') ||
-      typeof politica.allowRemovals !== 'boolean' || typeof politica.allowDestinationChanges !== 'boolean')
-    throw Error('A política deve conter somente allowRemovals e allowDestinationChanges, ambos booleanos e sem repetição.');
+  const politica = await lerGestao();
   const estado = await carregarEstado(true);
   const anterior = estado.operacoes.find(op=>op.issue === id(atual.id));
   // Comentários automáticos também avançam updated_at. A reexecução de operação já aceita apenas acompanha a publicação.
@@ -63,28 +58,47 @@ async function solicitar(gravar:boolean) {
   const pedido = interpretarPedido(titulo, corpo.replace('<!-- Escreva um único pedido abaixo. Exemplo: Criar <https://example.org/guia> -->','').trim());
   const alvo = pedido.tipo === 'criar' ? undefined : pedido.seletor;
   const registro = alvo && estado.registros.find(r=>'codigo' in alvo ? r.codigo === alvo.codigo : r.destino === alvo.atual);
-  const verificarAcesso = !anterior && registro && registro.titular !== ator;
-  async function temAcesso() {
-    if (!verificarAcesso) return false;
-    const acesso = await api('/collaborators/' + encodeURIComponent(e.sender.login) + '/permission');
-    return Boolean(acesso?.user && id(acesso.user.id) === ator && (acesso.user.permissions?.push === true ||
-      ['admin','write'].includes(acesso.permission)));
+  async function verificarAcesso() {
+    const nivel = politica.issues[pedido.tipo];
+    const login = e.sender.login;
+    if (!politica.issues.ativa || nivel === 'nenhum' || e.sender.type !== 'User' ||
+        typeof login !== 'string' || !/^[a-zA-Z0-9-]+$/.test(login))
+      throw Error('Operação desabilitada ou conta não autorizada.');
+    const caminho = '/collaborators/' + encodeURIComponent(login);
+    let proprietario = false, colaborador = false, mantenedor = false;
+    if (nivel === 'proprietario') {
+      const repo = await api('');
+      proprietario = id(repo.id) === id(e.repository.id) &&
+        repo.owner.type === 'User' && id(repo.owner.id) === ator;
+    }
+    // A leitura pública não comprova vínculo. Vincule a consulta pelo login
+    // ao ID do evento e confirme a associação separadamente da escrita.
+    if (nivel === 'colaborador' || (!anterior && registro && registro.titular !== ator)) {
+      const permissao = await api(caminho + '/permission');
+      if (id(permissao.user.id) !== ator) throw Error('Identidade do colaborador divergente.');
+      colaborador = await api(caminho, true);
+      mantenedor = colaborador && (permissao.user.permissions?.push === true ||
+        ['admin','write'].includes(permissao.permission));
+    }
+    const acesso = { ator, autenticado:true, colaborador, proprietario };
+    exigirIssue(politica, pedido.tipo, ator, acesso);
+    return { acesso, mantenedor };
   }
-  const mantenedor = await temAcesso();
+  const prova = await verificarAcesso();
   const base = basePages(env('PAGES_URL')).href;
   const inventario = await inventariar();
   const {ocupados,manuais} = inventario;
   const novo = await aplicarIssue(estado,pedido,{repo:e.repository.full_name,issue:id(atual.id),numero:atual.number,
-    titular:id(atual.user.id),ator,mantenedor,revisao:e.issue.updated_at,
-    allowRemovals:politica.allowRemovals,allowDestinationChanges:politica.allowDestinationChanges,
+    titular:id(atual.user.id),ator,...prova,revisao:e.issue.updated_at,
+    politica,
     ocupados,manuais,base});
   const op = novo.operacoes.find(o=>o.issue === id(atual.id));
   if (!op) throw Error('Operação ausente após a validação do pedido.');
   if (gravar && !anterior) {
     await gravarEstado(estado,novo,async () => {
       const revista = await conferirIssue();
-      return revista.updated_at === e.issue.updated_at && await temAcesso() === mantenedor &&
-        await readFile('_i.actions/politica.json','utf8') === textoPolitica &&
+      return revista.updated_at === e.issue.updated_at && isDeepStrictEqual(await verificarAcesso(), prova) &&
+        isDeepStrictEqual(await lerGestao(), politica) &&
         isDeepStrictEqual(await inventariar(),inventario);
     });
   }
