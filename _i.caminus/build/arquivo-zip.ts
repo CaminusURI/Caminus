@@ -1,7 +1,9 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
-import { join } from 'node:path';
+import { createRequire, isBuiltin } from 'node:module';
+import { join, posix } from 'node:path';
+import { pacoteEleventy } from './pacote-eleventy.ts';
+import type { PluginBuild } from '../prototipos/interfaces/node_modules/esbuild/lib/main.js';
 
 const dependencias = createRequire(new URL('../produto/package.json', import.meta.url));
 const { zipSync, unzipSync } = dependencias('fflate');
@@ -9,6 +11,44 @@ const git = (...args: string[]): Buffer => execFileSync('git', args);
 
 function validarVersao(versao: string): void {
   if (!/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.test(versao)) throw Error('Versão inválida.');
+}
+
+function lerArquivo(revisao: string, caminho: string): Buffer {
+  const tree = git('ls-tree', '-z', revisao, '--', caminho).toString();
+  const entrada = /^100644 blob ([0-9a-f]{40})\t([^\0]+)\0$/.exec(tree);
+  if (entrada?.[2] !== caminho) throw Error('Entrada Git ausente ou inválida para ' + caminho);
+  return git('cat-file', 'blob', entrada[1]);
+}
+
+// O compilador só enxerga os blobs da revisão escolhida, mesmo com um checkout diferente.
+async function compilarEleventy(fontes: Map<string, Buffer>): Promise<Buffer> {
+  const compilador = createRequire(new URL('../prototipos/interfaces/package.json', import.meta.url));
+  const entrada = '_i.caminus/integracoes/compilar-eleventy.ts';
+  const lidas = new Set<string>();
+  const { outputFiles } = await compilador('esbuild').build({
+    entryPoints: [entrada], bundle: true, platform: 'node', format: 'esm', target: 'node24',
+    write: false, tsconfigRaw: {}, logLevel: 'silent',
+    plugins: [{
+      name: 'fontes-git',
+      setup(build: PluginBuild) {
+        build.onResolve({ filter: /.*/ }, ({ path, importer, kind }) => {
+          if (path.startsWith('node:') && isBuiltin(path)) return { path, external: true };
+          if (kind !== 'entry-point' && !/^\.\.?\//.test(path)) throw Error('Import externo: ' + path);
+          const nome = posix.join(posix.dirname(importer), path);
+          if (!fontes.has(nome)) throw Error('Fonte fora do pacote: ' + nome);
+          return { path: nome, namespace: 'git' };
+        });
+        build.onLoad({ filter: /.*/, namespace: 'git' }, ({ path }) => {
+          const contents = fontes.get(path);
+          if (!contents) throw Error('Fonte ausente: ' + path);
+          lidas.add(path);
+          return { contents, loader: 'ts' };
+        });
+      },
+    }],
+  });
+  if (outputFiles.length !== 1 || lidas.size !== fontes.size) throw Error('Grafo de fontes divergente.');
+  return Buffer.from(outputFiles[0].contents);
 }
 
 function jekyll(versao: string, revisao: string): Map<string, Buffer> {
@@ -21,13 +61,7 @@ function jekyll(versao: string, revisao: string): Map<string, Buffer> {
 
   for (const nome of nomes) {
     const caminho = nome === 'LICENSE.md' ? nome : '_i.caminus/integracoes/jekyll/' + nome;
-    const tree = git('ls-tree', '-z', revisao, '--', caminho).toString();
-    if (!tree) throw Error('Arquivo ausente: ' + caminho);
-    const entrada = /^100644 blob [0-9a-f]{40}\t([^\0]+)\0$/.exec(tree);
-    if (entrada?.[1] !== caminho) {
-      throw Error('Entrada Git inválida para ' + caminho);
-    }
-    arquivos.set(nome, git('show', revisao + ':' + caminho));
+    arquivos.set(nome, lerArquivo(revisao, caminho));
   }
 
   arquivos.set('VERSION', Buffer.from(versao + '\n'));
@@ -56,6 +90,9 @@ if (modo === 'docs' && args.length === 2) {
   arquivos = documentos(args[0], args[1]);
 } else if (modo === 'jekyll' && args.length === 2) {
   arquivos = jekyll(args[0], args[1]);
+} else if (modo === 'eleventy' && args.length === 2) {
+  const [versao, revisao] = args;
+  arquivos = await pacoteEleventy(versao, revisao, nome => lerArquivo(revisao, nome), compilarEleventy);
 } else if (modo === 'produto' && args.length >= 2) {
   const [estagio, ...nomes] = args;
   arquivos = new Map(nomes.map(nome => [nome, readFileSync(join(estagio, nome))]));

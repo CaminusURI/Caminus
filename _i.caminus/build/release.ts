@@ -21,7 +21,7 @@ function executar(comando: string, args: string[], cwd: string) {
 const revisao = ler('git',['rev-parse','HEAD']);
 if (ler('git',['status','--porcelain'])) throw Error('Há alterações no checkout. Use a revisão exata do produto.');
 const saida = resolve(destino);
-const complementos = ['docs', 'jekyll'].map(modo => ({
+const complementos = ['docs', 'jekyll', 'eleventy'].map(modo => ({
   modo, nome: 'caminus-' + modo + '-' + versao + '.zip',
 }));
 const produto = 'caminus-' + versao + '.zip';
