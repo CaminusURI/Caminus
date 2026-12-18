@@ -1,0 +1,33 @@
+name: Caminus editorial
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  editorial:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      JEKYLL_ENV: production
+      BUNDLE_FROZEN: 'true'
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973
+        with:
+          ruby-version: '3.4'
+      - run: |
+          set -euo pipefail
+          mkdir -m 700 "$CAMINUS_DIRETORIO"
+          bundle install
+          bundle exec ruby _i.jekyll/compilar.rb
+          test -s "$CAMINUS_DIRETORIO/caminus.json"
+        env:
+          CAMINUS_DIRETORIO: ${{ runner.temp }}/caminus
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          path: ${{ runner.temp }}/caminus/caminus.json
+          archive: false
+          if-no-files-found: error
