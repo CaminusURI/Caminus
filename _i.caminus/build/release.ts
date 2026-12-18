@@ -1,9 +1,27 @@
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, mkdtempSync, readFileSync, mkdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readdirSync, readFileSync, mkdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { planejarComplementos } from './plano-release.ts';
+import { lerReleaseAnterior } from './release-anterior.ts';
+
+// Atualizar no Git após as provas de conformidade. Só o ensaio local pode
+// incluir uma plataforma ainda em validação. O aceite final inclui as Issues.
+const entrega: {
+  anterior: string;
+  publicadas: string[];
+  aceitas: string[];
+  emValidacao: string | null;
+  aceiteFinal: boolean;
+} = {
+  anterior: '0.2.0',
+  publicadas: [],
+  aceitas: [],
+  emValidacao: 'jekyll',
+  aceiteFinal: false,
+};
 
 const raiz = fileURLToPath(new URL('../../', import.meta.url));
 const repo = 'CaminusURI/Caminus';
@@ -18,14 +36,41 @@ function ler(comando: string, args: string[], cwd = raiz) {
 function executar(comando: string, args: string[], cwd: string) {
   execFileSync(comando, args, { cwd, stdio:'inherit', windowsHide:true });
 }
+if (acao === 'publicar' && entrega.emValidacao !== null) {
+  throw Error('Integração em validação. A publicação exige o aceite registrado na revisão.');
+}
+const selecao = entrega.emValidacao === null ? entrega.aceitas : [...entrega.aceitas, entrega.emValidacao];
+const modos = planejarComplementos(entrega.anterior, versao, entrega.publicadas, selecao, entrega.aceiteFinal);
 const revisao = ler('git',['rev-parse','HEAD']);
 if (ler('git',['status','--porcelain'])) throw Error('Há alterações no checkout. Use a revisão exata do produto.');
 const saida = resolve(destino);
-const complementos = ['docs', 'jekyll', 'eleventy'].map(modo => ({
+const complementos = modos.map(modo => ({
   modo, nome: 'caminus-' + modo + '-' + versao + '.zip',
 }));
 const produto = 'caminus-' + versao + '.zip';
 const nomes = [produto, ...complementos.map(item => item.nome)];
+
+/** Recusa arquivos estranhos, ausências e links antes de entregar o conjunto. */
+function conferirPasta(pasta: string) {
+  const itens = readdirSync(pasta, { withFileTypes: true });
+  if (itens.length !== nomes.length || itens.some(item => !item.isFile() || !nomes.includes(item.name))) {
+    throw Error('A pasta deve conter exclusivamente os ZIPs da entrega.');
+  }
+}
+
+/** Confere a base e a seleção contra o upstream antes de cada efeito público. */
+function conferirOrigem() {
+  if (ler('gh',['api','repos/'+repo+'/commits/main','--jq','.sha']) !== revisao) {
+    throw Error('A revisão local precisa coincidir com main no upstream.');
+  }
+  const atual = lerReleaseAnterior(JSON.parse(ler('gh',['api','repos/'+repo+'/releases/latest'])));
+  if (atual.versao !== entrega.anterior || atual.publicadas.length !== entrega.publicadas.length ||
+      atual.publicadas.some(id => !entrega.publicadas.includes(id))) {
+    throw Error('A versão ou os pacotes da base publicada divergiram. Revise o plano de entrega.');
+  }
+  planejarComplementos(atual.versao, versao, atual.publicadas, entrega.aceitas, entrega.aceiteFinal);
+}
+
 function hash(pasta: string, nome: string) {
   return createHash('sha256').update(readFileSync(join(pasta,nome))).digest('hex');
 }
@@ -53,37 +98,46 @@ try {
     const estagio = mkdtempSync(join(dirname(saida),'.' + basename(saida) + '-'));
     try {
       preparar(estagio,trabalho);
+      conferirPasta(estagio);
       renameSync(estagio,saida);
     } finally { rmSync(estagio,{recursive:true,force:true}); }
   } else {
     const gh = (args: string[]) => ler('gh', [...args, '--repo', repo]);
-    if (ler('gh',['api','repos/'+repo+'/commits/main','--jq','.sha']) !== revisao)
-      throw Error('A revisão local precisa coincidir com main no upstream.');
+    conferirPasta(saida);
+    conferirOrigem();
     const distribuicoes: unknown = JSON.parse(gh(['release','list','--limit','1000','--json','tagName,isLatest,isDraft']));
     if (!Array.isArray(distribuicoes) || distribuicoes.some(r => typeof r?.tagName !== 'string' ||
         !r.tagName || typeof r.isLatest !== 'boolean' || typeof r.isDraft !== 'boolean'))
       throw Error('Resposta inválida ao consultar as versões publicadas.');
     const tag = 'v' + versao;
-    if (distribuicoes.some(r => r.tagName === tag) ||
-        ler('git',['ls-remote','https://github.com/' + repo + '.git','refs/tags/' + tag]))
+    const existeTag = () => ler('git',['ls-remote','https://github.com/' + repo + '.git','refs/tags/' + tag]);
+    if (distribuicoes.some(r => r.tagName === tag) || existeTag())
       throw Error('A versão já existe. Preserve os releases e as tags anteriores.');
     const latest = distribuicoes.find(r => r.isLatest);
-    if (latest && versao.localeCompare(latest.tagName.replace(/^v/,''),'en',{numeric:true}) <= 0)
-      throw Error('A nova versão deve ser posterior à versão estável mais recente.');
+    if (!latest || latest.isDraft || latest.tagName !== 'v' + entrega.anterior)
+      throw Error('Não foi possível confirmar a versão estável de origem.');
     const referencia = join(trabalho,'referencia');
     mkdirSync(referencia);
     preparar(referencia,trabalho);
+    conferirPasta(referencia);
     for (const nome of nomes) if (hash(referencia,nome) !== hash(saida,nome))
       throw Error('O arquivo difere da revisão canônica: ' + nome);
     const notas = join(trabalho,'notas.md');
-    writeFileSync(notas,['Caminus ' + tag,'','Revisão Git: ' + revisao,'','SHA-256','','~~~',
-      ...nomes.map(n=>hash(saida,n)+'  '+n),'~~~',''].join('\n'));
-    gh(['release','create',tag,...nomes.map(n=>join(saida,n)),'--draft','--target',revisao,
+    writeFileSync(notas,['Caminus ' + tag,'','Revisão Git: ' + revisao,'Base: v' + entrega.anterior,
+      'Integrações: ' + entrega.aceitas.join(', '),'','SHA-256','','~~~',
+      ...nomes.map(n=>hash(referencia,n)+'  '+n),'~~~',''].join('\n'));
+    conferirOrigem();
+    if (existeTag()) throw Error('A tag surgiu durante a preparação. Confira o upstream.');
+    gh(['release','create',tag,...nomes.map(n=>join(referencia,n)),'--draft','--target',revisao,
       '--title','Caminus ' + tag,'--notes-file',notas]);
-    const arquivos: unknown = JSON.parse(gh(['release','view',tag,'--json','assets']))?.assets;
-    if (!Array.isArray(arquivos) || arquivos.length !== nomes.length ||
-        nomes.some(n=>!arquivos.some(a=>a?.name===n && a.digest==='sha256:'+hash(saida,n))))
-      throw Error('Falha na conferência dos assets. O release permanece em rascunho.');
+    const rascunho = JSON.parse(gh(['release','view',tag,'--json','tagName,isDraft,isPrerelease,targetCommitish,assets']));
+    const arquivos: unknown = rascunho?.assets;
+    if (rascunho?.tagName !== tag || rascunho.isDraft !== true || rascunho.isPrerelease !== false ||
+        rascunho.targetCommitish !== revisao || !Array.isArray(arquivos) || arquivos.length !== nomes.length ||
+        nomes.some(n=>!arquivos.some(a=>a?.name===n && a.digest==='sha256:'+hash(referencia,n))))
+      throw Error('Falha na conferência do rascunho ou dos assets. Verifique a versão no GitHub.');
+    conferirOrigem();
+    if (existeTag()) throw Error('A tag surgiu antes da promoção. Confira o rascunho.');
     gh(['release','edit',tag,'--draft=false','--latest']);
   }
   console.log(revisao, ...nomes.map(n=>n+' '+hash(saida,n)));
