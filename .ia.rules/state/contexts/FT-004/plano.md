@@ -4,7 +4,18 @@
 
 O mantenedor [autorizou a atuação nos repositórios canônicos](../../requests/FT-002/adendo-05.md) e [solicitou a consolidação](../../requests/FT-004/request.md). Cada alteração pertence à sua própria raiz, com identidade Git e governança verificadas. Em cada evolução aceita, fazer commit isolado e push. O atualizador oficial confirmou v0.1.21. Índice de recusas ausente. Não há TODO na raiz. O estado de partida da FT-003 é `ff1cb9e` mais o guia em revisão.
 
-Fontes do chat em UTF-8 com LF, identificadas por SHA-256 na ordem acima, `0d967a08dc3bd9757043b5c4607812ddbfd7aa45b67cff7ffcfd2ebc0c11ca44` e `dea9d0b0ff4cb4de0cc6058ec7b6f9ea7522fb9a93609f4abc94246681e634d7`. A versão vigente publicada é [v0.2.0](https://github.com/CaminusURI/Caminus/releases/tag/v0.2.0). O incremento de 0.0.1 substitui a meta anterior de v0.3.0. Revalidar a base antes de publicar v0.2.1. Preservar tags e versões anteriores.
+Fontes do chat em UTF-8 com LF, identificadas por SHA-256 na ordem acima, `0d967a08dc3bd9757043b5c4607812ddbfd7aa45b67cff7ffcfd2ebc0c11ca44` e `dea9d0b0ff4cb4de0cc6058ec7b6f9ea7522fb9a93609f4abc94246681e634d7`.
+
+## Decisão vigente de publicação de 18/12/2026
+
+O mantenedor definiu neste chat o [adendo 04](../../requests/FT-004/adendo-04.md), SHA-256 UTF-8 LF `c3102c88a0a086cd0dbe520fbd89da26122c7ef0aa1e03e9c05461dc6aa94b96`. Índice de recusas ausente. A decisão substitui a meta de entrega única registrada no histórico. A FT-004 rege o [contrato de publicação](../../../../_i.rcf/operacao/publicacao.md), a FT-005 reúne as provas por plataforma e as FTs 001 a 003 mantêm as provas nativas, documentais e dos consumidores.
+
+1. Concluir primeiro o ciclo Jekyll, inclusive gestão entre repositórios e Pages. O GitHub confirmou [v0.2.0](https://github.com/CaminusURI/Caminus/releases/tag/v0.2.0) como estável. A primeira candidata é v0.2.1. Revalidar release e tags em cada entrega.
+2. Para cada nova integração funcional, testada e documentada, publicar um release próprio com incremento de 0.0.1. Contabilizar uma vez cada integração. Separar o aceite da plataforma dos commits, ensaios e etapas intermediárias. Substituir em release.ts a lista fixa de Jekyll e Eleventy pela seleção comprovada das integrações aceitas. Preservar as anteriores e os dois ZIPs obrigatórios.
+3. Em cada versão, publicar e conferir site e portal com a documentação do release. Registrar revisão, digests e evidência nos destinos. Se a atualização do site ou portal falhar, retomar a mesma versão. Preservar os dados da demo e a validação da sua atualização.
+4. Após o último incremento, comprovar o atendimento funcional e os testes de todas as Issues e integrações. Publicar v0.3.0 como versão final, com nova conferência dos pacotes, documentação, site, portal e demo.
+
+O job ativo `b67595ab-32ba-48d5-a028-2e0b17fa6942` permanece restrito a inventario-rotas.ts. A captura desta decisão e o RCF de publicação não alteram seu alvo, fontes, fixtures ou comando. Conferir o resultado separadamente e preservar a prioridade de entrega do Jekyll.
 
 ## Inventário e ordem de aceite
 

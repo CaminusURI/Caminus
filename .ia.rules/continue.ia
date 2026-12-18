@@ -5,6 +5,6 @@ Conciliar os contratos de publicação documental e formatos públicos da issue 
 FT-003|status=em desenvolvimento|depende=FT-002|origem=.ia.rules/state/requests/FT-002/adendo-01.md|autorizacao=.ia.rules/state/requests/FT-002/adendo-03.md|contexto=.ia.rules/state/contexts/FT-002/plano.md
 Implementar e validar a transição dos formatos manual e distribuído e os guias do produto após aceite da FT-002. Integrar resultados dos consumidores nas raízes competentes.
 FT-004|status=RCF definido|origem=.ia.rules/state/requests/FT-004/request.md|contexto=.ia.rules/state/contexts/FT-004/plano.md
-Conciliar as Issues #1, #2 e #3 com o RCF, a distribuição e o aceite integrado.
+Conciliar as Issues #1, #2 e #3 com o RCF e a distribuição conforme .ia.rules/state/requests/FT-004/adendo-04.md. Reservar v0.3.0 para o aceite final de todas as Issues e integrações.
 FT-005|status=em desenvolvimento|depende=FT-004|origem=.ia.rules/state/requests/FT-004/adendo-01.md|autorizacao=.ia.rules/state/requests/FT-004/adendo-03.md|contexto=.ia.rules/state/contexts/FT-004/plano.md
-Implementar integrações, começando por Jekyll, com controles de isolamento e conformidade.
+Priorizar o aceite do Jekyll. A cada integração completa, incrementar 0.0.1, publicar o release, o site e o portal e conferir a versão no ar. Preservar a demo e os dados.

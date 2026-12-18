@@ -1,0 +1,1 @@
+Cada integração completa DEVE resultar em um release acrescido de 0.0.1 com públicacao do site do produto e portal do produto. Ao final de todas as issuea e integrações, funcionais e testadas, a versão 0.3.0 deve ser lançada como versão final.
