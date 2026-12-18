@@ -19,3 +19,13 @@ Adendo-02.md (DCA9969A125D7854ECEF8B907B8CCECE73E5C2E2FA0497340CCFC5FE82790DB7) 
 - [Portal](https://github.com/CaminusURI/institucional/actions/runs/50359289597) publicado a partir do ZIP documental. Conferidos a apresentação e o [guia](https://caminus.jcem.pro/docs/v0.2.2/uso/instalacao.html#permissões-de-gestão).
 - [Demo](https://github.com/CaminusURI/demo/actions/runs/50359341941) publicada na revisão 6e997e0. Os dois objetos do acervo permanecem f16a361ff889352500f8ed8d76eb1ae2db92ac7f e b632e9a785b47fabb4ed475cd02b7134cd6aff44. Conferidos no domínio os dados de git e ~A e a resposta 404 para a política, a CLI e o diário.
 - A análise auxiliar de leitura do LocalWorker b967bde8-c703-46c7-aad9-1adc950c344a ficou na fila durante a entrega. Nenhuma conclusão foi atribuída a ela. Continuação das FTs 001 a 005 suspensa pelo pedido. O arquivo prévio do Astro foi preservado em stash local, objeto c2993c65c07bddc8c7cc61bdb3e62787f39d430e.
+
+## Revisão do despacho em 18/12/2026
+
+O job de leitura terminou sem erro de infraestrutura. Q8S registrado em revisão 1 com nota 1/10. O runtime não comprovou leituras, comandos ou commits. O relatório confundiu o upstream da governança com o remoto do produto. A árvore limpa em main, sincronizada com origin/main, confere com o registro determinístico. A análise não sustentou o aceite.
+
+Conferência independente na raiz CaminusURI/Caminus e na tag v0.2.2, com as entradas de gestão já presentes na v0.2.1. Os caminhos de fonte abaixo partem de `_i.caminus/`.
+
+- Issues passam por solicitar e verificarAcesso em `gestao/cli.ts` e por exigirIssue em `gestao/operacoes.ts`. A gravação reconfirma identidade, acesso e política sob trava.
+- CMS/SSG passam por lerPolitica em `gestao/canal-github.ts` e por delegar em `gestao/aplicar-lote.ts`. O núcleo verifica cada operação em `nucleo/plano.ts` e `nucleo/autoridade.ts`. A persistência exige a segunda prova.
+- O empacotador `build/montar-produto.ts` entrega a CLI e a política em `_i.actions/`. Os dois testes de identidade e revogação foram repetidos com sucesso. Reconfirmados os três digests, os 185 testes na revisão c8b493f, o guia, o site e o isolamento da demo. Nenhuma mudança no produto ou nova publicação foi necessária.
