@@ -51,13 +51,15 @@ export async function identificar(
   // Hash SHA-256 em hexadecimal minúsculo
   const encoder = new TextEncoder();
   const buffer = encoder.encode(jsonCompacto);
+  // Ler só a entrada relevante na mesma revisão do lote, antes de ceder
+  // o controle ao chamador. Nenhuma leitura do histórico depois do await.
+  const hashExistente = historico.get(chave);
   const digest = await globalThis.crypto.subtle.digest("SHA-256", buffer);
   const hash = Array.from(new Uint8Array(digest))
     .map(b => b.toString(16).padStart(2, "0"))
     .join("");
 
   // Determina situação com base no histórico
-  const hashExistente = historico.get(chave);
   let situacao: "novo" | "repetido" | "conflito";
   if (hashExistente === undefined) {
     situacao = "novo";
