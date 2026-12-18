@@ -224,6 +224,28 @@ function conferirEmissao(estado: Estado | EstadoIntegrado, diario: Pick<Diario, 
   }
 }
 
+export async function reconciliarEstado(estado: Estado | EstadoIntegrado): Promise<Diario> {
+  const copia = structuredClone(estado);
+
+  if (copia.versao === 1) {
+    validarEstado(copia);
+    return await reconstituir([], copia.proximo);
+  }
+
+  if (copia.versao !== 2 ||
+      !camposExatos(copia, ['versao', 'proximo', 'registros', 'operacoes', 'lacunas', 'eventos']) ||
+      !Array.isArray(copia.eventos) ||
+      copia.eventos.length === 0) {
+    recusar('Estado inválido para reconciliação.');
+  }
+
+  const diario = await reconstituir(copia.eventos, copia.proximo);
+  conferirEmissao(copia, diario);
+  reunir({ aliases: [], ocupados: [], manuais: [], registros: copia.registros, vinculos: diario.vinculos });
+
+  return diario;
+}
+
 export function aplicarPedido(estado: Estado, pedido: Pedido, c: Contexto): Estado {
   validarEstado(estado);
   identidade(c);
