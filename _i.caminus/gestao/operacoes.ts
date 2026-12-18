@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import perfil from '../config/caminus.json' with { type: 'json' };
-import { codificarPosicional, decodificarPosicional } from '../produto/src/codigo-posicional.ts';
+import { alocar } from '../nucleo/alocacao.ts';
+import { decodificarPosicional } from '../produto/src/codigo-posicional.ts';
 import { canonizarDestino, validarDestinoCanonico } from '../produto/src/destino.ts';
 import { distribuirShards } from '../produto/src/distribuir-shards.ts';
 import { validarDestinoSemLaco } from '../produto/src/lacos.ts';
@@ -175,14 +176,10 @@ export function aplicarPedido(estado: Estado, pedido: Pedido, c: Contexto): Esta
   let codigo: string;
   if (pedido.tipo === 'criar') {
     if (c.ator !== c.titular) recusar('A pessoa que abriu a Issue precisa confirmar a inclusão.');
-    let proximo = BigInt(novo.proximo);
-    do {
-      if (proximo > maximo) recusar('Espaço de códigos esgotado.');
-      codigo = perfil.banco.prefixo + codificarPosicional(proximo++, alfabeto, maximo);
-      if (!ocupados.has(codigo.toLowerCase())) break;
-      novo.lacunas.push({ codigo, motivo: 'ocupado-na-raiz' });
-    } while (true);
-    novo.proximo = proximo.toString();
+    const emissao = alocar(novo.proximo, c.ocupados);
+    codigo = emissao.codigo;
+    novo.proximo = emissao.proximo;
+    novo.lacunas = novo.lacunas.concat(emissao.lacunas);
     novo.registros.push({ codigo, destino: pedido.destino, titular: c.titular });
   } else {
     const alvo = pedido.seletor;
