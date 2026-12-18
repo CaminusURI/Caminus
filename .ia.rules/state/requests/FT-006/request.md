@@ -1,0 +1,1 @@
+Utilizando o localworker, normatize e implemente a issues 4, sem dar continuidade temporariamente nas demais FTs/issues pendentes. Aplique a issues 4 ao produto, normas, documentação, site institucional, e demo. Publique release acrescido de 0.0.1. Mantenha árvore git limpa, faça commits e push de forma continuada.

@@ -1,0 +1,10 @@
+# Issue #4 · controle da gestão
+
+Em 18/12/2026, o solicitante autorizou norma, implementação, commits, push e publicação. O adendo autoriza pelo GitHub somente CaminusURI/institucional e CaminusURI/demo para a #4, preservando o acervo. Fontes em .ia.rules/state/requests/FT-006, incluindo a [issue de JeanCarloEM](https://github.com/CaminusURI/Caminus/issues/4) sem comentários. Acervo de recusas vazio. Todas as demais FTs permanecem pausadas.
+
+1. FT-006 (negócio e técnica). Partir do RCF aprovado em d7b68d0, v0.2.1. Centralizar em cadastros a política lida pela CLI e pelos administradores, referenciar em integrações, publicação e verificação. Preservar titularidade, isolamento, prova de origem, gestão manual e histórico. Conferir os 13 critérios da fonte e links antes de implementar.
+2. FT-007 (técnica). Reusar a política instalada e o executor confiável. Negar por omissão, combinar limites e rever antes de gravar. Ensaiar perfis, revogação, múltiplas instalações, erros e montagem. Atualizar os guias, preparar e publicar via npm run release os três ZIPs da mesma revisão, sem aceitar nova integração. Confirmar hashes, site, portal e demo com acervo intacto. Registrar resultados e pendências aqui.
+
+EC270040D38ECBB7B8085273C2DAE8A44F0962B53C88AAF4ACAA7FE51E5D1D88 adendo-01.md
+C90E0C0073336A92546DFEA59F861113AE0DEB8A0BC6D29C1A26D2231D5B085E issue.md
+7C428E7BA846EA11C63D3FA4DBFF5C1DB0523A99D831650DA0DC74CEB4DF71B9 request.md
