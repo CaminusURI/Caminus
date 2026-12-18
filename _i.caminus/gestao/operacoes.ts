@@ -248,6 +248,20 @@ export async function reconciliarEstado(estado: Estado | EstadoIntegrado): Promi
 
 export function aplicarPedido(estado: Estado, pedido: Pedido, c: Contexto): Estado {
   validarEstado(estado);
+  return processarPedido(estado, pedido, c, []);
+}
+
+/** A Issue só pode escrever nos registros nativos. Os vínculos institucionais
+ * participam da validação de colisões e da distribuição dos shards. */
+export async function aplicarIssue(estado: Estado | EstadoIntegrado, pedido: Pedido, c: Contexto): Promise<Estado | EstadoIntegrado> {
+  const [copiaEstado, copiaPedido, copiaContexto] = structuredClone([estado, pedido, c] as const);
+  const diario = await reconciliarEstado(copiaEstado);
+  const resultado = processarPedido(copiaEstado, copiaPedido, copiaContexto, diario.vinculos);
+  await reconciliarEstado(resultado);
+  return resultado;
+}
+
+function processarPedido<T extends Estado | EstadoIntegrado>(estado: T, pedido: Pedido, c: Contexto, vinculos: Diario['vinculos']): T {
   identidade(c);
   if (estado.operacoes.some(op => op.repo.toLowerCase() !== c.repo.toLowerCase())) recusar('O histórico pertence a outro repositório.');
   const antiga = estado.operacoes.find(op => op.issue === c.issue);
@@ -288,7 +302,7 @@ export function aplicarPedido(estado: Estado, pedido: Pedido, c: Contexto): Esta
   if (!c.base) recusar('A emissão exige a base de publicação.');
   const { banco } = reunir({
     base: c.base, aliases: perfil.aliasesPublicacao, ocupados: c.ocupados,
-    manuais: c.manuais, registros: novo.registros, vinculos: [],
+    manuais: c.manuais, registros: novo.registros, vinculos,
   });
   distribuirShards(banco, perfil.dados, perfil.banco);
   novo.operacoes.push({ tipo: pedido.tipo, codigo, destino: pedido.tipo === 'remover' ? null : pedido.destino,
