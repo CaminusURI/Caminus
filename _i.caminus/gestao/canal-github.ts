@@ -3,6 +3,8 @@ import { validarPolitica } from "./origem.ts";
 import { identificador } from "../nucleo/campos.ts";
 import { respostaErro } from "./resposta.ts";
 import { lstat, readFile } from "node:fs/promises";
+import { clienteGitHub } from "./consultar-github.ts";
+import { selecionarGitHub } from "./selecionar-github.ts";
 
 export async function lerPolitica(): Promise<unknown> {
   const statDir = await lstat("_i.actions");
@@ -36,6 +38,18 @@ export async function lerPolitica(): Promise<unknown> {
   }
   if (restantes !== 0) throw new Error("recusado");
   return politica;
+}
+
+/** Seleciona o candidato para download. A gravação exige nova prova de origem. */
+export async function selecionarCanalGitHub(ambiente: NodeJS.ProcessEnv) {
+  try {
+    const { CAMINUS_REPOSITORIO, GH_TOKEN } = ambiente;
+    if (!CAMINUS_REPOSITORIO || !GH_TOKEN) throw new Error("recusado");
+    const consultar = clienteGitHub(CAMINUS_REPOSITORIO, GH_TOKEN);
+    return await selecionarGitHub(await lerPolitica(), consultar);
+  } catch {
+    throw new Error("Falha ao selecionar o lote editorial.");
+  }
 }
 
 export async function canalGitHub(
