@@ -1,6 +1,6 @@
 # Usar o Caminus com Jekyll
 
-Esta integração opcional está em validação. A compilação editorial e o envio do artefato foram testados no GitHub Actions. A entrega entre repositórios ainda requer validação.
+Esta integração opcional está em validação. O ensaio no GitHub Actions usou dois ramos protegidos do mesmo repositório. O fluxo compilou o site, entregou e conferiu o lote, montou os links e gravou o estado em um destino Git temporário. O acesso entre repositórios distintos e a publicação no Pages ainda precisam de validação.
 
 O administrador ativa uma única identidade institucional por instalação. O CMS cuida das contas e das permissões editoriais. A integração pode criar, alterar e remover apenas os próprios cadastros, sem abrir Issues. Um destino igual ao de outro cadastro não transfere sua titularidade. Consulte o [contrato de integração](../../../_i.rcf/operacao/integracoes.md).
 
