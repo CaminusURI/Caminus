@@ -1,12 +1,14 @@
 import { execFileSync } from 'node:child_process';
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
+import { isDeepStrictEqual } from 'node:util';
 import { join } from 'node:path';
 import { setTimeout as esperar } from 'node:timers/promises';
 import perfil from '../config/caminus.json' with { type:'json' };
 import { arquivoDoCodigoBanco, perfisDePublicacao } from '../produto/src/rotas.ts';
 import { projetarDados } from './publicacao.ts';
 import { aplicarIssue, interpretarPedido } from './operacoes.ts';
-import { arquivoEstado, basePages, carregarEstado, inventariar, montar } from './instalacao.ts';
+import { basePages, carregarEstado, inventariar, montar } from './instalacao.ts';
+import { gravarEstado } from './gravar.ts';
 import { serializarDestinoManual } from '../produto/src/dados-manual.ts';
 
 function env(nome: string) {
@@ -34,11 +36,16 @@ async function evento() {
 }
 async function solicitar(gravar:boolean) {
   const e = await evento();
-  const atual = await api('/issues/' + e.issue.number);
+  async function conferirIssue() {
+    const issue = await api('/issues/' + e.issue.number);
+    if (issue.pull_request || issue.state !== 'open' || issue.number !== e.issue.number ||
+        id(issue.id) !== id(e.issue.id) || id(issue.user.id) !== id(e.issue.user.id) ||
+        issue.title !== e.issue.title || (issue.body ?? '') !== (e.issue.body ?? ''))
+      throw Error('A Issue mudou. Confirme o pedido em uma nova edição.');
+    return issue;
+  }
+  const atual = await conferirIssue();
   const titulo = atual.title, corpo = atual.body ?? '';
-  if (atual.pull_request || atual.state !== 'open' || id(atual.id) !== id(e.issue.id) ||
-      id(atual.user.id) !== id(e.issue.user.id) || titulo !== e.issue.title || corpo !== (e.issue.body ?? ''))
-    throw Error('A Issue mudou. Confirme o pedido em uma nova edição.');
   const textoPolitica = await readFile('_i.actions/politica.json','utf8');
   const politica = JSON.parse(textoPolitica);
   // Neste objeto plano de dois booleanos, cada ":" é um campo, inclusive os repetidos que JSON.parse sobrescreve.
@@ -56,20 +63,29 @@ async function solicitar(gravar:boolean) {
   const alvo = pedido.tipo === 'criar' ? undefined : pedido.seletor;
   const registro = alvo && estado.registros.find(r=>'codigo' in alvo ? r.codigo === alvo.codigo : r.destino === alvo.atual);
   const verificarAcesso = !anterior && registro && registro.titular !== ator;
-  const acesso = verificarAcesso ? await api('/collaborators/' + encodeURIComponent(e.sender.login) + '/permission') : null;
-  const mantenedor = acesso?.user && id(acesso.user.id) === ator && (acesso.user.permissions?.push === true ||
-    ['admin','write'].includes(acesso.permission));
+  async function temAcesso() {
+    if (!verificarAcesso) return false;
+    const acesso = await api('/collaborators/' + encodeURIComponent(e.sender.login) + '/permission');
+    return Boolean(acesso?.user && id(acesso.user.id) === ator && (acesso.user.permissions?.push === true ||
+      ['admin','write'].includes(acesso.permission)));
+  }
+  const mantenedor = await temAcesso();
   const base = basePages(env('PAGES_URL')).href;
-  const {ocupados,manuais} = await inventariar();
+  const inventario = await inventariar();
+  const {ocupados,manuais} = inventario;
   const novo = await aplicarIssue(estado,pedido,{repo:e.repository.full_name,issue:id(atual.id),numero:atual.number,
-    titular:id(atual.user.id),ator,mantenedor:Boolean(mantenedor),revisao:e.issue.updated_at,
+    titular:id(atual.user.id),ator,mantenedor,revisao:e.issue.updated_at,
     allowRemovals:politica.allowRemovals,allowDestinationChanges:politica.allowDestinationChanges,
     ocupados,manuais,base});
   const op = novo.operacoes.find(o=>o.issue === id(atual.id));
   if (!op) throw Error('Operação ausente após a validação do pedido.');
   if (gravar && !anterior) {
-    await mkdir('_i.estado',{recursive:true});
-    await writeFile(arquivoEstado,JSON.stringify(novo,null,2)+'\n');
+    await gravarEstado(estado,novo,async () => {
+      const revista = await conferirIssue();
+      return revista.updated_at === e.issue.updated_at && await temAcesso() === mantenedor &&
+        await readFile('_i.actions/politica.json','utf8') === textoPolitica &&
+        isDeepStrictEqual(await inventariar(),inventario);
+    });
   }
   console.log('Pedido verificado para ' + op.codigo + '.');
 }
