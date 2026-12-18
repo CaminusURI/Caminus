@@ -7,6 +7,7 @@ import { decodificarPosicional } from '../produto/src/codigo-posicional.ts';
 import { canonizarDestino, validarDestinoCanonico } from '../produto/src/destino.ts';
 import { distribuirShards } from '../produto/src/distribuir-shards.ts';
 import { classificarRota } from '../produto/src/rotas.ts';
+import { reconstituir, type Evento } from '../nucleo/diario.ts';
 
 type Tipo = 'criar' | 'alterar' | 'remover';
 type Seletor = { codigo: string } | { atual: string };
@@ -73,6 +74,9 @@ export interface Estado {
   versao: 1; proximo: string; registros: Registro[]; operacoes: Operacao[];
   lacunas: Array<{ codigo: string; motivo: 'ocupado-na-raiz' }>;
 }
+export type EstadoIntegrado = Omit<Estado, 'versao'> & { versao: 2; eventos: Evento[] };
+type Diario = Awaited<ReturnType<typeof reconstituir>>;
+
 export interface Contexto {
   repo: string; issue: string; numero: number; titular: string; ator: string; mantenedor: boolean;
   revisao: string; allowDestinationChanges: boolean; allowRemovals: boolean; ocupados: string[];
@@ -165,10 +169,20 @@ function identidade(e: Pick<Contexto, 'repo' | 'issue' | 'numero' | 'titular' | 
   }
 }
 
-/** Reconcilia emissão e titularidade com o diário, inclusive lacunas e remoções. */
+/** O escritor síncrono não pode ignorar um diário que exige verificação assíncrona. */
 export function validarEstado(estado: Estado): void {
+  if (estado?.versao !== 1 || Object.hasOwn(estado, 'eventos')) {
+    recusar('Estado incompatível com o leitor nativo da versão 1.');
+  }
+  conferirEmissao(estado, { emissoes: [], lacunas: [] });
+}
+
+/** Cada posição do contador comum representa uma lacuna ou uma única emissão,
+ * mesmo após a remoção do registro. Só recebe emissões de diário reconstruído. */
+function conferirEmissao(estado: Estado | EstadoIntegrado, diario: Pick<Diario, 'emissoes' | 'lacunas'>): void {
   const falha = () => recusar('Estado administrativo inconsistente. Restaure a última revisão íntegra.');
-  if (estado?.versao !== 1 || typeof estado.proximo !== 'string' || !/^(?:0|[1-9]\d*)$/.test(estado.proximo) ||
+  if (typeof estado.proximo !== 'string' || estado.proximo.length > (maximo + 1n).toString().length ||
+      !/^(?:0|[1-9]\d*)$/.test(estado.proximo) ||
       !Array.isArray(estado.operacoes) || !Array.isArray(estado.lacunas) || !Array.isArray(estado.registros)) falha();
   const proximo = BigInt(estado.proximo);
   if (proximo > maximo + 1n) falha();
@@ -182,6 +196,9 @@ export function validarEstado(estado: Estado): void {
     if (lacuna.motivo !== 'ocupado-na-raiz') falha();
     consumir(lacuna.codigo);
   }
+  // Neste ponto o conjunto contém exclusivamente as lacunas globais.
+  for (const codigo of diario.lacunas) if (!consumidos.has(codigo)) falha();
+  for (const codigo of diario.emissoes) consumir(codigo);
   const ativos = new Map<string, Registro>();
   const issues = new Set<string>();
   for (const op of estado.operacoes) {
