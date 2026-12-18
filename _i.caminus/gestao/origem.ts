@@ -14,21 +14,28 @@ function referencia(valor: unknown): boolean {
       !segmento.includes("..") && !segmento.endsWith(".lock") && !segmento.endsWith("."));
 }
 
+export function validarPolitica(p: unknown) {
+  if (!campos(p, ["contexto", "repo", "workflow", "ref", "escopo"])) throw new Error("recusado");
+  const { contexto, repo, workflow, ref, escopo } = p;
+  if (!contextoAtivo(contexto) || !decimal(repo) || !decimal(workflow) ||
+      typeof ref !== "string" || !referencia(ref) || !identificador(escopo)) {
+    throw new Error("recusado");
+  }
+  return { contexto, repo, workflow, ref, escopo };
+}
+
 /**
  * O executor fornece a configuração administrativa e a prova já autenticada
  * fora do conteúdo editorial. Conferir o artefato bruto antes da extração.
  */
 export function verificarOrigem(p: unknown, o: unknown, bytes: Uint8Array) {
-  if (!campos(p, ["contexto", "repo", "workflow", "ref", "escopo"]) ||
-      !campos(o, ["repo", "workflow", "ref", "escopo", "protegida", "revisao", "ponta",
+  const { contexto, repo, workflow, ref, escopo } = validarPolitica(p);
+  if (!campos(o, ["repo", "workflow", "ref", "escopo", "protegida", "revisao", "ponta",
         "execucao", "artefatoExecucao", "sha256"])) {
     throw new Error("recusado");
   }
 
-  const { contexto, repo, workflow, ref, escopo } = p;
-  if (!contextoAtivo(contexto) || !decimal(repo) || !decimal(workflow) ||
-      !referencia(ref) || !identificador(escopo) ||
-      repo !== o.repo || workflow !== o.workflow || ref !== o.ref || escopo !== o.escopo) {
+  if (repo !== o.repo || workflow !== o.workflow || ref !== o.ref || escopo !== o.escopo) {
     throw new Error("recusado");
   }
 
