@@ -3,7 +3,7 @@ import { lerLote } from "./entrada.ts";
 import type { Item, Lote } from "./lote.ts";
 
 // Copiar os descritores validados sem consultar o iterador fornecido pela entrada.
-function copiarLista(valor: unknown): unknown[] {
+export function copiarLista(valor: unknown): unknown[] {
   if (!Array.isArray(valor) || Object.getPrototypeOf(valor) !== Array.prototype) {
     throw new Error("invalido");
   }
