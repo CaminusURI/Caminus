@@ -6,13 +6,13 @@ Caminus é um encurtador de URLs para quem publica um site estático e quer mant
 
 - **Cadastros manuais** usam nomes legíveis, como `/guia/inicio/`. O arquivo `guia/inicio/data.json` guarda o destino por extenso e pode ser editado junto com o site.
 - **Códigos distribuídos** compartilham arquivos chamados *shards*. O código determina qual arquivo consultar. O leitor de JSON e DEFLATE faz parte da própria `404.html`.
-- **Cadastro por Issue.** A instalação com GitHub Actions aceita pedidos de criação, alteração e remoção do banco distribuído. A pessoa que recebe um link só precisa de um navegador com JavaScript.
+- **Permissões de gestão** começam com acesso apenas manual. Você escolhe quem pode criar, alterar ou remover links por GitHub Issues e quais operações delegar a cada instalação de CMS ou SSG.
 
 ## Instalação
 
 Abra os [releases oficiais](https://github.com/CaminusURI/Caminus/releases/latest) e escolha o pacote instalável `caminus-X.Y.Z.zip` da versão desejada. O arquivo `caminus-docs-X.Y.Z.zip` reúne os guias e o RCF da mesma revisão. Os releases históricos 0.1.0 e 0.2.0 usam `.tar.gz`; o primeiro contém apenas o resolvedor e o índice, e o segundo já inclui a gestão por Issues. Extraia o pacote instalável na raiz do seu repositório e configure o Pages para publicar por GitHub Actions. O guia cobre as permissões, a ativação do fluxo e as atualizações. [Instalar e usar o Caminus](_i.caminus/docs/uso/instalacao.md)
 
-Para solicitar um link na instalação, abra uma Issue com o título `[Caminus]` e o corpo `Criar <https://example.org/guia>`. O fluxo informa o código na própria Issue após a confirmação no host. Quem mantém o domínio também pode escolher um nome por diretório e editar sua URL por extenso. [Cadastros manuais](_i.caminus/docs/uso/cadastros-manuais.md)
+Depois de [autorizar a criação por Issue](_i.caminus/docs/uso/instalacao.md#permissões-de-gestão) para sua conta, abra uma Issue com o título `[Caminus]` e o corpo `Criar <https://example.org/guia>`. O fluxo informa o código na própria Issue após a confirmação no host. Quem mantém o domínio também pode escolher um nome por diretório e editar sua URL por extenso. [Cadastros manuais](_i.caminus/docs/uso/cadastros-manuais.md)
 
 ## Documentação
 
@@ -20,7 +20,7 @@ Para solicitar um link na instalação, abra uma Issue com o título `[Caminus]`
 
 [Instalar e usar](_i.caminus/docs/uso/instalacao.md) · [Desenvolver e publicar](_i.caminus/docs/tecnica/arquitetura.md) · [RCF do Caminus](RCF.md)
 
-A [integração opcional com Jekyll](_i.caminus/docs/uso/jekyll.md) usa o complemento `caminus-jekyll-X.Y.Z.zip` da mesma versão. Dois ramos protegidos do seu repositório separam a compilação do site da gestão dos links. O guia mostra como mudar o destino sem perder o código e como remover apenas os links criados pela integração.
+A [integração opcional com Jekyll](_i.caminus/docs/uso/jekyll.md) usa o complemento `caminus-jekyll-X.Y.Z.zip` da mesma versão. Dois ramos protegidos do seu repositório separam a compilação do site da gestão dos links. A integração exige delegação explícita. O guia mostra como mudar o destino sem perder o código e como remover apenas os links criados pela integração.
 
 Consulte a [governança operacional](https://github.com/CaminusURI/Caminus/blob/main/AGENTS.md) para trabalhar no repositório.
 

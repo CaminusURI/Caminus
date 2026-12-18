@@ -13,6 +13,12 @@ No banco distribuído, cada arquivo agrupa um ou mais destinos. Esse arquivo, ch
 
 Durante a transição, a gestão gera também `/_i.s/p1/0/0.json` com o envelope `p1` para leitores antigos. Ambos os arquivos representam a mesma revisão. Para confirmar uma inclusão, alteração ou remoção, a gestão verifica os dois formatos na mesma tentativa. Cada navegador faz **um GET de dados** no caminho do seu leitor. Mesmo em caso de falha, ele encerra a tentativa sem consultar o outro formato. Veja o [banco distribuído e o vetor de compatibilidade](banco-distribuido.md).
 
+## Controle da gestão
+
+A [política central](../uso/instalacao.md#permissões-de-gestão) é administrativa. A CLI valida o evento e a Issue atual, consulta o [vínculo de colaboração](https://docs.github.com/en/rest/collaborators/collaborators#check-if-a-user-is-a-repository-collaborator) quando exigido e compara o ID da conta com a prova do GitHub. O nível de proprietário consulta o dono atual do repositório. A reexecução conserva a identidade do evento.
+
+A seleção editorial verifica a delegação antes do download. O processamento autentica a origem e cruza a autorização global com a da instalação e a do vínculo. O planejador confere todas as ações do lote antes da gravação. Ambos os canais revalidam a política sob trava. Revogar acesso impede novas mutações e preserva a reconstrução do diário. A montagem do Pages e os cadastros manuais independem dessas permissões.
+
 ## Trabalhar no checkout
 
 Use Git, Node.js 24 e npm. Na raiz do checkout, instale as dependências das ferramentas e compile:
@@ -31,27 +37,27 @@ Use uma revisão Git limpa do produto com acesso às dependências fixadas nos l
 
 ### Plano de entrega versionado
 
-Em `_i.caminus/build/release.ts`, o plano `entrega` registra a última versão estável (`anterior`) e as integrações que ela distribui (`publicadas`). Preserve todas em `aceitas` e acrescente uma nova integração por release após os testes de conformidade. Incremente a versão estável em `0.0.1`. Cada release inclui os dois ZIPs obrigatórios do produto e da documentação com RCF, mais um ZIP por integração aceita. As versões históricas `0.1.0` e `0.2.0` conservam seus pacotes `.tar.gz`.
+Em `_i.caminus/build/release.ts`, o plano `entrega` registra a última versão estável (`anterior`) e as integrações que ela distribui (`publicadas`). Com `patchSeguranca: false`, preserve todas em `aceitas` e acrescente uma integração por release após os testes de conformidade. Um patch de segurança autorizado usa `patchSeguranca: true` e conserva exatamente as integrações anteriores. Incremente a versão estável em `0.0.1`. Cada release inclui os dois ZIPs obrigatórios do produto e da documentação com RCF, mais um ZIP por integração aceita. As versões históricas `0.1.0` e `0.2.0` conservam seus pacotes `.tar.gz`.
 
-### Ensaio local da versão 0.2.1
+### Ensaio local da versão 0.2.2
 
-Na raiz de `CaminusURI/Caminus`, ensaie a passagem de `0.2.0` para `0.2.1`.
+Na raiz de `CaminusURI/Caminus`, ensaie a passagem de `0.2.1` para `0.2.2`.
 
 ```sh
-npm run release -- preparar 0.2.1 ../entrega-caminus-0.2.1
+npm run release -- preparar 0.2.2 _i.caminus/dist/entrega-caminus-0.2.2
 ```
 
-O comando recompila em um checkout isolado do commit atual e imprime o SHA da revisão e o SHA-256 de cada arquivo. A v0.2.1 inclui o complemento Jekyll.
+O comando recompila em um checkout isolado do commit atual e imprime o SHA da revisão e o SHA-256 de cada arquivo. A v0.2.2 inclui o complemento Jekyll.
 
 | Arquivo | Conteúdo e consumidor |
 | --- | --- |
-| `caminus-0.2.1.zip` | Extraia na raiz da instalação. Inclui duas páginas HTML, workflow, template de Issue, CLI empacotada e política inicial. |
-| `caminus-docs-0.2.1.zip` | Documentação offline e para o portal com `VERSION` (`0.2.1`), README, licença, RCF, normas Markdown de `_i.rcf/` e guias de `_i.caminus/docs/`. |
-| `caminus-jekyll-0.2.1.zip` | Integração Jekyll com scripts Ruby, workflows editorial e de gestão, licença, `VERSION` e `REVISION`. |
+| `caminus-0.2.2.zip` | Extraia na raiz da instalação. Inclui duas páginas HTML, workflow, template de Issue, CLI empacotada e política inicial. |
+| `caminus-docs-0.2.2.zip` | Documentação offline e para o portal com `VERSION` (`0.2.2`), README, licença, RCF, normas Markdown de `_i.rcf/` e guias de `_i.caminus/docs/`. |
+| `caminus-jekyll-0.2.2.zip` | Integração Jekyll com scripts Ruby, workflows editorial e de gestão, licença, `VERSION` e `REVISION`. |
 
 ### Publicação autorizada
 
-A CLI bloqueia a publicação enquanto `emValidacao` for diferente de `null`. Depois de validar a instalação, a criação, a alteração e a remoção no Pages, a v0.2.1 registra `aceitas: ['jekyll']` e `emValidacao: null`. A lista `publicadas` permanece vazia porque a v0.2.0 não distribuía complementos. A cada alteração do plano, faça commit e push e repita o preparo em uma pasta nova na revisão limpa.
+A CLI bloqueia a publicação enquanto `emValidacao` for diferente de `null`. A v0.2.2 preserva Jekyll em `publicadas` e `aceitas`, com `emValidacao: null`. A cada alteração do plano, faça commit e push e repita o preparo em uma pasta nova na revisão limpa.
 
 Com o GitHub CLI autenticado e permissão para criar releases, use `npm run release -- publicar X.Y.Z <diretório-dos-ZIPs>`. Substitua os argumentos pela versão preparada e pela pasta contendo exclusivamente os ZIPs dessa revisão.
 

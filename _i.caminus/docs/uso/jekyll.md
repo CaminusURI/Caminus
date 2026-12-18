@@ -1,8 +1,8 @@
 # Usar o Caminus com Jekyll
 
-A partir da v0.2.1, baixe o complemento opcional `caminus-jekyll-0.2.1.zip` junto com `caminus-0.2.1.zip` ou escolha os dois arquivos da mesma versão posterior. Os dois fluxos funcionam em ramos protegidos de um único repositório. O editorial compila o Jekyll com acesso de leitura. A gestão confere o inventário e publica os links pelo Caminus nativo.
+Use o complemento `caminus-jekyll-0.2.2.zip` com `caminus-0.2.2.zip` ou os dois pacotes de uma mesma versão posterior. Os dois fluxos funcionam em ramos protegidos de um único repositório. O editorial compila o Jekyll com acesso de leitura. A gestão confere o inventário e publica os links pelo Caminus nativo.
 
-O administrador ativa uma única identidade institucional por instalação. O CMS cuida das contas e das permissões editoriais. A integração pode criar, alterar e remover apenas os próprios cadastros, sem abrir Issues. Um destino igual ao de outro cadastro não transfere sua titularidade. Consulte o [contrato de integração](../../../_i.rcf/operacao/integracoes.md).
+O administrador ativa uma única identidade institucional por instalação. O CMS cuida das contas e das permissões editoriais. Com delegação explícita, a integração pode criar, alterar e remover apenas os próprios cadastros, sem abrir Issues. Um destino igual ao de outro cadastro não transfere sua titularidade. Consulte o [contrato de integração](../../../_i.rcf/operacao/integracoes.md).
 
 ## Preparar dois ramos no mesmo repositório
 
@@ -99,9 +99,9 @@ Crie e versione `_i.actions/institucional.json` na gestão. Substitua os dois n�
 ```json
 {
   "contexto": {
-    "instalacao": "ID-opaco-da-instalacao",
+    "instalacao": "blog",
     "ativa": true,
-    "permissoes": {}
+    "permissoes": { "criar": true, "alterar": true, "remover": false }
   },
   "repo": "123456789",
   "workflow": "987654321",
@@ -110,7 +110,9 @@ Crie e versione `_i.actions/institucional.json` na gestão. Substitua os dois n�
 }
 ```
 
-Com `permissoes` vazio, as três operações sobre os próprios registros ficam habilitadas. Para impedir exclusões, use `"permissoes": {"remover": false}`. As chaves `criar`, `alterar` e `remover` aceitam booleanos independentes. A política das Issues continua separada.
+Autorize `blog` também na [política central](instalacao.md#permissões-de-gestão). O exemplo permite criar e alterar. Para liberar remoções, habilite `remover` na origem, no limite global e em `blog`. Um objeto `permissoes` vazio bloqueia todas as ações. Cada integração gerencia apenas os próprios registros.
+
+Para várias instalações, guarde em `institucional.json` uma lista JSON de objetos como o acima. Use IDs distintos e origens distintas. Em cada workflow de gestão, defina `CAMINUS_INSTALACAO` no `env` do job com o ID fixo da respectiva instalação para a seleção e a aplicação. Com uma lista, esse seletor é obrigatório. O inventário editorial não escolhe a identidade. Para suspender somente uma instalação, desligue sua chave `ativa` em `politica.json`.
 
 Em **Settings → Secrets and variables → Actions**, configure apenas `CAMINUS_PAGES_URL`. Sem `CAMINUS_REPOSITORIO`, a gestão usa o próprio repositório e o token automático do GitHub. Se já houver uma origem externa configurada, remova a variável para voltar ao modo local e confira os IDs, o ramo e a política antes da próxima sincronização.
 
