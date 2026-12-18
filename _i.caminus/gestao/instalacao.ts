@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { copyFile, lstat, mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import perfil from '../config/caminus.json' with { type: 'json' };
+import { reunir } from '../nucleo/acervo.ts';
 import { normalizarCodigoManual } from '../produto/src/codigo-manual.ts';
 import { validarCadastroManual } from '../build/validar-cadastro-manual.ts';
 import { distribuirShards } from '../produto/src/distribuir-shards.ts';
@@ -17,7 +18,7 @@ export async function carregarEstado(mutacao = false) {
     validarEstado(estado);
     return estado;
   } catch (erro) {
-    if (erro.code !== 'ENOENT') throw erro;
+    if (!(erro instanceof Error) || !('code' in erro) || erro.code !== 'ENOENT') throw erro;
     const checkout = await lstat('.git').then(()=>true, e=>{ if (e.code !== 'ENOENT') throw e; return false; });
     if ((mutacao || checkout) && execFileSync('git', ['log', '--all', '-1', '--format=%H', '--', arquivoEstado], {encoding:'utf8'}).trim())
       throw Error('Restaure o histórico administrativo antes de emitir códigos.');
@@ -73,17 +74,16 @@ export async function montar(estagio: string, base?: string) {
     throw Error('Use estágio temporário fora do checkout ou sob um nome reservado _i.');
   const estado = await carregarEstado();
   const {manuais,ocupados,arquivos} = await inventariar();
-  const destinos = new Set(manuais.map(([,url])=>url));
-  const reservas = new Set(ocupados.map(nome=>nome.toLowerCase()));
-  const pares: [string,string][] = estado.registros.map(({codigo,destino}) => {
-    if (destinos.has(destino) || reservas.has(codigo.toLowerCase())) throw Error('Colisão entre o banco e a raiz publicada.');
-    return [codigo,destino];
+  const montagem = base === undefined ? undefined : basePages(base);
+  const { banco } = reunir({
+    base: montagem?.href, aliases: perfil.aliasesPublicacao, ocupados,
+    manuais, registros: estado.registros, vinculos: [],
   });
-  const shards = distribuirShards(pares, perfil.dados, perfil.banco);
+  const shards = distribuirShards(banco, perfil.dados, perfil.banco);
   await mkdir(saida, {recursive:true});
   if (!(await lstat(saida)).isDirectory()) throw Error('Raiz de publicação inválida.');
   if ((await readdir(saida)).length) throw Error('O estágio deve estar vazio.');
-  const pathname = base ? basePages(base).pathname : '/';
+  const pathname = montagem?.pathname ?? '/';
   const html = await readFile('404.html', 'utf8');
   if (!html.includes(perfil.resolvedor.marcador404)) throw Error('404 incompatível.');
   await writeFile(join(saida, '404.html'), pathname === '/' ? html :

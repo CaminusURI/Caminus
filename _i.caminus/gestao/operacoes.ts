@@ -1,11 +1,11 @@
 import { createHash } from 'node:crypto';
 import perfil from '../config/caminus.json' with { type: 'json' };
 import { alocar } from '../nucleo/alocacao.ts';
+import { reunir } from '../nucleo/acervo.ts';
 import { campos as camposExatos } from '../nucleo/campos.ts';
 import { decodificarPosicional } from '../produto/src/codigo-posicional.ts';
 import { canonizarDestino, validarDestinoCanonico } from '../produto/src/destino.ts';
 import { distribuirShards } from '../produto/src/distribuir-shards.ts';
-import { validarDestinoSemLaco } from '../produto/src/lacos.ts';
 import { classificarRota } from '../produto/src/rotas.ts';
 
 type Tipo = 'criar' | 'alterar' | 'remover';
@@ -246,16 +246,12 @@ export function aplicarPedido(estado: Estado, pedido: Pedido, c: Contexto): Esta
     if (pedido.tipo === 'remover') novo.registros.splice(novo.registros.indexOf(registro), 1);
     else registro.destino = pedido.destino;
   }
-  const manuais = new Set(c.manuais.map(([, destino]) => destino));
-  if (manuais.size !== c.manuais.length || novo.registros.some(r => manuais.has(r.destino))) {
-    recusar('Destino repetido no acervo. Confira os cadastros manuais e distribuídos.');
-  }
-  const base = new URL(c.base);
-  if (!base.pathname.endsWith('/')) base.pathname += '/';
-  for (const registro of novo.registros) {
-    validarDestinoSemLaco(registro.destino, new URL(registro.codigo, base).href, { ...perfil, basePublica: base.pathname }, []);
-  }
-  distribuirShards(novo.registros.map(r => [r.codigo, r.destino]), perfil.dados, perfil.banco);
+  if (!c.base) recusar('A emissão exige a base de publicação.');
+  const { banco } = reunir({
+    base: c.base, aliases: perfil.aliasesPublicacao, ocupados: c.ocupados,
+    manuais: c.manuais, registros: novo.registros, vinculos: [],
+  });
+  distribuirShards(banco, perfil.dados, perfil.banco);
   novo.operacoes.push({ tipo: pedido.tipo, codigo, destino: pedido.tipo === 'remover' ? null : pedido.destino,
     repo: c.repo, numero: c.numero, issue: c.issue, titular: c.titular, ator: c.ator, revisao: c.revisao,
     aceitaEm: new Date().toISOString(), pedidoHash: hash });
