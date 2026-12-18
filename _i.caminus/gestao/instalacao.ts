@@ -2,21 +2,18 @@ import { execFileSync } from 'node:child_process';
 import { copyFile, lstat, mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import perfil from '../config/caminus.json' with { type: 'json' };
-import { reunir } from '../nucleo/acervo.ts';
 import { normalizarCodigoManual } from '../produto/src/codigo-manual.ts';
 import { validarCadastroManual } from '../build/validar-cadastro-manual.ts';
-import { distribuirShards } from '../produto/src/distribuir-shards.ts';
-import { estadoInicial, validarEstado } from './operacoes.ts';
+import { estadoInicial, reconciliarEstado, type Estado, type EstadoIntegrado } from './operacoes.ts';
+import { projetarDados } from './publicacao.ts';
 import { validarArvorePublica } from '../build/blindagem.ts';
 
 export const arquivoEstado = '_i.estado/operacoes.json';
-export async function carregarEstado(mutacao = false) {
+async function lerEstado(mutacao: boolean): Promise<Estado | EstadoIntegrado> {
   try {
     if (!(await lstat('_i.estado')).isDirectory() || !(await lstat(arquivoEstado)).isFile())
       throw Error('Estado administrativo inválido.');
-    const estado = JSON.parse(await readFile(arquivoEstado, 'utf8'));
-    validarEstado(estado);
-    return estado;
+    return JSON.parse(await readFile(arquivoEstado, 'utf8'));
   } catch (erro) {
     if (!(erro instanceof Error) || !('code' in erro) || erro.code !== 'ENOENT') throw erro;
     const checkout = await lstat('.git').then(()=>true, e=>{ if (e.code !== 'ENOENT') throw e; return false; });
@@ -24,6 +21,12 @@ export async function carregarEstado(mutacao = false) {
       throw Error('Restaure o histórico administrativo antes de emitir códigos.');
     return estadoInicial();
   }
+}
+
+export async function carregarEstado(mutacao = false) {
+  const estado = await lerEstado(mutacao);
+  await reconciliarEstado(estado);
+  return estado;
 }
 
 export function basePages(valor: string) {
@@ -72,14 +75,9 @@ export async function montar(estagio: string, base?: string) {
   const caminho = relative(process.cwd(), saida);
   if (!(isAbsolute(caminho) || caminho.startsWith('..' + sep) || caminho.startsWith('_i.')))
     throw Error('Use estágio temporário fora do checkout ou sob um nome reservado _i.');
-  const estado = await carregarEstado();
-  const {manuais,ocupados,arquivos} = await inventariar();
   const montagem = base === undefined ? undefined : basePages(base);
-  const { banco } = reunir({
-    base: montagem?.href, aliases: perfil.aliasesPublicacao, ocupados,
-    manuais, registros: estado.registros, vinculos: [],
-  });
-  const shards = distribuirShards(banco, perfil.dados, perfil.banco);
+  // A projeção reconcilia o estado completo antes de criar o estágio.
+  const { arquivos, shards } = await projetarDados(await lerEstado(false), await inventariar(), montagem?.href);
   await mkdir(saida, {recursive:true});
   if (!(await lstat(saida)).isDirectory()) throw Error('Raiz de publicação inválida.');
   if ((await readdir(saida)).length) throw Error('O estágio deve estar vazio.');

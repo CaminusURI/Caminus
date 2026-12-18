@@ -4,8 +4,8 @@ import { join } from 'node:path';
 import { setTimeout as esperar } from 'node:timers/promises';
 import perfil from '../config/caminus.json' with { type:'json' };
 import { arquivoDoCodigoBanco, perfisDePublicacao } from '../produto/src/rotas.ts';
-import { distribuirShards } from '../produto/src/distribuir-shards.ts';
-import { aplicarPedido, interpretarPedido } from './operacoes.ts';
+import { projetarDados } from './publicacao.ts';
+import { aplicarIssue, interpretarPedido } from './operacoes.ts';
 import { arquivoEstado, basePages, carregarEstado, inventariar, montar } from './instalacao.ts';
 import { serializarDestinoManual } from '../produto/src/dados-manual.ts';
 
@@ -61,15 +61,16 @@ async function solicitar(gravar:boolean) {
     ['admin','write'].includes(acesso.permission));
   const base = basePages(env('PAGES_URL')).href;
   const {ocupados,manuais} = await inventariar();
-  const novo = aplicarPedido(estado,pedido,{repo:e.repository.full_name,issue:id(atual.id),numero:atual.number,
+  const novo = await aplicarIssue(estado,pedido,{repo:e.repository.full_name,issue:id(atual.id),numero:atual.number,
     titular:id(atual.user.id),ator,mantenedor:Boolean(mantenedor),revisao:e.issue.updated_at,
     allowRemovals:politica.allowRemovals,allowDestinationChanges:politica.allowDestinationChanges,
     ocupados,manuais,base});
+  const op = novo.operacoes.find(o=>o.issue === id(atual.id));
+  if (!op) throw Error('Operação ausente após a validação do pedido.');
   if (gravar && !anterior) {
     await mkdir('_i.estado',{recursive:true});
     await writeFile(arquivoEstado,JSON.stringify(novo,null,2)+'\n');
   }
-  const op = novo.operacoes.find(o=>o.issue === id(atual.id));
   console.log('Pedido verificado para ' + op.codigo + '.');
 }
 async function confirmar(base:string) {
@@ -82,8 +83,8 @@ async function confirmar(base:string) {
   if (!op) throw Error('O pedido ainda não foi integrado ao branch publicado.');
   const corrente = estado.registros.find(r=>r.codigo === op.codigo);
   if ((corrente?.destino ?? null) !== op.destino) throw Error('Uma revisão posterior modificou o cadastro.');
-  const shards = distribuirShards(estado.registros.map(r=>[r.codigo,r.destino]),perfil.dados,perfil.banco);
   const raiz = basePages(base);
+  const { shards } = await projetarDados(estado, await inventariar(), raiz.href);
   const revisao = execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();
   const projecoes = perfisDePublicacao(perfil.banco).map(banco => {
     const caminho = arquivoDoCodigoBanco(op.codigo,banco);
