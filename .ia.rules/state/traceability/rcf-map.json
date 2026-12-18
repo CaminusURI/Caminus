@@ -1,0 +1,45 @@
+{
+  "format": "agents-rcf-trace/v1",
+  "schema": 1,
+  "entries": [
+    {
+      "artifacts": [
+        "_i.caminus/build/release.ts"
+      ],
+      "commit": "",
+      "ft": "FT-004",
+      "id": "7c3083e90710c10ce8167d3c",
+      "line": 55,
+      "rcf": "_i.rcf/operacao/publicacao.md",
+      "sentenceSha256": "b8d79fadaf7e3e5b39f1eb6638b9819e4083b73e9a50b71158829edbc9770562",
+      "state": "pending",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
+        "_i.caminus/build/release.ts"
+      ],
+      "commit": "",
+      "ft": "FT-004",
+      "id": "11e851dc323293b008d91f88",
+      "line": 57,
+      "rcf": "_i.rcf/operacao/publicacao.md",
+      "sentenceSha256": "8039e71f32ded79dbf1f9bd9ac3401a0bdfa7016bacaf2ba38c1e1440380cb86",
+      "state": "pending",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
+        "_i.caminus/build/release.ts"
+      ],
+      "commit": "",
+      "ft": "FT-004",
+      "id": "136391423690d559475dc226",
+      "line": 59,
+      "rcf": "_i.rcf/operacao/publicacao.md",
+      "sentenceSha256": "a669eaf34de21064c946d8afe3bdc9173bb12c68a170f60a859d558937a66bcb",
+      "state": "pending",
+      "syncCommit": ""
+    }
+  ]
+}

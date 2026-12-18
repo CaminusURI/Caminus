@@ -50,6 +50,14 @@ Compilar e minificar HTML, CSS e JavaScript de forma compatível com o [resolved
 
 A preparação e a publicação de releases do principal devem ser operações locais distintas e autenticadas quando interagem com o GitHub. A publicação de uma instalação ou de um consumidor no Pages cabe ao workflow do repositório que servirá aqueles arquivos. O mantenedor pode disparar e acompanhar a execução pela CLI autenticada. Registrar execução, SHA do artefato e confirmação no host. Um identificador de despacho isolado só confirma o encaminhamento do pedido.
 
+## Versões por integração
+
+Cada nova integração que cumprir os [critérios de conformidade](integracoes.md#conformidade) DEVE gerar um release próprio do Caminus. Acrescentar `0.0.1` à última versão estável confirmada no repositório principal. Conservar os pacotes das integrações já aceitas e incluir a nova, com os dois ZIPs obrigatórios da mesma revisão. Excluir adaptadores em desenvolvimento. Commits intermediários, ensaios e repetições da entrega não geram incrementos. [PENDENTE-CODIGO]
+
+Cada release DEVE ser acompanhado pela publicação do site do produto e do portal de documentação. Confirmar no domínio institucional o acesso ao release e à documentação vigente proveniente de seu ZIP. Registrar a versão, a revisão e o resultado de cada publicação. Se o release já estiver público e uma dessas publicações falhar, retomar a etapa pendente para a mesma versão, preservando a tag e os artefatos publicados. [PENDENTE-CODIGO]
+
+Após o release individual da última integração, o Caminus DEVE receber a versão final `0.3.0` somente quando todas as Issues do escopo e todas as integrações estiverem implementadas, funcionais e testadas. Revalidar o conjunto, incluindo o funcionamento nativo e a compatibilidade das integrações entregues, e aplicar à versão final as mesmas verificações de pacotes, site e portal. [PENDENTE-CODIGO]
+
 ## Artefatos e publicação no Pages
 
 Os dois ZIPs obrigatórios permanecem independentes. Cada [integração](integracoes.md) entregue DEVE ter distribuição adicional identificada por plataforma e versão, com inventário e digest verificados na mesma revisão. Agrupar somente após provar coexistência, instalação e importação nos mecanismos dos alvos, sem ativação cruzada, conflito de arquivos ou dependências. Documentar o motivo do agrupamento ou do isolamento. O produto nativo não inclui adaptadores, credenciais, acervo, portal ou dependências dos CMS. O portal deve distinguir capacidades disponíveis por versão das metas ainda sem aceite.
