@@ -8,13 +8,13 @@
         "_i.caminus/gestao/operacoes.ts",
         "_i.caminus/gestao/permissoes.ts"
       ],
-      "commit": "",
+      "commit": "20c132ba63291703800dd509a8f5faf7094a8616",
       "ft": "FT-007",
       "id": "0aa8b47dec898624daf14322",
       "line": 61,
       "rcf": "_i.rcf/operacao/cadastros.md",
       "sentenceSha256": "11a9cf764329c334cdb16a9a852e52e8ae6040da93b00e0e6ff85eb5f9348031",
-      "state": "pending",
+      "state": "synchronized",
       "syncCommit": ""
     },
     {
@@ -23,13 +23,13 @@
         "_i.caminus/gestao/operacoes.ts",
         "_i.caminus/gestao/permissoes.ts"
       ],
-      "commit": "",
+      "commit": "20c132ba63291703800dd509a8f5faf7094a8616",
       "ft": "FT-007",
       "id": "03600f6a49cb32b43eddd923",
       "line": 63,
       "rcf": "_i.rcf/operacao/cadastros.md",
       "sentenceSha256": "cc53704b93f4558a002bcc14ee5eed2306dd6f23804921b2cb0d73de5c8cb5be",
-      "state": "pending",
+      "state": "synchronized",
       "syncCommit": ""
     },
     {
@@ -38,13 +38,13 @@
         "_i.caminus/gestao/operacoes.ts",
         "_i.caminus/gestao/permissoes.ts"
       ],
-      "commit": "",
+      "commit": "20c132ba63291703800dd509a8f5faf7094a8616",
       "ft": "FT-007",
       "id": "bc854f50db0c6ce9fd331a27",
       "line": 65,
       "rcf": "_i.rcf/operacao/cadastros.md",
       "sentenceSha256": "7d229acada7be282aae9675111b66e2a832bb67eb8d5f2c8cf4d360bdcdfc9f2",
-      "state": "pending",
+      "state": "synchronized",
       "syncCommit": ""
     },
     {
@@ -53,13 +53,13 @@
         "_i.caminus/gestao/operacoes.ts",
         "_i.caminus/gestao/permissoes.ts"
       ],
-      "commit": "",
+      "commit": "20c132ba63291703800dd509a8f5faf7094a8616",
       "ft": "FT-007",
       "id": "4946f835a778d296907b7c0f",
       "line": 67,
       "rcf": "_i.rcf/operacao/cadastros.md",
       "sentenceSha256": "25b6d2ee9bc4ffa817fa310a857b1dcad6380e90b558a4fcab6a2e882a6efbd9",
-      "state": "pending",
+      "state": "synchronized",
       "syncCommit": ""
     },
     {
@@ -67,13 +67,13 @@
         "_i.caminus/gestao/aplicar-lote.ts",
         "_i.caminus/nucleo/autoridade.ts"
       ],
-      "commit": "",
+      "commit": "20c132ba63291703800dd509a8f5faf7094a8616",
       "ft": "FT-007",
       "id": "828169a14c62c5eac93d1f46",
       "line": 7,
       "rcf": "_i.rcf/operacao/integracoes.md",
       "sentenceSha256": "ec4dd71c9b9ad163af05240e654b800158352672ec6bc7690e1864bd21b44ffb",
-      "state": "pending",
+      "state": "synchronized",
       "syncCommit": ""
     },
     {
@@ -81,13 +81,13 @@
         "_i.caminus/build/plano-release.ts",
         "_i.caminus/build/release.ts"
       ],
-      "commit": "",
+      "commit": "20c132ba63291703800dd509a8f5faf7094a8616",
       "ft": "FT-007",
       "id": "acca7be1ce89054cc58820fc",
       "line": 59,
       "rcf": "_i.rcf/operacao/publicacao.md",
       "sentenceSha256": "e08374ce31b57691070b2d5d2c1bf082e7b17085c66945591717112149c92ebd",
-      "state": "pending",
+      "state": "synchronized",
       "syncCommit": ""
     }
   ]

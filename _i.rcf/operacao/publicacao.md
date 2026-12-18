@@ -56,7 +56,7 @@ Cada nova integração que cumprir os [critérios de conformidade](integracoes.m
 
 Cada release DEVE ser acompanhado pela publicação do site do produto e do portal de documentação. Confirmar no domínio institucional o acesso ao release e à documentação vigente proveniente de seu ZIP. Registrar a versão, a revisão e o resultado de cada publicação. Se o release já estiver público e uma dessas publicações falhar, retomar a etapa pendente para a mesma versão, preservando a tag e os artefatos publicados. [PENDENTE-CODIGO]
 
-Um patch de segurança explicitamente autorizado sem nova integração DEVE incrementar apenas o componente final, conservar exatamente as integrações publicadas e identificar a correção e a migração nas notas. A v0.2.2 aplica a issue #4 sobre a v0.2.1. [PENDENTE-CODIGO]
+Um patch de segurança explicitamente autorizado sem nova integração DEVE incrementar apenas o componente final, conservar exatamente as integrações publicadas e identificar a correção e a migração nas notas. A v0.2.2 aplica a issue #4 sobre a v0.2.1. [94a8616]
 
 Após o release individual da última integração, o Caminus DEVE receber a versão final `0.3.0` somente quando todas as Issues do escopo e todas as integrações estiverem implementadas, funcionais e testadas. Revalidar o conjunto, incluindo o funcionamento nativo e a compatibilidade das integrações entregues, e aplicar à versão final as mesmas verificações de pacotes, site e portal. [PENDENTE-CODIGO]
 
