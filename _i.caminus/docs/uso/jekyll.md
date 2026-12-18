@@ -1,6 +1,6 @@
 # Usar o Caminus com Jekyll
 
-Esta integração opcional está em validação. O ensaio local inclui Jekyll e a CLI de gestão. A entrega entre repositórios ainda requer validação no GitHub Actions.
+Esta integração opcional está em validação. A compilação editorial e o envio do artefato foram testados no GitHub Actions. A entrega entre repositórios ainda requer validação.
 
 O administrador ativa uma única identidade institucional por instalação. O CMS cuida das contas e das permissões editoriais. A integração pode criar, alterar e remover apenas os próprios cadastros, sem abrir Issues. Um destino igual ao de outro cadastro não transfere sua titularidade. Consulte o [contrato de integração](../../../_i.rcf/operacao/integracoes.md).
 
@@ -22,9 +22,10 @@ Use Ruby 3.4 e o Bundler. Se já houver um `Gemfile`, preserve os plugins e as v
 ```ruby
 source "https://rubygems.org"
 gem "jekyll", "~> 4.3"
+gem "bigdecimal"
 ```
 
-Execute `bundle install` e versione também o `Gemfile.lock`. Inclua a plataforma Linux do runner no lockfile quando necessário. O modelo usa `BUNDLE_FROZEN=true`.
+Execute `bundle install` e versione também o `Gemfile.lock`. Se você usa Windows ou macOS, inclua a plataforma do runner com `bundle lock --add-platform x86_64-linux`. O modelo usa `BUNDLE_FROZEN=true`. Se o Liquid falhar ao carregar `bigdecimal` no Ruby 3.4, confira se a dependência aparece tanto no Gemfile quanto no lockfile enviado.
 
 Defina a origem e o prefixo de publicação em `_config.yml`. Use `baseurl: ""` quando o site ocupar a raiz do domínio.
 
