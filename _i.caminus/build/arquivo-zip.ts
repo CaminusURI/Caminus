@@ -1,8 +1,11 @@
+// Caminus · JeanCarloEM (https://www.jeancarloem.com) · MPL 2.0 (../../LICENSE.md)
+// https://github.com/CaminusURI/Caminus · _i.rcf/operacao/publicacao.md
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createRequire, isBuiltin } from 'node:module';
 import { join, posix } from 'node:path';
 import { pacoteEleventy } from './pacote-eleventy.ts';
+import { verificarIdiomas } from './idiomas.ts';
 import type { PluginBuild } from '../prototipos/interfaces/node_modules/esbuild/lib/main.js';
 
 const dependencias = createRequire(new URL('../produto/package.json', import.meta.url));
@@ -69,6 +72,7 @@ function jekyll(versao: string, revisao: string): Map<string, Buffer> {
   return arquivos;
 }
 
+/** Verifica os textos e o aceite da própria revisão antes de gerar o ZIP documental. */
 function documentos(versao: string, revisao: string): Map<string, Buffer> {
   validarVersao(versao);
   const sha = git('rev-parse', '--verify', revisao + '^{commit}').toString().trim();
@@ -79,7 +83,8 @@ function documentos(versao: string, revisao: string): Map<string, Buffer> {
     if (!markdown.length) throw Error('Documentação ausente em ' + raiz);
     nomes.push(...markdown);
   }
-  const arquivos = new Map(nomes.map(nome => [nome, git('show', sha + ':' + nome)] as const));
+  const arquivos = new Map(nomes.map(nome => [nome, lerArquivo(sha, nome)] as const));
+  verificarIdiomas(arquivos, lerArquivo(sha, '_i.caminus/config/idiomas.json'));
   arquivos.set('VERSION', Buffer.from(versao + '\n'));
   return arquivos;
 }

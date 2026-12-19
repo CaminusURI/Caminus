@@ -1,5 +1,7 @@
 # Build, publicação e documentação
 
+**Português (Brasil)** · [English (US)](../en-US/operacao/publicacao.md) · [Español](../es/operacao/publicacao.md)
+
 ## Estrutura do projeto
 
 A estrutura abaixo define fronteiras. Os nomes de fontes e artefatos são referências para a implementação, respeitando os pontos de entrada fixos, os [caminhos públicos](../arquitetura/rotas.md) e os diretórios exigidos pelo GitHub.
@@ -100,3 +102,5 @@ A página institucional DEVE apresentar somente capturas mobile do `404.html` re
 O português do Brasil (pt-BR) permanece o idioma principal e a referência em caso de divergência. Somente o README do produto e o RCF completo (índice, módulos e planejamento) DEVEM existir em pt-BR, inglês dos EUA (en-US) e espanhol (es). A regra NÃO DEVE abranger governança, guias, licença ou interface do produto. No GitHub e no Pages, a entrada sem escolha de idioma DEVE abrir em en-US. Cada documento DEVE oferecer no início links diretos, acessíveis por teclado, para o mesmo documento nos três idiomas da mesma revisão. Links entre esses documentos DEVEM manter o idioma e alcançar a seção correspondente. [PENDENTE-CODIGO]
 
 Toda inclusão, alteração ou remoção DEVE ser refletida nos três idiomas na mesma revisão. A revisão editorial DEVE conferir significado, força normativa, condições, exceções, exemplos e compatibilidade entre README e RCF. A verificação do build e do ZIP documental DEVE bloquear publicação com tradução ausente, desatualizada ou órfã, estrutura incompatível, literal técnico divergente ou referência interna quebrada. O ZIP DEVE incluir as três versões sem alterar os pacotes históricos. [PENDENTE-CODIGO]
+
+Quando a atualização desses documentos no Pages exigir um novo ZIP estável, a entrega documental DEVE incrementar apenas o componente final da versão e preservar o produto e as integrações publicadas. Os três idiomas DEVEM passar por `npm run verificar:idiomas`. Após a revisão conjunta, `npm run verificar:idiomas -- --registrar` registra o aceite dos textos. O build e a publicação NÃO DEVEM renovar esse aceite automaticamente. [PENDENTE-CODIGO]

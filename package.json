@@ -21,7 +21,8 @@
   },
   "scripts": {
     "verificar:raiz": "node _i.caminus/build/verificar-raiz.ts",
-    "build": "npm run verificar:raiz && npm run build:404",
+    "verificar:idiomas": "node _i.caminus/build/verificar-idiomas.ts",
+    "build": "npm run verificar:raiz && npm run verificar:idiomas && npm run build:404",
     "build:404": "node _i.caminus/prototipos/interfaces/compilar.mjs --produto",
     "clean": "npm run agent:clean",
     "check": "npm run agent:verify",

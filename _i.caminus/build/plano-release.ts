@@ -1,3 +1,5 @@
+// Caminus · JeanCarloEM (https://www.jeancarloem.com) · MPL 2.0 (../../LICENSE.md)
+// https://github.com/CaminusURI/Caminus · _i.rcf/operacao/publicacao.md
 /**
  * Confere a transição da última versão estável para a candidata.
  * A supervisão fornece os nomes publicados, os aceites comprovados na revisão
@@ -10,10 +12,13 @@ export function planejarComplementos(
   publicadas: readonly string[],
   aceitas: readonly string[],
   aceiteFinal: boolean,
-  patchSeguranca = false
+  patchSeguranca = false,
+  patchDocumental = false
 ): string[] {
   // Validação de aceiteFinal
   if (typeof patchSeguranca !== 'boolean' || (patchSeguranca && aceiteFinal)) throw Error('Patch de segurança incompatível com aceite final.');
+  if (typeof patchDocumental !== 'boolean' || (patchDocumental && (patchSeguranca || aceiteFinal)))
+    throw Error('Entrega documental incompatível com outro tipo de release.');
   if (typeof aceiteFinal !== 'boolean') {
     throw Error('aceiteFinal deve ser booleano.');
   }
@@ -83,7 +88,8 @@ export function planejarComplementos(
     // O patch de segurança não altera o conjunto de integrações aceitas.
     const novas = aceitasSet.size - publicadasSet.size;
     if (patchSeguranca && novas !== 0) throw Error('Patch de segurança exige o mesmo conjunto de integrações.');
-    if (!patchSeguranca && novas !== 1) {
+    if (patchDocumental && novas !== 0) throw Error('Entrega documental exige as mesmas integrações.');
+    if (!patchSeguranca && !patchDocumental && novas !== 1) {
       throw Error(`O incremento exige uma nova integração. Encontradas ${novas}.`);
     }
   } else {

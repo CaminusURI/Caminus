@@ -1,5 +1,7 @@
 # Resolvedor
 
+**Português (Brasil)** · [English (US)](../en-US/arquitetura/resolvedor.md) · [Español](../es/arquitetura/resolvedor.md)
+
 ## Consulta e confirmação de resposta
 
 O `404.html` do GitHub Pages é o ponto de entrada. O site deve servir esse documento mantendo a URL da rota solicitada no navegador. Só uma [rota válida](rotas.md) inicia resolução. No perfil de referência, ela DEVE gerar uma tentativa assíncrona de GET para o caminho exato do arquivo, na mesma origem e sob a base configurada. Montar o URL com componentes validados, sem reutilizar texto de query ou fragmento. Usar Fetch com método GET, modo `same-origin`, credenciais omitidas, cache local ignorado (`no-store`) e seguimento de redirects desabilitado (`redirect: "error"`). Nenhum service worker deve interceptar essa consulta. Registrar no teste de navegador a única tentativa HTTP de dados, inclusive em caso de erro. Essa contagem mede o tráfego de dados originado pelo resolvedor, independentemente de antecipação ou réplicas do CDN. [Padrão Fetch](https://fetch.spec.whatwg.org/)

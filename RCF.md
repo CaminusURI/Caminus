@@ -1,35 +1,37 @@
-# RCF do Caminus
+# Caminus RCF
 
-Caminus é um encurtador de URLs sem servidor de aplicação. O GitHub Pages entrega arquivos estáticos e o navegador resolve o código e abre o destino. O nome oficial foi escolhido pelo desenvolvedor em 8 de dezembro de 2026 pela associação criativa com caminhos até um destino. A [avaliação nominal](_i.rcf/planejamento.md#avaliação-de-caminus) registra os usos homônimos encontrados. A [norma de dados](_i.rcf/arquitetura/dados.md) define o cadastro manual de um destino e a compatibilidade com os envelopes já publicados.
+[Português (Brasil)](_i.rcf/pt-BR/RCF.md) · **English (US)** · [Español](_i.rcf/es/RCF.md)
 
-O cadastro manual corresponde a diretórios reais contados desde a raiz do domínio e usa por padrão a URL canônica por extenso no JSON da pasta. A [forma textual compactada](_i.rcf/arquitetura/dados.md#cadastro-manual-opcional-com-string-compactada) é facultativa e exige habilitação explícita. Um diretório com filhos e sem esse arquivo reserva o caminho sem autorizar redirecionamento. Uma pasta totalmente vazia não gera reserva persistente. O banco distribuído agrupa registros em shards com compactação própria. O perfil de referência distingue as modalidades localmente e faz um único GET de dados por tentativa de rota válida. A entrega do `404.html` e a navegação ao destino são operações distintas desse GET. As condições para avaliar um perfil excepcional estão na [norma do resolvedor](_i.rcf/arquitetura/resolvedor.md#exceção-condicional-para-rotas-ambíguas).
+Caminus is a URL shortener that runs without an application server. GitHub Pages serves static files and the browser resolves the code and opens the destination. The developer chose the official name on December 8, 2026, for its creative association with paths leading to a destination. The [name assessment](_i.rcf/en-US/planejamento.md#assessment-of-caminus) records other uses of the name. The [data specification](_i.rcf/en-US/arquitetura/dados.md) defines manual destination registration and compatibility with previously published envelopes.
 
-O repositório [CaminusURI/Caminus](https://github.com/CaminusURI/Caminus) mantém o produto e as fontes canônicas dos guias e deste RCF. Cada novo release DEVE distribuir o ZIP instalável e o ZIP documental correspondentes à mesma revisão. Portal, demonstração com acervo e suíte de testes são consumidores com repositórios e publicações próprios. Consulte as [fronteiras de distribuição](_i.rcf/operacao/publicacao.md#estrutura-do-projeto).
+Manual entries correspond to actual directories starting at the domain root. By default the directory's JSON file stores the full canonical URL. The [compressed text format](_i.rcf/en-US/arquitetura/dados.md#optional-manual-entry-with-a-compressed-string) is optional and requires explicit activation. A directory with children but no such file reserves the path without authorizing a redirect. A completely empty directory creates no persistent reservation. The distributed database groups records in shards with their own compression. The reference profile distinguishes the modes locally and makes a single data GET per valid route attempt. Serving `404.html` and navigating to the destination are separate operations from this GET. The [resolver specification](_i.rcf/en-US/arquitetura/resolvedor.md#conditional-exception-for-ambiguous-routes) defines when an exceptional profile may be evaluated.
 
-## Como ler esta especificação
+The [CaminusURI/Caminus](https://github.com/CaminusURI/Caminus) repository maintains the product and the canonical sources for the guides and this RCF. Each new release MUST distribute the installation ZIP and documentation ZIP from the same revision. The portal, the demo with its data collection, and the test suite are consumers with their own repositories and deployments. See [distribution boundaries](_i.rcf/en-US/operacao/publicacao.md#project-structure).
 
-**DEVE**, **NÃO DEVE** e **PODE** indicam obrigação, proibição e permissão. Exemplos, estimativas e recomendações identificados no texto são informativos. Uma escolha pendente só entra em vigor quando sua decisão for incorporada à norma responsável. Um perfil que dependa dessa escolha pode ser experimentado isoladamente, com os parâmetros publicados como provisórios.
+## How to read this specification
 
-O RCF fixa o escopo e distribui a autoridade normativa pelas áreas abaixo. A norma da área é a definição canônica de seu contrato. Configurações, código, testes, guias e exemplos devem aplicá-lo. Diante de contradição entre normas, corrija a especificação antes de implementar a regra em disputa. Os protótipos servem como evidência de intenção e ponto de partida para regressões.
+**MUST**, **MUST NOT**, and **MAY** indicate a requirement, prohibition, and permission respectively. Examples, estimates, and recommendations identified as such are informative. A pending choice takes effect only when the decision becomes part of the relevant specification. A profile that depends on this choice may be tested in isolation with its parameters published as provisional.
 
-| Norma | Contrato canônico |
+The RCF defines the scope and assigns normative authority to the areas below. Each area's specification is the canonical definition of its contract. Configuration, code, tests, guides, and examples must follow it. If specifications conflict, correct the specification before implementing the disputed rule. The prototypes provide evidence of intent and a starting point for regression tests.
+
+| Specification | Canonical contract |
 | --- | --- |
-| [Rotas e particionamento](_i.rcf/arquitetura/rotas.md) | URI curta, modalidades, namespaces, perfil de códigos e derivação do arquivo. |
-| [Dados e canonização](_i.rcf/arquitetura/dados.md) | Formato do JSON, equivalência de destinos, integridade e consulta reversa. |
-| [Resolvedor](_i.rcf/arquitetura/resolvedor.md) | Consulta HTTP, validação da resposta, navegação e interface do `404.html`. |
-| [Gestão de cadastros](_i.rcf/operacao/cadastros.md) | Identidade e autorização pelo GitHub, edição manual, processamento de Issues e transações. |
-| [Núcleo e integrações opcionais](_i.rcf/operacao/integracoes.md) | Identidade institucional, autorização delegada, sincronização editorial e equivalência entre linguagens. |
-| [Build, publicação e documentação](_i.rcf/operacao/publicacao.md) | [Configuração centralizada](_i.rcf/operacao/publicacao.md#configuração-centralizada), estrutura do projeto, entrega por Actions e independência do produto. |
-| [Verificação e aceite](_i.rcf/verificacao.md) | Critérios de aceite automatizados e operacionais. |
+| [Routes and partitioning](_i.rcf/en-US/arquitetura/rotas.md) | Short URI, modes, namespaces, code profile, and file derivation. |
+| [Data and canonicalization](_i.rcf/en-US/arquitetura/dados.md) | JSON format, destination equivalence, integrity, and reverse lookup. |
+| [Resolver](_i.rcf/en-US/arquitetura/resolvedor.md) | HTTP lookup, response validation, navigation, and the `404.html` interface. |
+| [Record management](_i.rcf/en-US/operacao/cadastros.md) | GitHub identity and authorization, manual editing, Issue processing, and transactions. |
+| [Core and optional integrations](_i.rcf/en-US/operacao/integracoes.md) | Institutional identity, delegated authorization, editorial synchronization, and equivalence across programming languages. |
+| [Build, publishing, and documentation](_i.rcf/en-US/operacao/publicacao.md) | [Centralized configuration](_i.rcf/en-US/operacao/publicacao.md#centralized-configuration), project structure, delivery through Actions, and product independence. |
+| [Verification and acceptance](_i.rcf/en-US/verificacao.md) | Automated and operational acceptance criteria. |
 
-## Base examinada
+## Baseline reviewed
 
-O [planejamento consolidado](_i.rcf/planejamento.md#pendências-para-decisão) reúne as perguntas em aberto e remete às normas responsáveis. A descrição abaixo corresponde ao inventário inicial.
+The [consolidated plan](_i.rcf/en-US/planejamento.md#pending-decisions) collects open questions and links to the relevant specifications. The description below reflects the initial inventory.
 
-A revisão inicial continha as três propostas HTML abaixo, um README inicial e a licença MPL 2.0. As novas [prévias de interface e seu contrato](_i.rcf/arquitetura/resolvedor.md#idiomas-e-prévias-visuais) são exclusivamente para avaliação.
+The initial revision contained the three HTML proposals below, an initial README, and the MPL 2.0 license. The new [interface previews and their contract](_i.rcf/en-US/arquitetura/resolvedor.md#languages-and-visual-previews) are for evaluation only.
 
-| Artefato | O que orienta a especificação |
+| Artifact | What informed the specification |
 | --- | --- |
-| [404.prop1.html](https://github.com/CaminusURI/Caminus/blob/90824eed6ab5dc25806a62c733f4688bc0836d42/_i.caminus/prototipos/historico/404.prop1.html) | Experimenta conversão posicional e distribuição em diretórios. O fluxo lê configuração, código e hash em três requisições sequenciais. A condição `true \|\| …` força XHR e a leitura de `location.href` mistura rota com os demais componentes da URL. O novo contrato exige configuração embutida, rota pelo caminho e destino completo na primeira resposta. |
-| [404.prop2.html](https://github.com/CaminusURI/Caminus/blob/90824eed6ab5dc25806a62c733f4688bc0836d42/_i.caminus/prototipos/historico/404.prop2.html) | Experimenta GET assíncrono e cadastro por JSON. A expressão que remove o último segmento consulta `/data.json` para `/fulodetal` e `/amendoa/data.json` para `/amendoa/plus`. O atalho `/radio` inicia navegação sem encerrar a resolução. O array de uma URL não identifica o registro e a checagem com `new URL` não limita o esquema. O `noscript` combina conteúdo embutido e navegação externa. |
-| [NOSCRIPT.prop.html](https://github.com/CaminusURI/Caminus/blob/90824eed6ab5dc25806a62c733f4688bc0836d42/_i.caminus/prototipos/historico/NOSCRIPT.prop.html) | Oferece uma fonte editável e visualizável com mensagens em quatro idiomas. O build deverá extrair o conteúdo do fragmento e manter o invólucro de prévia separado. |
+| [404.prop1.html](https://github.com/CaminusURI/Caminus/blob/90824eed6ab5dc25806a62c733f4688bc0836d42/_i.caminus/prototipos/historico/404.prop1.html) | Tests positional conversion and directory distribution. The flow reads configuration, code, and hash in three sequential requests. The condition `true \|\| …` forces XHR and reading `location.href` mixes the route with other URL components. The new contract requires embedded configuration, path-based routing, and the full destination in the first response. |
+| [404.prop2.html](https://github.com/CaminusURI/Caminus/blob/90824eed6ab5dc25806a62c733f4688bc0836d42/_i.caminus/prototipos/historico/404.prop2.html) | Tests asynchronous GET and JSON registration. The expression that removes the last segment requests `/data.json` for `/fulodetal` and `/amendoa/data.json` for `/amendoa/plus`. The `/radio` shortcut starts navigation without terminating resolution. A single-URL array does not identify the record and the `new URL` check does not restrict the scheme. The `noscript` combines inline content with external navigation. |
+| [NOSCRIPT.prop.html](https://github.com/CaminusURI/Caminus/blob/90824eed6ab5dc25806a62c733f4688bc0836d42/_i.caminus/prototipos/historico/NOSCRIPT.prop.html) | Provides an editable, previewable source with messages in four languages. The build must extract the fragment content and keep the preview wrapper separate. |

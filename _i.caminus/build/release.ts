@@ -1,7 +1,8 @@
+// Caminus · JeanCarloEM (https://www.jeancarloem.com) · MPL 2.0 (../../LICENSE.md)
+// https://github.com/CaminusURI/Caminus · _i.rcf/operacao/publicacao.md
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdtempSync, readdirSync, readFileSync, mkdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { planejarComplementos } from './plano-release.ts';
@@ -16,10 +17,12 @@ const entrega: {
   emValidacao: string | null;
   aceiteFinal: boolean;
   patchSeguranca: boolean;
+  patchDocumental: boolean;
 } = {
-  anterior: '0.2.1',
+  anterior: '0.2.2',
   publicadas: ['jekyll'],
-  patchSeguranca: true,
+  patchSeguranca: false,
+  patchDocumental: true,
   aceitas: ['jekyll'],
   emValidacao: null,
   aceiteFinal: false,
@@ -42,9 +45,16 @@ if (acao === 'publicar' && entrega.emValidacao !== null) {
   throw Error('Integração em validação. A publicação exige o aceite registrado na revisão.');
 }
 const selecao = entrega.emValidacao === null ? entrega.aceitas : [...entrega.aceitas, entrega.emValidacao];
-const modos = planejarComplementos(entrega.anterior, versao, entrega.publicadas, selecao, entrega.aceiteFinal, entrega.patchSeguranca);
+const modos = planejarComplementos(entrega.anterior, versao, entrega.publicadas, selecao, entrega.aceiteFinal,
+  entrega.patchSeguranca, entrega.patchDocumental);
 const revisao = ler('git',['rev-parse','HEAD']);
 if (ler('git',['status','--porcelain'])) throw Error('Há alterações no checkout. Use a revisão exata do produto.');
+if (entrega.patchDocumental) {
+  const base = 'refs/tags/v' + entrega.anterior;
+  const mudancas = ler('git', ['diff', '--name-only', '--no-renames', base, revisao, '--', '_i.caminus']);
+  if (mudancas && mudancas.split('\n').some(nome => !/^_i\.caminus\/(?:build\/(?:arquivo-zip|verificar-idiomas|idiomas|plano-release|release)\.ts|config\/idiomas\.json)$/.test(nome)))
+    throw Error('Entrega documental com alteração nas fontes do produto ou das integrações.');
+}
 const saida = resolve(destino);
 const complementos = modos.map(modo => ({
   modo, nome: 'caminus-' + modo + '-' + versao + '.zip',
@@ -65,22 +75,33 @@ function conferirOrigem() {
   if (ler('gh',['api','repos/'+repo+'/commits/main','--jq','.sha']) !== revisao) {
     throw Error('A revisão local precisa coincidir com main no upstream.');
   }
-  const atual = lerReleaseAnterior(JSON.parse(ler('gh',['api','repos/'+repo+'/releases/latest'])));
+  const dados = JSON.parse(ler('gh',['api','repos/'+repo+'/releases/latest']));
+  const atual = lerReleaseAnterior(dados);
   if (atual.versao !== entrega.anterior || atual.publicadas.length !== entrega.publicadas.length ||
       atual.publicadas.some(id => !entrega.publicadas.includes(id))) {
     throw Error('A versão ou os pacotes da base publicada divergiram. Revise o plano de entrega.');
   }
-  planejarComplementos(atual.versao, versao, atual.publicadas, entrega.aceitas, entrega.aceiteFinal, entrega.patchSeguranca);
+  if (entrega.patchDocumental) {
+    const anterior = dados.assets.find((item: { name: string }) => item.name === 'caminus-' + atual.versao + '.zip');
+    if (anterior?.digest !== 'sha256:' + hash(saida, produto))
+      throw Error('Uma entrega documental não pode alterar o ZIP instalável.');
+  }
+  planejarComplementos(atual.versao, versao, atual.publicadas, entrega.aceitas, entrega.aceiteFinal,
+    entrega.patchSeguranca, entrega.patchDocumental);
 }
 
 function hash(pasta: string, nome: string) {
   return createHash('sha256').update(readFileSync(join(pasta,nome))).digest('hex');
 }
 
+/** Materializa apenas a revisão selecionada em estágio limpo, sem criar outra raiz Git. */
 function preparar(pasta: string, trabalho: string) {
   const fonte = join(trabalho,'fonte');
-  executar('git',['clone','--quiet','--no-checkout','--no-local',raiz,fonte],trabalho);
-  executar('git',['-c','core.autocrlf=false','checkout','--quiet','--detach',revisao],fonte);
+  const env = { ...process.env, GIT_INDEX_FILE: join(trabalho, 'indice') };
+  const opcoes = { cwd: raiz, env, windowsHide: true };
+  execFileSync('git', ['read-tree', revisao], opcoes);
+  execFileSync('git', ['-c','core.autocrlf=false','checkout-index','--all',
+    '--prefix=' + fonte.replaceAll('\\', '/') + '/'], opcoes);
   for (const modulo of ['produto','prototipos/interfaces']) {
     const cwd = join(fonte,'_i.caminus',modulo);
     if (process.platform === 'win32') executar('cmd.exe',['/d','/c','npm ci --no-audit --no-fund'],cwd);
@@ -92,7 +113,9 @@ function preparar(pasta: string, trabalho: string) {
   }
 }
 
-const trabalho = mkdtempSync(join(tmpdir(),'caminus-release-'));
+const dist = join(raiz, '_i.caminus', 'dist');
+mkdirSync(dist, { recursive: true });
+const trabalho = mkdtempSync(join(dist,'caminus-release-'));
 try {
   if (acao === 'preparar') {
     if (existsSync(saida)) throw Error('Escolha um diretório de saída novo.');
@@ -126,6 +149,8 @@ try {
       throw Error('O arquivo difere da revisão canônica: ' + nome);
     const notas = join(trabalho,'notas.md');
     writeFileSync(notas,['Caminus ' + tag,'','Revisão Git: ' + revisao,'Base: v' + entrega.anterior,
+      ...(entrega.patchDocumental ? ['FT-008 e FT-009 — README e RCF em português do Brasil, inglês dos EUA e espanhol.',
+        'O GitHub e o Pages abrem em inglês. O português permanece a referência do projeto. O produto e as integrações permanecem inalterados.', ''] : []),
       ...(entrega.patchSeguranca ? ['#4 · FT-006 e FT-007 — Permissões por canal, operação e instalação.',
         'Por padrão, só a gestão manual está ativa. Ao atualizar, migre _i.actions/politica.json e autorize explicitamente as operações necessárias. Consulte o guia de instalação antes de reativar a gestão.', ''] : []),
       'Integrações: ' + entrega.aceitas.join(', '),'','SHA-256','','~~~',

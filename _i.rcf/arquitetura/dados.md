@@ -1,5 +1,7 @@
 # Dados e canonização
 
+**Português (Brasil)** · [English (US)](../en-US/arquitetura/dados.md) · [Español](../es/arquitetura/dados.md)
+
 ## Identidade e representação
 
 Cada código canônico ativo identifica exatamente um destino canônico e cada destino canônico ativo tem exatamente um código, considerando o conjunto das duas modalidades. O repositório é a fonte de verdade. A conferência global DEVE percorrer as duas modalidades usando a equivalência de código de [Rotas](rotas.md) e a equivalência de destino desta norma.

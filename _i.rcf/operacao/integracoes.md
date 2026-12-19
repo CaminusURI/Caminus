@@ -1,5 +1,7 @@
 # Núcleo e integrações opcionais
 
+**Português (Brasil)** · [English (US)](../en-US/operacao/integracoes.md) · [Español](../es/operacao/integracoes.md)
+
 ## Autoridade
 
 Cada instalação de CMS ou SSG representa **uma única identidade institucional**. A gestão de contas, permissões, autenticação e auditoria editorial compete exclusivamente à plataforma. O Caminus NÃO DEVE solicitar, importar ou persistir a identidade individual dos usuários editoriais. A prova administrativa de quem habilita a integração permanece na infraestrutura de gestão.

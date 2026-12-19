@@ -1,5 +1,7 @@
 # Verificação e aceite
 
+**Português (Brasil)** · [English (US)](en-US/verificacao.md) · [Español](es/verificacao.md)
+
 As verificações abaixo são critérios de aceite para a implementação. O RCF pode ser revisado por consistência e simulação de exemplos antes de existirem bundle, workflows ou implantação. Para uma release, registrar o commit, ambiente de execução, fixtures, métricas e resultado dos testes aplicáveis.
 
 | Área | Casos mínimos e evidência exigida |

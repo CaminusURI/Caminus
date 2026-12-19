@@ -1,0 +1,57 @@
+{
+  "format": "agents-rcf-trace/v1",
+  "schema": 1,
+  "entries": [
+    {
+      "artifacts": [
+        "RCF.md",
+        "README.md",
+        "_i.caminus/build/arquivo-zip.ts",
+        "_i.caminus/build/idiomas.ts",
+        "_i.caminus/build/release.ts"
+      ],
+      "commit": "",
+      "ft": "FT-009",
+      "id": "45bc2a5374a9863573cb3816",
+      "line": 102,
+      "rcf": "_i.rcf/operacao/publicacao.md",
+      "sentenceSha256": "d2430a4e034fc917e42a2595fc64902f7d7795ed35e52ff6a09ce43ca356a117",
+      "state": "pending",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
+        "RCF.md",
+        "README.md",
+        "_i.caminus/build/arquivo-zip.ts",
+        "_i.caminus/build/idiomas.ts",
+        "_i.caminus/build/release.ts"
+      ],
+      "commit": "",
+      "ft": "FT-009",
+      "id": "6e6c385c24f7842711c0cbf7",
+      "line": 104,
+      "rcf": "_i.rcf/operacao/publicacao.md",
+      "sentenceSha256": "75ddee2b9d43e3fa4d04e4edce620a4acb738052733574f3c8826823fd3262d3",
+      "state": "pending",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
+        "RCF.md",
+        "README.md",
+        "_i.caminus/build/arquivo-zip.ts",
+        "_i.caminus/build/idiomas.ts",
+        "_i.caminus/build/release.ts"
+      ],
+      "commit": "",
+      "ft": "FT-009",
+      "id": "ce96506a81fdfb465610d227",
+      "line": 106,
+      "rcf": "_i.rcf/operacao/publicacao.md",
+      "sentenceSha256": "54ec95f06af96d366c419280dc7bf0f3a67a51defa39b94d9838f6203830bb24",
+      "state": "pending",
+      "syncCommit": ""
+    }
+  ]
+}

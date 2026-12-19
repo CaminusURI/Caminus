@@ -1,5 +1,7 @@
 # Rotas e particionamento
 
+**Português (Brasil)** · [English (US)](../en-US/arquitetura/rotas.md) · [Español](../es/arquitetura/rotas.md)
+
 ## Base pública e caminho curto
 
 Cada build DEVE embutir, a partir da [configuração centralizada](../operacao/publicacao.md#configuração-centralizada), a base pública absoluta do pathname, os aliases de publicação e a projeção dos perfis e caminhos públicos. Na publicação do Caminus os códigos começam em `/` do domínio. Uma montagem em subcaminho, como `/to.jcem/`, pode exercitar a configuração em ensaio, mas não satisfaz a correspondência pública decidida para o produto. O segmento do repositório, a origem dos dados e a modalidade nunca são deduzidos por sondagem ou por busca relativa à página de erro.

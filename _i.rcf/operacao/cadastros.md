@@ -1,5 +1,7 @@
 # Gestão de cadastros
 
+**Português (Brasil)** · [English (US)](../en-US/operacao/cadastros.md) · [Español](../es/operacao/cadastros.md)
+
 ## Canais e estado
 
 As exigências de conta GitHub, Issue, permissões do solicitante e política de alterações deste módulo regem os canais nativos. Na [gestão delegada](integracoes.md), a titularidade e a evidência da operação pertencem à instalação ativada. O contrato institucional substitui somente os requisitos específicos de identidade, evento, política e resposta de Issues para esses registros. Permanecem comuns o inventário, a autoridade de emissão, a transação, a integridade, a proteção de referências e a confirmação da publicação. Nenhuma integração recebe permissão para modificar cadastros manuais de mantenedores ou registros de Issues. Uma Issue não pode alterar nem remover um registro institucional.

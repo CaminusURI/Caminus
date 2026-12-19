@@ -1,27 +1,28 @@
 # <img src="https://raw.githubusercontent.com/CaminusURI/institucional/main/marca.png" alt="" width="32" height="32"> Caminus
 
-[![Build e testes do Caminus](https://github.com/CaminusURI/tests/actions/workflows/testes.yml/badge.svg?branch=main)](https://github.com/CaminusURI/tests/actions/workflows/testes.yml) [![Release do produto](https://img.shields.io/github/v/release/CaminusURI/Caminus?label=release)](https://github.com/CaminusURI/Caminus/releases/latest)
+[Português (Brasil)](_i.rcf/pt-BR/README.md) · **English (US)** · [Español](_i.rcf/es/README.md)
+[![Caminus build and tests](https://github.com/CaminusURI/tests/actions/workflows/testes.yml/badge.svg?branch=main)](https://github.com/CaminusURI/tests/actions/workflows/testes.yml) [![Product release](https://img.shields.io/github/v/release/CaminusURI/Caminus?label=release)](https://github.com/CaminusURI/Caminus/releases/latest)
 
-Caminus é um encurtador de URLs para quem publica um site estático e quer manter seus links no próprio domínio. O navegador encontra o destino com um único GET de dados. O site pode ser hospedado no GitHub Pages ou em outro host que sirva uma página 404 personalizada na URI solicitada.
+Caminus is a URL shortener for people who publish a static site and want to keep their links on their own domain. The browser finds the destination with a single GET request for data. You can host the site on GitHub Pages or any host that serves a custom 404 page at the requested URI.
 
-- **Cadastros manuais** usam nomes legíveis, como `/guia/inicio/`. O arquivo `guia/inicio/data.json` guarda o destino por extenso e pode ser editado junto com o site.
-- **Códigos distribuídos** compartilham arquivos chamados *shards*. O código determina qual arquivo consultar. O leitor de JSON e DEFLATE faz parte da própria `404.html`.
-- **Permissões de gestão** começam com acesso apenas manual. Você escolhe quem pode criar, alterar ou remover links por GitHub Issues e quais operações delegar a cada instalação de CMS ou SSG.
+- **Manual entries** use readable names such as `/guia/inicio/`. The file `guia/inicio/data.json` stores the full destination URL. You can edit it alongside the site.
+- **Distributed codes** share files called *shards*. The code determines which file to request. The JSON and DEFLATE reader is built into `404.html`.
+- **Management permissions** start with manual access only. You choose who can create, change, or remove links through GitHub Issues and which operations to delegate to each CMS or SSG installation.
 
-## Instalação
+## Installation
 
-Abra os [releases oficiais](https://github.com/CaminusURI/Caminus/releases/latest) e escolha o pacote instalável `caminus-X.Y.Z.zip` da versão desejada. O arquivo `caminus-docs-X.Y.Z.zip` reúne os guias e o RCF da mesma revisão. Os releases históricos 0.1.0 e 0.2.0 usam `.tar.gz`; o primeiro contém apenas o resolvedor e o índice, e o segundo já inclui a gestão por Issues. Extraia o pacote instalável na raiz do seu repositório e configure o Pages para publicar por GitHub Actions. O guia cobre as permissões, a ativação do fluxo e as atualizações. [Instalar e usar o Caminus](_i.caminus/docs/uso/instalacao.md)
+Open the [official releases](https://github.com/CaminusURI/Caminus/releases/latest) and select the `caminus-X.Y.Z.zip` installation package for the version you want. The `caminus-docs-X.Y.Z.zip` file contains the guides and RCF from the same revision. Historical releases 0.1.0 and 0.2.0 use `.tar.gz`. The former contains only the resolver and index. The latter also includes management through Issues. Extract the installation package at the root of your repository and set up Pages to deploy through GitHub Actions. The guide covers permissions, workflow activation, and updates. [Install and use Caminus](_i.caminus/docs/uso/instalacao.md)
 
-Depois de [autorizar a criação por Issue](_i.caminus/docs/uso/instalacao.md#permissões-de-gestão) para sua conta, abra uma Issue com o título `[Caminus]` e o corpo `Criar <https://example.org/guia>`. O fluxo informa o código na própria Issue após a confirmação no host. Quem mantém o domínio também pode escolher um nome por diretório e editar sua URL por extenso. [Cadastros manuais](_i.caminus/docs/uso/cadastros-manuais.md)
+After you [enable creation through Issues](_i.caminus/docs/uso/instalacao.md#permissões-de-gestão) for your account, open an Issue with the title `[Caminus]` and body `Criar <https://example.org/guia>`. The workflow posts the code in the Issue after verifying it on the host. Domain maintainers can also choose a directory name and edit the full URL. [Manual entries](_i.caminus/docs/uso/cadastros-manuais.md)
 
-## Documentação
+## Documentation
 
-[Portal institucional](https://caminus.jcem.pro/) · [Documentação por versão](https://caminus.jcem.pro/docs/) · [Demonstração](https://d.caminus.jcem.pro/) · [Relatório de testes](https://t.caminus.jcem.pro/)
+[Project website](https://caminus.jcem.pro/) · [Documentation by version](https://caminus.jcem.pro/docs/) · [Demo](https://d.caminus.jcem.pro/) · [Test report](https://t.caminus.jcem.pro/)
 
-[Instalar e usar](_i.caminus/docs/uso/instalacao.md) · [Desenvolver e publicar](_i.caminus/docs/tecnica/arquitetura.md) · [RCF do Caminus](RCF.md)
+[Install and use](_i.caminus/docs/uso/instalacao.md) · [Develop and publish](_i.caminus/docs/tecnica/arquitetura.md) · [Caminus RCF](RCF.md)
 
-A [integração opcional com Jekyll](_i.caminus/docs/uso/jekyll.md) usa o complemento `caminus-jekyll-X.Y.Z.zip` da mesma versão. Dois ramos protegidos do seu repositório separam a compilação do site da gestão dos links. A integração exige delegação explícita. O guia mostra como mudar o destino sem perder o código e como remover apenas os links criados pela integração.
+The [optional Jekyll integration](_i.caminus/docs/uso/jekyll.md) uses the matching `caminus-jekyll-X.Y.Z.zip` add-on. Two protected branches in your repository separate the site build from link management. The integration requires explicit delegation. The guide shows how to change a destination without losing the code and how to remove only the links created by the integration.
 
-Consulte a [governança operacional](https://github.com/CaminusURI/Caminus/blob/main/AGENTS.md) para trabalhar no repositório.
+See the [operational governance rules](https://github.com/CaminusURI/Caminus/blob/main/AGENTS.md) for work in this repository.
 
-Autoria de [JeanCarloEM](https://www.jeancarloem.com). [Repositório do Caminus](https://github.com/CaminusURI/Caminus). Distribuído sob a [Mozilla Public License 2.0](LICENSE.md).
+By [JeanCarloEM](https://www.jeancarloem.com). [Caminus repository](https://github.com/CaminusURI/Caminus). Distributed under the [Mozilla Public License 2.0](LICENSE.md).
