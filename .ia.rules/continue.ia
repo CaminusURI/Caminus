@@ -8,4 +8,3 @@ FT-004|status=RCF definido|origem=.ia.rules/state/requests/FT-004/request.md|con
 Conciliar as Issues #1, #2 e #3 com o RCF e a distribuição conforme .ia.rules/state/requests/FT-004/adendo-04.md. Reservar v0.3.0 para o aceite final de todas as Issues e integrações.
 FT-005|status=em desenvolvimento|depende=FT-004|origem=.ia.rules/state/requests/FT-004/adendo-01.md|autorizacao=.ia.rules/state/requests/FT-004/adendo-03.md|contexto=.ia.rules/state/contexts/FT-004/plano.md
 Aplicar .ia.rules/state/requests/FT-004/adendo-05.md. Validar Jekyll em um único repositório, restaurar tests, publicar v0.2.1, site e portal, atualizar a demo preservando o acervo e interromper até solicitação explícita.
-FT-009|status=aguardando Pages|release=0.2.3|depende=FT-008|origem=.ia.rules/state/requests/FT-008/request.md|contexto=.ia.rules/state/contexts/FT-008/plano.md
