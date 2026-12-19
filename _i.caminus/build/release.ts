@@ -108,8 +108,9 @@ function preparar(pasta: string, trabalho: string) {
     else executar('npm',['ci','--no-audit','--no-fund'],cwd);
   }
   executar(process.execPath,['_i.caminus/build/montar-produto.ts','--pacote',join(pasta,produto)],fonte);
+  // O empacotador do estágio consulta os blobs da revisão na única raiz Git.
   for (const {modo, nome} of complementos) {
-    executar(process.execPath, ['_i.caminus/build/arquivo-zip.ts',modo,join(pasta,nome),versao,revisao],fonte);
+    executar(process.execPath, [join(fonte,'_i.caminus/build/arquivo-zip.ts'),modo,join(pasta,nome),versao,revisao],raiz);
   }
 }
 
