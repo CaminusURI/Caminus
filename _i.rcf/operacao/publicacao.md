@@ -94,3 +94,9 @@ O cabeçalho do portal DEVE apresentar um único seletor **Versão**, comum aos 
 O aceite do portal DEVE exercitar 0, 1, 10 e mais de 10 versões documentais disponíveis, verificar a navegação em desktop e mobile e demonstrar que as excedentes ficaram fora da geração e da publicação. Com dez versões, registrar o tempo de build, o tamanho publicado em bytes e o tempo de carregamento medido com as condições do ensaio.
 
 A página institucional DEVE apresentar somente capturas mobile do `404.html` real em execução, uma demonstração identificada por estado implementado. Incluir o processamento com sua animação, a ausência de código, o erro e todos os demais estados observados no produto. Conferir cada captura com o estado correspondente antes de publicar.
+
+### Idiomas do README e do RCF
+
+O português do Brasil (pt-BR) permanece o idioma principal e a referência em caso de divergência. Somente o README do produto e o RCF completo (índice, módulos e planejamento) DEVEM existir em pt-BR, inglês dos EUA (en-US) e espanhol (es). A regra NÃO DEVE abranger governança, guias, licença ou interface do produto. No GitHub e no Pages, a entrada sem escolha de idioma DEVE abrir em en-US. Cada documento DEVE oferecer no início links diretos, acessíveis por teclado, para o mesmo documento nos três idiomas da mesma revisão. Links entre esses documentos DEVEM manter o idioma e alcançar a seção correspondente. [PENDENTE-CODIGO]
+
+Toda inclusão, alteração ou remoção DEVE ser refletida nos três idiomas na mesma revisão. A revisão editorial DEVE conferir significado, força normativa, condições, exceções, exemplos e compatibilidade entre README e RCF. A verificação do build e do ZIP documental DEVE bloquear publicação com tradução ausente, desatualizada ou órfã, estrutura incompatível, literal técnico divergente ou referência interna quebrada. O ZIP DEVE incluir as três versões sem alterar os pacotes históricos. [PENDENTE-CODIGO]
