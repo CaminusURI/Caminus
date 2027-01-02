@@ -1,4 +1,7 @@
+# Caminus · JeanCarloEM (https://www.jeancarloem.com) · MPL 2.0 (../../../LICENSE.md)
+# https://github.com/CaminusURI/Caminus · _i.rcf/operacao/integracoes.md
 require "jekyll"
+require_relative "links"
 require_relative "entrega"
 
 module Caminus
@@ -16,7 +19,8 @@ module Caminus
 
       # Extrair configuração do Jekyll sob chave "caminus"
       config = site.config.fetch("caminus", {})
-      raise ArgumentError unless config.is_a?(Hash) && config.keys.all? { |k| k == "remover" }
+      raise ArgumentError unless config.is_a?(Hash) && config.keys.all? { |k| %w[remover links].include?(k) }
+      registrar_links if config.key?("links")
 
       # Um processo por build. Só entregar depois que todos os hooks terminarem.
       lotes = []

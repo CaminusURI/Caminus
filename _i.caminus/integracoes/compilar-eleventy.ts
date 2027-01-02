@@ -1,9 +1,14 @@
+// Caminus · JeanCarloEM (https://www.jeancarloem.com) · MPL 2.0 (../../LICENSE.md)
+// https://github.com/CaminusURI/Caminus · _i.rcf/operacao/integracoes.md
+import { criarLinks } from "./links.ts";
+export { criarLinks };
 import { realpath } from "node:fs/promises";
 import { resolve, relative, isAbsolute, sep } from "node:path";
 import { capturarEleventy } from "./eleventy.ts";
 import { entregarInventario } from "./entrega-node.ts";
 
 interface Config {
+  addFilter(name: string, fn: (...args: string[]) => string | null): void;
   dataFilterSelectors: Set<string>;
   on(evento: "eleventy.after", handler: (ev: Evento) => void): void;
 }
@@ -19,12 +24,15 @@ interface Evento {
   results: unknown[];
 }
 
+/** Instala os filtros opcionais antes do build e captura apenas a escrita confirmada. */
 export async function compilarEleventy(
   construir: (configurar: (config: Config) => void) => Promise<unknown>,
   base: string,
   remover: unknown,
-  ambiente: Record<string, string | undefined>
+  ambiente: Record<string, string | undefined>,
+  links?: unknown
 ): Promise<string> {
+  const consulta = links === undefined ? undefined : criarLinks(links);
   const cwdInicial = process.cwd();
 
   const runId = ambiente.GITHUB_RUN_ID;
@@ -49,6 +57,10 @@ export async function compilarEleventy(
   // Outros hooks ainda podem falhar depois deste evento. Aguarde write().
   const retorno = await construir(config => {
     configuracoes++;
+    if (consulta) {
+      config.addFilter("caminus_url", consulta.url);
+      config.addFilter("caminus_codigo", consulta.codigo);
+    }
     config.dataFilterSelectors.add("caminus");
     config.on("eleventy.after", evento => {
       eventosAcumulados.push(evento);

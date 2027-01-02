@@ -1,3 +1,6 @@
+// Caminus · JeanCarloEM (https://www.jeancarloem.com) · MPL 2.0 (../../LICENSE.md)
+// https://github.com/CaminusURI/Caminus · _i.rcf/operacao/publicacao.md
+import { versaoEstavel } from "./plano-release.ts";
 /** Lê o JSON do último release estável e preserva a ordem dos pacotes.
  * Confere a forma dos digests. A verificação dos bytes cabe à publicação.
  * O planejador valida os IDs contra o catálogo depois desta leitura.
@@ -15,8 +18,8 @@ export function lerReleaseAnterior(dados: unknown): { versao: string; publicadas
   if (prerelease !== false) {
     throw Error('prerelease deve ser false.');
   }
-  if (typeof tag_name !== 'string' || !/^v0\.2\.(0|[1-9][0-9]*)$/.test(tag_name)) {
-    throw Error('tag_name deve ser v0.2.0 ou v0.2.N com N decimal canônico sem zeros extras.');
+  if (typeof tag_name !== 'string' || !tag_name.startsWith('v') || !versaoEstavel(tag_name.slice(1))) {
+    throw Error('tag_name deve ser vX.Y.Z com componentes decimais canônicos.');
   }
   if (!Array.isArray(assets) || Object.getPrototypeOf(assets) !== Array.prototype) {
     throw Error('assets deve ser um array.');

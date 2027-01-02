@@ -1,5 +1,23 @@
+// Caminus · JeanCarloEM (https://www.jeancarloem.com) · MPL 2.0 (../../LICENSE.md)
+// https://github.com/CaminusURI/Caminus · _i.rcf/operacao/integracoes.md
+import { versaoEstavel } from "./plano-release.ts";
 import { Buffer } from "node:buffer";
 
+/** Fontes aprovadas para a projeção de links em ambos os pacotes. */
+export const fontesLinks = [
+  "_i.caminus/integracoes/links.ts",
+  "_i.caminus/nucleo/campos.ts",
+  "_i.caminus/nucleo/lote.ts",
+  "_i.caminus/nucleo/entrada.ts",
+  "_i.caminus/nucleo/inventario.ts",
+  "_i.caminus/config/caminus.json",
+  "_i.caminus/produto/src/rotas.ts",
+  "_i.caminus/produto/src/codigo-manual.ts",
+  "_i.caminus/produto/src/codigo-posicional.ts",
+  "_i.caminus/produto/src/shard.ts"
+];
+
+/** Monta o adaptador exclusivamente com blobs da revisão declarada. */
 export async function pacoteEleventy(
   versao: string,
   revisao: string,
@@ -7,20 +25,17 @@ export async function pacoteEleventy(
   compilar: (fontes: Map<string, Buffer>) => Promise<Buffer>
 ): Promise<Map<string, Buffer>> {
   // Validação de strings
-  if (typeof versao !== "string" || !/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.test(versao)) {
+  if (!versaoEstavel(versao)) {
     throw new Error("Versão inválida. Deve ser X.Y.Z sem zeros iniciais.");
   }
   if (typeof revisao !== "string" || !/^[0-9a-f]{40}$/.test(revisao)) {
     throw new Error("Revisão inválida. Deve ser SHA-1 de 40 caracteres hexadecimais minúsculos.");
   }
 
-  // Lista exata dos 11 arquivos exigidos
+  // Lista explícita das fontes e modelos.
   const caminhos = [
     "LICENSE.md",
-    "_i.caminus/nucleo/campos.ts",
-    "_i.caminus/nucleo/lote.ts",
-    "_i.caminus/nucleo/entrada.ts",
-    "_i.caminus/nucleo/inventario.ts",
+    ...fontesLinks,
     "_i.caminus/integracoes/eleventy.ts",
     "_i.caminus/integracoes/entrega-node.ts",
     "_i.caminus/integracoes/compilar-eleventy.ts",
@@ -39,7 +54,7 @@ export async function pacoteEleventy(
     buffers.set(caminho, Buffer.from(dado));
   }
 
-  const fontes = new Map([...buffers].filter(([nome]) => nome.endsWith(".ts")));
+  const fontes = new Map([...buffers].filter(([nome]) => nome.endsWith(".ts") || nome.endsWith(".json")));
 
   // Única chamada ao compilador
   const moduloCompilado = await compilar(fontes);

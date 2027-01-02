@@ -4,7 +4,8 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createRequire, isBuiltin } from 'node:module';
 import { join, posix } from 'node:path';
-import { pacoteEleventy } from './pacote-eleventy.ts';
+import { pacoteEleventy, fontesLinks } from './pacote-eleventy.ts';
+import { versaoEstavel } from './plano-release.ts';
 import { verificarIdiomas } from './idiomas.ts';
 import type { PluginBuild } from '../prototipos/interfaces/node_modules/esbuild/lib/main.js';
 
@@ -13,7 +14,7 @@ const { zipSync, unzipSync } = dependencias('fflate');
 const git = (...args: string[]): Buffer => execFileSync('git', args);
 
 function validarVersao(versao: string): void {
-  if (!/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.test(versao)) throw Error('Versão inválida.');
+  if (!versaoEstavel(versao)) throw Error('Versão inválida.');
 }
 
 function lerArquivo(revisao: string, caminho: string): Buffer {
@@ -24,12 +25,13 @@ function lerArquivo(revisao: string, caminho: string): Buffer {
 }
 
 // O compilador só enxerga os blobs da revisão escolhida, mesmo com um checkout diferente.
-async function compilarEleventy(fontes: Map<string, Buffer>): Promise<Buffer> {
+async function compilar(fontes: Map<string, Buffer>, entrada = '_i.caminus/integracoes/compilar-eleventy.ts'): Promise<Buffer> {
   const compilador = createRequire(new URL('../prototipos/interfaces/package.json', import.meta.url));
-  const entrada = '_i.caminus/integracoes/compilar-eleventy.ts';
+
   const lidas = new Set<string>();
   const { outputFiles } = await compilador('esbuild').build({
     entryPoints: [entrada], bundle: true, platform: 'node', format: 'esm', target: 'node24',
+    banner: { js: '// Caminus · JeanCarloEM (https://www.jeancarloem.com) · MPL 2.0 · https://github.com/CaminusURI/Caminus · _i.rcf/operacao/integracoes.md' },
     write: false, tsconfigRaw: {}, logLevel: 'silent',
     plugins: [{
       name: 'fontes-git',
@@ -45,7 +47,7 @@ async function compilarEleventy(fontes: Map<string, Buffer>): Promise<Buffer> {
           const contents = fontes.get(path);
           if (!contents) throw Error('Fonte ausente: ' + path);
           lidas.add(path);
-          return { contents, loader: 'ts' };
+          return { contents, loader: path.endsWith('.json') ? 'json' : 'ts' };
         });
       },
     }],
@@ -54,11 +56,12 @@ async function compilarEleventy(fontes: Map<string, Buffer>): Promise<Buffer> {
   return Buffer.from(outputFiles[0].contents);
 }
 
-function jekyll(versao: string, revisao: string): Map<string, Buffer> {
+/** Entrega a projeção executável junto com o adaptador Liquid, sem dependências npm no site. */
+async function jekyll(versao: string, revisao: string): Promise<Map<string, Buffer>> {
   validarVersao(versao);
   if (!/^[0-9a-f]{40}$/.test(revisao)) throw Error('Informe o SHA completo da revisão.');
 
-  const nomes = ['LICENSE.md', 'captura.rb', 'compilar.rb', 'inventario.rb', 'caminus.rb', 'entrega.rb',
+  const nomes = ['LICENSE.md', 'captura.rb', 'compilar.rb', 'inventario.rb', 'caminus.rb', 'entrega.rb', 'links.rb',
     'caminus-editorial.yml', 'caminus-gestao.yml'];
   const arquivos = new Map<string, Buffer>();
 
@@ -67,6 +70,9 @@ function jekyll(versao: string, revisao: string): Map<string, Buffer> {
     arquivos.set(nome, lerArquivo(revisao, caminho));
   }
 
+  const entrada = '_i.caminus/integracoes/links-cli.ts';
+  const fontes = new Map([...fontesLinks, entrada].map(nome => [nome, lerArquivo(revisao, nome)]));
+  arquivos.set('links.mjs', await compilar(fontes, entrada));
   arquivos.set('VERSION', Buffer.from(versao + '\n'));
   arquivos.set('REVISION', Buffer.from(revisao + '\n'));
   return arquivos;
@@ -94,10 +100,10 @@ let arquivos: Map<string, Buffer>;
 if (modo === 'docs' && args.length === 2) {
   arquivos = documentos(args[0], args[1]);
 } else if (modo === 'jekyll' && args.length === 2) {
-  arquivos = jekyll(args[0], args[1]);
+  arquivos = await jekyll(args[0], args[1]);
 } else if (modo === 'eleventy' && args.length === 2) {
   const [versao, revisao] = args;
-  arquivos = await pacoteEleventy(versao, revisao, nome => lerArquivo(revisao, nome), compilarEleventy);
+  arquivos = await pacoteEleventy(versao, revisao, nome => lerArquivo(revisao, nome), compilar);
 } else if (modo === 'produto' && args.length >= 2) {
   const [estagio, ...nomes] = args;
   arquivos = new Map(nomes.map(nome => [nome, readFileSync(join(estagio, nome))]));

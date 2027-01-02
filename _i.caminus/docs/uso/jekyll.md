@@ -139,3 +139,40 @@ Nunca grave o token no JSON ou no repositório. Copie o modelo `caminus-gestao.y
 - **Falha de publicação após o commit.** Reexecute a publicação nativa `caminus.yml` na gestão e confira o link. Preserve o diário e a última publicação íntegra.
 - **Desativação.** Desabilite o workflow de gestão, grave `"ativa": false` dentro de `contexto` e revogue o segredo de leitura se houver. A política inativa recusa novas operações. Os links já publicados permanecem.
 - **Atualização.** Preserve a política, a identidade e o estado com seu histórico. Atualize o produto, todos os módulos Ruby e os dois modelos a partir da mesma versão. Confira os IDs e o vínculo antes de reativar. Teste um cadastro existente e uma nova publicação.
+
+## Exibir a URL curta no Liquid
+
+A partir da v0.3.0, atualize os dois modelos de workflow e extraia também `links.rb` e `links.mjs` em `_i.jekyll/`. O recurso usa Node 24 uma vez por build, sem instalar pacotes npm. Quem só envia inventários pode manter a configuração anterior.
+
+Acrescente `links` à chave `caminus` de `_config.yml`. Mantenha `remover`, se houver. Informe nomes DNS em ASCII, sem protocolo, porta ou caminho. Para nomes internacionais, use punycode. Os hosts devem servir o mesmo acervo na raiz com HTTPS. O domínio principal precisa constar na lista. O Caminus não cria entradas DNS nem configura certificados.
+
+```yaml
+caminus:
+  links:
+    dominios: [go.example, curto.example]
+    principal: curto.example
+```
+
+No primeiro build, deixe o mapa ausente. Após o cadastro, confira o deploy de `caminus.yml` e abra o link publicado. Baixe o artefato `caminus-links.json` da execução correspondente de **Caminus gestão**. Confira a instalação e a revisão editorial. Use o arquivo completo como `_data/caminus_links.json` no próximo build. Substitua-o após novas sincronizações, inclusive remoções. Automatize a cópia apenas a partir de uma execução confiável com publicação confirmada. A entrega do artefato por si só indica aceite administrativo. Nunca copie o diário de gestão para o site.
+
+Exemplo de conteúdo do arquivo para um post com ID estável `art-42`.
+
+```json
+[{"tipo":"post","id":"art-42","codigo":"~A"}]
+```
+
+`compilar.rb` registra os filtros durante o build editorial. Para usar também em `bundle exec jekyll build`, crie `_plugins/caminus_links.rb` com estas duas linhas. O build deve permitir plugins locais.
+
+```ruby
+require_relative "../_i.jekyll/links"
+Caminus::Jekyll.registrar_links
+```
+
+```liquid
+{% assign curta = page.caminus.id | caminus_url: "post" %}
+{% if curta %}<a href="{{ curta | escape }}">Compartilhar</a>{% endif %}
+{{ "art-42" | caminus_url: "post", "go.example" }}
+{{ "art-42" | caminus_codigo: "post" }}
+```
+
+O post recebe `https://curto.example/~A`. As duas últimas expressões produzem `https://go.example/~A` e `~A`. O tipo padrão é `pagina`. Para uma coleção, use por exemplo `colecao:livros`. Em Ruby, consulte `site.caminus_links.url("art-42", "post")` ou `site.caminus_links.codigo("art-42", "post")` após o hook `pre_render`. Quando o par ainda não existe, o resultado é `nil`. Domínio fora da lista, ID repetido no mesmo tipo ou código inválido interrompem o build.

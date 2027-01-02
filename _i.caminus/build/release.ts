@@ -5,13 +5,14 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdtempSync, readdirSync, readFileSync, mkdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { planejarComplementos } from './plano-release.ts';
+import { planejarComplementos, versaoEstavel } from './plano-release.ts';
 import { lerReleaseAnterior } from './release-anterior.ts';
 
 // Atualizar no Git após as provas de conformidade. Só o ensaio local pode
 // incluir uma plataforma ainda em validação. O aceite final inclui as Issues.
 const entrega: {
   anterior: string;
+  impacto: 'major' | 'minor' | 'patch';
   publicadas: string[];
   aceitas: string[];
   emValidacao: string | null;
@@ -19,10 +20,11 @@ const entrega: {
   patchSeguranca: boolean;
   patchDocumental: boolean;
 } = {
-  anterior: '0.2.2',
+  anterior: '0.2.3',
+  impacto: 'minor',
   publicadas: ['jekyll'],
   patchSeguranca: false,
-  patchDocumental: true,
+  patchDocumental: false,
   aceitas: ['jekyll'],
   emValidacao: null,
   aceiteFinal: false,
@@ -31,22 +33,22 @@ const entrega: {
 const raiz = fileURLToPath(new URL('../../', import.meta.url));
 const repo = 'CaminusURI/Caminus';
 const [acao, versao, destino, ...extras] = process.argv.slice(2);
-if (!['preparar', 'publicar'].includes(acao) || !/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.test(versao ?? '') ||
+if (!['preparar', 'publicar'].includes(acao) || !versaoEstavel(versao) ||
     !destino || extras.length) {
   throw Error('Uso: npm run release -- preparar|publicar X.Y.Z <diretório dos ZIPs>');
 }
 function ler(comando: string, args: string[], cwd = raiz) {
-  return execFileSync(comando, args, { cwd, encoding:'utf8', windowsHide:true }).trim();
+  return execFileSync(comando, args, { cwd, encoding:'utf8', timeout:120000, windowsHide:true }).trim();
 }
 function executar(comando: string, args: string[], cwd: string) {
-  execFileSync(comando, args, { cwd, stdio:'inherit', windowsHide:true });
+  execFileSync(comando, args, { cwd, stdio:'inherit', timeout:120000, windowsHide:true });
 }
 if (acao === 'publicar' && entrega.emValidacao !== null) {
   throw Error('Integração em validação. A publicação exige o aceite registrado na revisão.');
 }
 const selecao = entrega.emValidacao === null ? entrega.aceitas : [...entrega.aceitas, entrega.emValidacao];
 const modos = planejarComplementos(entrega.anterior, versao, entrega.publicadas, selecao, entrega.aceiteFinal,
-  entrega.patchSeguranca, entrega.patchDocumental);
+  entrega.patchSeguranca, entrega.patchDocumental, entrega.impacto);
 const revisao = ler('git',['rev-parse','HEAD']);
 if (ler('git',['status','--porcelain'])) throw Error('Há alterações no checkout. Use a revisão exata do produto.');
 if (entrega.patchDocumental) {
@@ -87,7 +89,7 @@ function conferirOrigem() {
       throw Error('Uma entrega documental não pode alterar o ZIP instalável.');
   }
   planejarComplementos(atual.versao, versao, atual.publicadas, entrega.aceitas, entrega.aceiteFinal,
-    entrega.patchSeguranca, entrega.patchDocumental);
+    entrega.patchSeguranca, entrega.patchDocumental, entrega.impacto);
 }
 
 function hash(pasta: string, nome: string) {
@@ -150,6 +152,14 @@ try {
       throw Error('O arquivo difere da revisão canônica: ' + nome);
     const notas = join(trabalho,'notas.md');
     writeFileSync(notas,['Caminus ' + tag,'','Revisão Git: ' + revisao,'Base: v' + entrega.anterior,
+      'SemVer 2.0.0 · ' + entrega.impacto, '',
+      ...(versao === '0.3.0' ? [
+      'FT-011 e FT-012',
+      'O Jekyll pode consultar códigos e URLs HTTPS por domínio com os filtros caminus_codigo e caminus_url.',
+      'Atualize o complemento e os dois workflows. A gestão fornece caminus-links.json. Confira o deploy antes de importar o mapa.',
+      'A configuração é opcional. O resolvedor estático permanece independente de domínios.',
+      'Eleventy e Astro seguem em desenvolvimento, sem pacote nesta versão.', '',
+      ] : []),
       ...(entrega.patchDocumental ? ['FT-008 e FT-009 — README e RCF em português do Brasil, inglês dos EUA e espanhol.',
         'O GitHub e o Pages abrem em inglês. O português permanece a referência do projeto. O produto e as integrações permanecem inalterados.', ''] : []),
       ...(entrega.patchSeguranca ? ['#4 · FT-006 e FT-007 — Permissões por canal, operação e instalação.',

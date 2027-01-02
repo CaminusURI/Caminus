@@ -1,0 +1,105 @@
+{
+  "format": "agents-rcf-trace/v1",
+  "schema": 1,
+  "entries": [
+    {
+      "artifacts": [
+        "_i.caminus/build/arquivo-zip.ts",
+        "_i.caminus/integracoes/astro/preparar.ts",
+        "_i.caminus/integracoes/compilar-eleventy.ts",
+        "_i.caminus/integracoes/jekyll/caminus-gestao.yml",
+        "_i.caminus/integracoes/jekyll/links.rb",
+        "_i.caminus/integracoes/links.ts"
+      ],
+      "commit": "",
+      "ft": "FT-012",
+      "id": "b385ad8deaf0a0683cf069ad",
+      "line": 45,
+      "rcf": "_i.rcf/operacao/integracoes.md",
+      "sentenceSha256": "173389637d5cee840d5b64fab04582970d7feebad877a7dd5f0e721d5c7c7516",
+      "state": "pending",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
+        "_i.caminus/build/arquivo-zip.ts",
+        "_i.caminus/integracoes/astro/preparar.ts",
+        "_i.caminus/integracoes/compilar-eleventy.ts",
+        "_i.caminus/integracoes/jekyll/caminus-gestao.yml",
+        "_i.caminus/integracoes/jekyll/links.rb",
+        "_i.caminus/integracoes/links.ts"
+      ],
+      "commit": "",
+      "ft": "FT-012",
+      "id": "3d4646101e17e91685fd8316",
+      "line": 47,
+      "rcf": "_i.rcf/operacao/integracoes.md",
+      "sentenceSha256": "cc667d0cc64e588797f499a554e95aa39a68194d56a55291eccd655dbbafd2bd",
+      "state": "pending",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
+        "_i.caminus/build/arquivo-zip.ts",
+        "_i.caminus/integracoes/astro/preparar.ts",
+        "_i.caminus/integracoes/compilar-eleventy.ts",
+        "_i.caminus/integracoes/jekyll/caminus-gestao.yml",
+        "_i.caminus/integracoes/jekyll/links.rb",
+        "_i.caminus/integracoes/links.ts"
+      ],
+      "commit": "",
+      "ft": "FT-012",
+      "id": "ed9544dda041c3473913db1a",
+      "line": 49,
+      "rcf": "_i.rcf/operacao/integracoes.md",
+      "sentenceSha256": "694ca5f6656cd57eb1af2db93099c2df04f26676ce358058e407883e0321ce44",
+      "state": "pending",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
+        "_i.caminus/build/plano-release.ts",
+        "_i.caminus/build/release-anterior.ts",
+        "_i.caminus/build/release.ts"
+      ],
+      "commit": "",
+      "ft": "FT-012",
+      "id": "e5f1eac02adf5343f7fd2c50",
+      "line": 57,
+      "rcf": "_i.rcf/operacao/publicacao.md",
+      "sentenceSha256": "e315c6029a1b116dd562ec289fa85bc35fc4f2f5d15407adc8daf72c6391279e",
+      "state": "pending",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
+        "_i.caminus/build/plano-release.ts",
+        "_i.caminus/build/release-anterior.ts",
+        "_i.caminus/build/release.ts"
+      ],
+      "commit": "",
+      "ft": "FT-012",
+      "id": "d8645583091aca6663668326",
+      "line": 59,
+      "rcf": "_i.rcf/operacao/publicacao.md",
+      "sentenceSha256": "8b4c49099aa8e56ca746dd887e765cc8674b30157d195c27940b629dfcfc1353",
+      "state": "pending",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
+        "_i.caminus/build/plano-release.ts",
+        "_i.caminus/build/release-anterior.ts",
+        "_i.caminus/build/release.ts"
+      ],
+      "commit": "",
+      "ft": "FT-012",
+      "id": "84a8e3bfcac5159014a0c07e",
+      "line": 65,
+      "rcf": "_i.rcf/operacao/publicacao.md",
+      "sentenceSha256": "fe20c7b86119ecfb168054c504f5f38dd05b7d0f38c1802f1e27342969882b3f",
+      "state": "pending",
+      "syncCommit": ""
+    }
+  ]
+}

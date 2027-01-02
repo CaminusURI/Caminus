@@ -7,6 +7,9 @@ const base = "";
 // Remoções explícitas do lote, por exemplo [{tipo:"post",id:"antes"}].
 const remover = [];
 
+// Opcional. Consulte o guia para importar o mapa confirmado da gestão.
+const links = undefined;
+
 function prefixo(base) {
   if (typeof base !== "string" || base.trim() !== base ||
       !/^https?:\/\/[^/?#\\@]+(\/[^?#\\]*)?$/i.test(base) || /[\u0000-\u001f]/.test(base)) {
@@ -40,4 +43,4 @@ function prefixo(base) {
 
 const pathPrefix = prefixo(base);
 const criar = config => new Eleventy(undefined, undefined, { config, pathPrefix }).write();
-await compilarEleventy(criar, base, remover, process.env);
+await compilarEleventy(criar, base, remover, process.env, links);

@@ -77,3 +77,14 @@ Na gestão, copie `caminus-gestao.yml` do mesmo ZIP para `.github/workflows/cami
 - **Seleção ou envio recusado.** Confira a revisão protegida, a titularidade, as permissões e os IDs. Nunca force o envio. Se apenas a publicação falhar, reexecute `caminus.yml` na gestão.
 - **Desativação.** Desabilite o workflow de gestão, grave `"ativa": false` dentro de `contexto` e revogue o segredo de leitura. A política inativa recusa novas operações. Os links já publicados permanecem.
 - **Atualização.** Preserve a política, a identidade e o estado com seu histórico. Atualize o produto, todos os módulos Node e os dois modelos a partir da mesma versão. Confira os IDs e o vínculo antes de reativar. Teste um cadastro existente e uma nova publicação.
+
+## Consultar links durante a compilação
+
+Use o [mapa confirmado da gestão](jekyll.md#exibir-a-url-curta-no-liquid) da mesma instalação. Guarde-o fora da saída pública. No modelo `caminus.config.mjs`, substitua `const links = undefined` pela configuração abaixo. A chamada de `compilarEleventy` já passa esse quinto argumento. Para o primeiro build use `itens: []` até receber o mapa.
+
+```js
+import itens from "./_i.eleventy/caminus-links.json" with { type: "json" };
+const links = { dominios: ["go.example", "curto.example"], principal: "curto.example", itens };
+```
+
+Os filtros universais `caminus_url` e `caminus_codigo` usam a mesma ordem de argumentos dos exemplos Liquid do Jekyll. Em JavaScript, importe `criarLinks` de `./_i.eleventy/caminus.mjs` e consulte `criarLinks(links).url("art-42", "post", "go.example")` ou `criarLinks(links).codigo("art-42", "post")`. Omitir o domínio seleciona o principal. O tipo padrão é `pagina`. Um cadastro ausente retorna `null`.

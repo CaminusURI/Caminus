@@ -62,7 +62,16 @@ jobs:
           node _i.actions/caminus.mjs montar "$RUNNER_TEMP/verificado" "$PAGES_URL"
           git add -- _i.estado/operacoes.json
           # Revalidar a origem. O segundo passe não pode alterar o candidato.
-          node _i.actions/caminus.mjs lote-github < "$arquivo" | jq -es 'length == 1 and .[0].resultado == "repetido"' > /dev/null
+          # A resposta também contém os códigos removidos. Vincular por posição e identidade.
+          node _i.actions/caminus.mjs lote-github < "$arquivo" | jq -es --slurpfile lote "$arquivo" '
+            select(length == 1 and ($lote | length) == 1) | .[0] as $r | $lote[0] as $l
+            | select($r.versao == 1 and $r.resultado == "repetido" and $r.operacao == $l.operacao)
+            | select(($r.itens | length) == ($l.itens | length))
+            | [range(0; $l.itens | length) as $i | $l.itens[$i] as $p | $r.itens[$i]
+              | if .tipo != $p.tipo or .id != $p.id then error("Identidade divergente")
+                elif $p.acao == "sincronizar" then {tipo,id,codigo}
+                elif $p.acao == "remover" then empty else error("Ação inválida") end]
+          ' > "$RUNNER_TEMP/caminus-links.json"
           git diff --exit-code > /dev/null
           novos=$(git ls-files --others --exclude-standard)
           test -z "$novos"
@@ -84,3 +93,8 @@ jobs:
         run: |
           set -euo pipefail
           gh workflow run caminus.yml --ref "$BRANCH"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          path: ${{ runner.temp }}/caminus-links.json
+          archive: false
+          if-no-files-found: error

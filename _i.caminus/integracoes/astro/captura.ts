@@ -6,7 +6,7 @@ type Configuracao = {
   config: { output: string; site?: string; base: string; build: { format: string } };
 };
 
-type Integracao = {
+export type Integracao = {
   name: "caminus";
   hooks: {
     "astro:config:done": (evento: Configuracao) => void;
