@@ -20,11 +20,11 @@ const entrega: {
   patchSeguranca: boolean;
   patchDocumental: boolean;
 } = {
-  anterior: '0.2.3',
-  impacto: 'minor',
+  anterior: '0.3.0',
+  impacto: 'patch',
   publicadas: ['jekyll'],
   patchSeguranca: false,
-  patchDocumental: false,
+  patchDocumental: true,
   aceitas: ['jekyll'],
   emValidacao: null,
   aceiteFinal: false,
@@ -54,7 +54,9 @@ if (ler('git',['status','--porcelain'])) throw Error('Há alterações no checko
 if (entrega.patchDocumental) {
   const base = 'refs/tags/v' + entrega.anterior;
   const mudancas = ler('git', ['diff', '--name-only', '--no-renames', base, revisao, '--', '_i.caminus']);
-  if (mudancas && mudancas.split('\n').some(nome => !/^_i\.caminus\/(?:build\/(?:arquivo-zip|verificar-idiomas|idiomas|plano-release|release)\.ts|config\/idiomas\.json)$/.test(nome)))
+  // Os guias Markdown entram apenas no ZIP de documentação, assim como o RCF.
+  const permitido = /^_i\.caminus\/(?:docs\/.+\.md|build\/(?:arquivo-zip|verificar-idiomas|idiomas|plano-release|release)\.ts|config\/idiomas\.json)$/;
+  if (mudancas && mudancas.split('\n').some(nome => !permitido.test(nome)))
     throw Error('Entrega documental com alteração nas fontes do produto ou das integrações.');
 }
 const saida = resolve(destino);
@@ -160,8 +162,12 @@ try {
       'A configuração é opcional. O resolvedor estático permanece independente de domínios.',
       'Eleventy e Astro seguem em desenvolvimento, sem pacote nesta versão.', '',
       ] : []),
-      ...(entrega.patchDocumental ? ['FT-008 e FT-009 — README e RCF em português do Brasil, inglês dos EUA e espanhol.',
-        'O GitHub e o Pages abrem em inglês. O português permanece a referência do projeto. O produto e as integrações permanecem inalterados.', ''] : []),
+      ...(entrega.patchDocumental ? [
+        'FT-014 e FT-015 · Correção do guia do Eleventy',
+        'O guia distingue a configuração em dois repositórios do modelo Jekyll e mostra como usar o mapa de links.',
+        'O Eleventy segue em validação, sem ZIP oficial. Jekyll continua sendo o único complemento publicado.',
+        'O produto e o código do complemento Jekyll permanecem inalterados. Não é preciso reinstalar.', ''
+      ] : []),
       ...(entrega.patchSeguranca ? ['#4 · FT-006 e FT-007 — Permissões por canal, operação e instalação.',
         'Por padrão, só a gestão manual está ativa. Ao atualizar, migre _i.actions/politica.json e autorize explicitamente as operações necessárias. Consulte o guia de instalação antes de reativar a gestão.', ''] : []),
       'Integrações: ' + entrega.aceitas.join(', '),'','SHA-256','','~~~',
