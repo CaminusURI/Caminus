@@ -1,2 +1,2 @@
-FT-013|tipo=exceção operacional|status=autorizada|origem=.ia.rules/state/requests/FT-011/adendo-01.md|contexto=.ia.rules/state/contexts/FT-011/plano.md|depende=FT-012
+FT-013|tipo=exceção operacional|status=encerrada|release=0.3.0|origem=.ia.rules/state/requests/FT-011/adendo-01.md|contexto=.ia.rules/state/contexts/FT-011/plano.md|depende=FT-012
 Somente nesta entrega usar a rota local existente do Caminus conforme o RCF de publicação.
