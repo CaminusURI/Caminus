@@ -1,2 +1,2 @@
-FT-016|tipo=exceção operacional|status=autorizada|origem=.ia.rules/state/requests/FT-014/adendo-01.md|contexto=.ia.rules/state/contexts/FT-014/plano.md|depende=FT-015
+FT-016|tipo=exceção operacional|status=encerrada|release=0.3.1|origem=.ia.rules/state/requests/FT-014/adendo-01.md|contexto=.ia.rules/state/contexts/FT-014/plano.md|depende=FT-015
 Concluir o release v0.3.1 pelo fluxo local e acionar a publicação oficial do portal para verificar a documentação.
