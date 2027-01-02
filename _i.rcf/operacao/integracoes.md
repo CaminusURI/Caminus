@@ -40,6 +40,14 @@ Exemplo de resposta administrativa após a gravação e antes do deploy.
 
 Resultados estáveis: `aplicado`, `inalterado`, `repetido`, `conflito`, `recusado`, `invalido`, `indisponivel`, `falha`. Publicação: `pendente`, `confirmada`, `falhou` ou `nao_aplicavel`. Ordenar resultados conforme a entrada. Em erro de lote, responder com lista vazia e diagnóstico de etapa, sem expor destinos. Se não houver chave interpretável, usar `null` para a operação de erro.
 
+## Links curtos nos geradores
+
+O resolvedor estático, a alocação e o diário DEVEM permanecer independentes dos domínios do encurtador. Somente a camada comum das integrações lê a configuração opcional de links. Exigir uma lista não vazia de nomes DNS distintos em `dominios`, um `principal` da lista e `itens` com `tipo`, `id` e `codigo` canônico. Comparar domínios sem distinguir caixa. Recusar configuração inválida, pares ou códigos duplicados e domínio não autorizado antes de devolver um link. [PENDENTE-CODIGO]
+
+A gestão DEVE devolver em `caminus-links.json` os itens sincronizados da resposta aceita, sem remoções nem destinos. Conferir a publicação antes de usar o mapa da instalação no build seguinte. O código conserva caixa e segmentos. A URL usa `https://`, o domínio escolhido ou principal e o código desde a raiz, independentemente do site editorial. Um par ausente não gera link. [PENDENTE-CODIGO]
+
+Jekyll DEVE carregar os links em `site:pre_render` e Eleventy na configuração. Ambos oferecem os filtros `caminus_url` e `caminus_codigo` por ID e tipo, com domínio opcional para URL. Astro oferece `linksAstro` antes do build e nos componentes. A API Node expõe `url` e `codigo` com os mesmos argumentos. Toda nova integração DEVE reutilizar esta camada antes da renderização e preservar o inventário sem configuração. [PENDENTE-CODIGO]
+
 ## Sincronização e recuperação
 
 O núcleo DEVE reconhecer reenvios pela instalação, revisão e identidade da operação. Vincular a chave ao resumo SHA-256 do pedido normalizado em [JSON canônico](https://www.rfc-editor.org/rfc/rfc8785.html), com versão explícita, sem depender da ordem de propriedades. Usar strings decimais para inteiros grandes e IDs numéricos, sem arredondar, e instantes UTC explícitos. Não reordenar listas com significado sequencial. Conservar hashes históricos e seu algoritmo para verificar reenvios antigos. A mesma chave com conteúdo diferente gera conflito. Uma repetição não avança o contador, não restaura revisão superada e pode retomar publicação pendente.

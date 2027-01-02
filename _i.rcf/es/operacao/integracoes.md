@@ -40,6 +40,14 @@ Ejemplo de respuesta administrativa tras la escritura y antes del despliegue.
 
 Los resultados estables son `aplicado`, `inalterado`, `repetido`, `conflito`, `recusado`, `invalido`, `indisponivel`, `falha`. Los estados de publicación son `pendente`, `confirmada`, `falhou` o `nao_aplicavel`. Ordenar los resultados según la entrada. En caso de error del lote, devolver una lista vacía y el diagnóstico de la etapa sin exponer destinos. Si no se puede interpretar la clave, usar `null` para la operación fallida.
 
+## Enlaces cortos en los generadores
+
+El resolvedor estático, la asignación y el diario DEBEN permanecer independientes de los dominios del acortador. Solo la capa común de integraciones lee la configuración opcional de enlaces. Exigir una lista no vacía de nombres DNS distintos en `dominios`, un `principal` de la lista e `itens` con `tipo`, `id` y `codigo` canónico. Comparar dominios sin distinguir mayúsculas. Rechazar configuraciones inválidas, pares o códigos duplicados y dominios no autorizados antes de devolver un enlace. [PENDENTE-CODIGO]
+
+La gestión DEBE devolver en `caminus-links.json` los elementos sincronizados de la respuesta aceptada, sin eliminaciones ni destinos. Comprobar la publicación antes de usar el mapa de la instalación en la siguiente compilación. El código conserva mayúsculas y segmentos. La URL usa `https://`, el dominio elegido o principal y el código desde la raíz, independientemente del sitio editorial. Un par ausente no genera enlace. [PENDENTE-CODIGO]
+
+Jekyll DEBE cargar los enlaces en `site:pre_render` y Eleventy durante la configuración. Ambos ofrecen los filtros `caminus_url` y `caminus_codigo` por ID y tipo, con dominio opcional para la URL. Astro ofrece `linksAstro` antes de compilar y en los componentes. La API de Node expone `url` y `codigo` con los mismos argumentos. Cada nueva integración DEBE reutilizar esta capa antes de renderizar y conservar el inventario sin configuración. [PENDENTE-CODIGO]
+
 ## Sincronización y recuperación
 
 El núcleo DEBE reconocer los reenvíos por instalación, revisión e identidad de la operación. Vincular la clave al resumen SHA-256 de la solicitud normalizada en [JSON canónico](https://www.rfc-editor.org/rfc/rfc8785.html) con versión explícita, sin depender del orden de las propiedades. Usar cadenas decimales para enteros grandes e ID numéricos sin redondeo e instantes UTC explícitos. Respetar el orden de las listas con significado secuencial. Conservar los hashes históricos y su algoritmo para comprobar reenvíos antiguos. La misma clave con otro contenido genera conflicto. Una repetición no avanza el contador ni restaura una revisión superada y puede reanudar una publicación pendiente.

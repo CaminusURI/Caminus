@@ -54,13 +54,15 @@ A preparação e a publicação de releases do principal devem ser operações l
 
 ## Versões por integração
 
-Cada nova integração que cumprir os [critérios de conformidade](integracoes.md#conformidade) DEVE gerar um release próprio do Caminus. Acrescentar `0.0.1` à última versão estável confirmada no repositório principal. Conservar os pacotes das integrações já aceitas e incluir a nova, com os dois ZIPs obrigatórios da mesma revisão. Excluir adaptadores em desenvolvimento. Commits intermediários, ensaios e repetições da entrega não geram incrementos. [PENDENTE-CODIGO]
+A partir da última versão estável confirmada, o Caminus DEVE seguir [SemVer 2.0.0](https://semver.org/) para a API pública, incluindo formatos, rotas e integrações. Usar `MAJOR.MINOR.PATCH` e tag `vX.Y.Z`, sem zeros iniciais. Mesmo na série zero, uma quebra incrementa o primeiro componente, uma funcionalidade compatível o segundo e uma correção compatível o terceiro. Aplicar o maior impacto uma vez e zerar os componentes à direita. [PENDENTE-CODIGO]
+
+Cada nova integração que cumprir os [critérios de conformidade](integracoes.md#conformidade) DEVE gerar seu próprio release de funcionalidade. Conservar os pacotes aceitos e incluir a nova integração e os dois ZIPs obrigatórios da mesma revisão. Excluir adaptadores em desenvolvimento. Commits intermediários, ensaios e repetições não geram incrementos. [PENDENTE-CODIGO]
 
 Cada release DEVE ser acompanhado pela publicação do site do produto e do portal de documentação. Confirmar no domínio institucional o acesso ao release e à documentação vigente proveniente de seu ZIP. Registrar a versão, a revisão e o resultado de cada publicação. Se o release já estiver público e uma dessas publicações falhar, retomar a etapa pendente para a mesma versão, preservando a tag e os artefatos publicados. [PENDENTE-CODIGO]
 
 Um patch de segurança explicitamente autorizado sem nova integração DEVE incrementar apenas o componente final, conservar exatamente as integrações publicadas e identificar a correção e a migração nas notas. A v0.2.2 aplica a issue #4 sobre a v0.2.1. [94a8616]
 
-Após o release individual da última integração, o Caminus DEVE receber a versão final `0.3.0` somente quando todas as Issues do escopo e todas as integrações estiverem implementadas, funcionais e testadas. Revalidar o conjunto, incluindo o funcionamento nativo e a compatibilidade das integrações entregues, e aplicar à versão final as mesmas verificações de pacotes, site e portal. [PENDENTE-CODIGO]
+O aceite final, sem número reservado, DEVE exigir todas as Issues do escopo e integrações implementadas, funcionais e testadas após a última entrega individual. Revalidar o funcionamento nativo, a compatibilidade das integrações, os pacotes, o site e o portal. [PENDENTE-CODIGO]
 
 ## Artefatos e publicação no Pages
 

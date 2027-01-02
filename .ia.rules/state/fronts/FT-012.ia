@@ -1,2 +1,2 @@
-FT-012|tipo=código|criado_em=2027-01-02T02:41:20-03:00|status=planejada|depende=FT-011|origem=.ia.rules/state/requests/FT-011/request.md|contexto=.ia.rules/state/contexts/FT-011/plano.md
+FT-012|tipo=código|criado_em=2027-01-02T02:41:20-03:00|status=em desenvolvimento|depende=FT-011|origem=.ia.rules/state/requests/FT-011/request.md|contexto=.ia.rules/state/contexts/FT-011/plano.md
 Implementar os contratos, testar e entregar a versão SemVer autorizada.

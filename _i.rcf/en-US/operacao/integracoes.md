@@ -40,6 +40,14 @@ Example administrative response after writing and before deployment.
 
 Stable results are `aplicado`, `inalterado`, `repetido`, `conflito`, `recusado`, `invalido`, `indisponivel`, `falha`. Publication states are `pendente`, `confirmada`, `falhou` or `nao_aplicavel`. Return results in input order. On batch error, return an empty list and a stage diagnostic without exposing destinations. If no key can be interpreted, use `null` for the failed operation.
 
+## Short links in site generators
+
+The static resolver, allocation and journal MUST remain independent of shortener domains. Only the shared integration layer reads the optional link configuration. Require a nonempty list of distinct DNS names in `dominios`, a `principal` from that list and `itens` with `tipo`, `id` and canonical `codigo`. Compare domains case-insensitively. Reject invalid settings, duplicate pairs or codes and unauthorized domains before returning a link. [PENDENTE-CODIGO]
+
+Management MUST return the synchronized items from the accepted response in `caminus-links.json`, excluding removals and destinations. Verify deployment before using the installation's map in the next build. Preserve code case and segments. URLs use `https://`, the selected or primary domain and the code from the root, independently of the editorial site. A missing pair yields no link. [PENDENTE-CODIGO]
+
+Jekyll MUST load links at `site:pre_render` and Eleventy during configuration. Both provide `caminus_url` and `caminus_codigo` filters by ID and type, with an optional domain for the URL. Astro provides `linksAstro` before the build and in components. The Node API exposes `url` and `codigo` with the same arguments. Every new integration MUST reuse this layer before rendering and preserve inventory without configuration. [PENDENTE-CODIGO]
+
 ## Synchronization and recovery
 
 The core MUST recognize retries by installation, revision and operation identity. Bind the key to the SHA-256 digest of the normalized request in [canonical JSON](https://www.rfc-editor.org/rfc/rfc8785.html) with an explicit version, independent of property order. Use decimal strings for large integers and numeric IDs without rounding, and explicit UTC timestamps. Preserve meaningful list order. Retain historical hashes and their algorithm to verify old retries. The same key with different content creates a conflict. A replay does not advance the counter or restore a superseded revision and can resume pending publication.
