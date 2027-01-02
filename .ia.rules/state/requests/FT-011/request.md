@@ -1,0 +1,7 @@
+- Normatize que a partir de agora, o padrão de versionamento passa a ser semver;
+
+
+
+- Caminus é agnóstico e totalmente indiferente de domínios, pois, justamente por ser estático, não depende e não precisas conhecer o domínio em que está instalado e nem precisa disso, e DEVE permanecer desta forma, entretanto, para as integrações com jekyll (e análogos) DEVE haver configuração que permita estabelecer os múltiplos nomes de domínio predeterminados, e configurar o principal, isso porque o consumidor jekyll (e análogos) precisará receber a URL curta pronta já formatada, ou um json/array com as duas informações separadas, ou o que for melhor conforme a necessidade e características de cada framework. O fato é que, a partir do momento que o Caminus interage com jekyll (e análogos) ele precisa fornecer à eles a informação completa. Portanto, crie um núcleo transversal entre todas as integrações, desacoplado do núcleo de Caminus e integrados com todas as interfaces de integração, capaz de centralizar sob si, a responsabilidade de gerir a configuração de domínio independente do framework e da integração usada, apenas entregada a cada uma o que é necessário. Também crie e normatize em cada integração as funções e demais funções e gatilhos necessário, caso já não existam, que permita ao consumidor obter a URL correta, inteira, ou apenas o código.
+- Crie e faça testes exaustivos;
+- Lance o próximo release usando o padrão semver- fica previamente e expressamente autorizado;
