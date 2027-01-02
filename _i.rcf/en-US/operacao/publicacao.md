@@ -54,15 +54,15 @@ Preparing and publishing main repository releases must be separate local operati
 
 ## Releases by integration
 
-Starting from the last confirmed stable version, Caminus MUST follow [SemVer 2.0.0](https://semver.org/) for its public API, including formats, routes and integrations. Use `MAJOR.MINOR.PATCH` and tag `vX.Y.Z` without leading zeros. Even in the zero series, a breaking change increments the first component, a compatible feature the second and a compatible fix the third. Apply the highest impact once and reset all components to its right. [PENDENTE-CODIGO]
+Starting from the last confirmed stable version, Caminus MUST follow [SemVer 2.0.0](https://semver.org/) for its public API, including formats, routes and integrations. Use `MAJOR.MINOR.PATCH` and tag `vX.Y.Z` without leading zeros. Even in the zero series, a breaking change increments the first component, a compatible feature the second and a compatible fix the third. Apply the highest impact once and reset all components to its right. [cd1f26a]
 
-Each new integration meeting the [conformance criteria](integracoes.md#conformance) MUST get its own feature release. Retain accepted packages and include the new integration and both required ZIPs from the same revision. Exclude adapters under development. Intermediate commits, trials and retries do not increment versions. [PENDENTE-CODIGO]
+Each new integration meeting the [conformance criteria](integracoes.md#conformance) MUST get its own feature release. Retain accepted packages and include the new integration and both required ZIPs from the same revision. Exclude adapters under development. Intermediate commits, trials and retries do not increment versions. [cd1f26a]
 
 Each release MUST be accompanied by publication of the product website and documentation portal. Confirm access on the institutional domain to the release and current documentation from its ZIP. Record version, revision and outcome of each publication. If the release is public and a publication fails, resume the pending step for that version, preserving the tag and published artifacts. [PENDENTE-CODIGO]
 
 An explicitly authorized security patch without a new integration MUST increment only the final component, retain the exact published integrations and describe the fix and migration in the notes. Version v0.2.2 applies issue #4 to v0.2.1. [94a8616]
 
-Final acceptance has no reserved number and MUST require all in-scope Issues and integrations to be implemented, working and tested after the last individual release. Revalidate native operation, integration compatibility, packages, site and portal. [PENDENTE-CODIGO]
+Final acceptance has no reserved number and MUST require all in-scope Issues and integrations to be implemented, working and tested after the last individual release. Revalidate native operation, integration compatibility, packages, site and portal. [cd1f26a]
 
 ## Artifacts and Pages publication
 

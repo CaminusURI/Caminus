@@ -42,11 +42,11 @@ Stable results are `aplicado`, `inalterado`, `repetido`, `conflito`, `recusado`,
 
 ## Short links in site generators
 
-The static resolver, allocation and journal MUST remain independent of shortener domains. Only the shared integration layer reads the optional link configuration. Require a nonempty list of distinct DNS names in `dominios`, a `principal` from that list and `itens` with `tipo`, `id` and canonical `codigo`. Compare domains case-insensitively. Reject invalid settings, duplicate pairs or codes and unauthorized domains before returning a link. [PENDENTE-CODIGO]
+The static resolver, allocation and journal MUST remain independent of shortener domains. Only the shared integration layer reads the optional link configuration. Require a nonempty list of distinct DNS names in `dominios`, a `principal` from that list and `itens` with `tipo`, `id` and canonical `codigo`. Compare domains case-insensitively. Reject invalid settings, duplicate pairs or codes and unauthorized domains before returning a link. [cd1f26a]
 
-Management MUST return the synchronized items from the accepted response in `caminus-links.json`, excluding removals and destinations. Verify deployment before using the installation's map in the next build. Preserve code case and segments. URLs use `https://`, the selected or primary domain and the code from the root, independently of the editorial site. A missing pair yields no link. [PENDENTE-CODIGO]
+Management MUST return the synchronized items from the accepted response in `caminus-links.json`, excluding removals and destinations. Verify deployment before using the installation's map in the next build. Preserve code case and segments. URLs use `https://`, the selected or primary domain and the code from the root, independently of the editorial site. A missing pair yields no link. [cd1f26a]
 
-Jekyll MUST load links at `site:pre_render` and Eleventy during configuration. Both provide `caminus_url` and `caminus_codigo` filters by ID and type, with an optional domain for the URL. Astro provides `linksAstro` before the build and in components. The Node API exposes `url` and `codigo` with the same arguments. Every new integration MUST reuse this layer before rendering and preserve inventory without configuration. [PENDENTE-CODIGO]
+Jekyll MUST load links at `site:pre_render` and Eleventy during configuration. Both provide `caminus_url` and `caminus_codigo` filters by ID and type, with an optional domain for the URL. Astro provides `linksAstro` before the build and in components. The Node API exposes `url` and `codigo` with the same arguments. Every new integration MUST reuse this layer before rendering and preserve inventory without configuration. [cd1f26a]
 
 ## Synchronization and recovery
 

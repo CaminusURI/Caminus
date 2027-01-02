@@ -42,11 +42,11 @@ Resultados estáveis: `aplicado`, `inalterado`, `repetido`, `conflito`, `recusad
 
 ## Links curtos nos geradores
 
-O resolvedor estático, a alocação e o diário DEVEM permanecer independentes dos domínios do encurtador. Somente a camada comum das integrações lê a configuração opcional de links. Exigir uma lista não vazia de nomes DNS distintos em `dominios`, um `principal` da lista e `itens` com `tipo`, `id` e `codigo` canônico. Comparar domínios sem distinguir caixa. Recusar configuração inválida, pares ou códigos duplicados e domínio não autorizado antes de devolver um link. [PENDENTE-CODIGO]
+O resolvedor estático, a alocação e o diário DEVEM permanecer independentes dos domínios do encurtador. Somente a camada comum das integrações lê a configuração opcional de links. Exigir uma lista não vazia de nomes DNS distintos em `dominios`, um `principal` da lista e `itens` com `tipo`, `id` e `codigo` canônico. Comparar domínios sem distinguir caixa. Recusar configuração inválida, pares ou códigos duplicados e domínio não autorizado antes de devolver um link. [cd1f26a]
 
-A gestão DEVE devolver em `caminus-links.json` os itens sincronizados da resposta aceita, sem remoções nem destinos. Conferir a publicação antes de usar o mapa da instalação no build seguinte. O código conserva caixa e segmentos. A URL usa `https://`, o domínio escolhido ou principal e o código desde a raiz, independentemente do site editorial. Um par ausente não gera link. [PENDENTE-CODIGO]
+A gestão DEVE devolver em `caminus-links.json` os itens sincronizados da resposta aceita, sem remoções nem destinos. Conferir a publicação antes de usar o mapa da instalação no build seguinte. O código conserva caixa e segmentos. A URL usa `https://`, o domínio escolhido ou principal e o código desde a raiz, independentemente do site editorial. Um par ausente não gera link. [cd1f26a]
 
-Jekyll DEVE carregar os links em `site:pre_render` e Eleventy na configuração. Ambos oferecem os filtros `caminus_url` e `caminus_codigo` por ID e tipo, com domínio opcional para URL. Astro oferece `linksAstro` antes do build e nos componentes. A API Node expõe `url` e `codigo` com os mesmos argumentos. Toda nova integração DEVE reutilizar esta camada antes da renderização e preservar o inventário sem configuração. [PENDENTE-CODIGO]
+Jekyll DEVE carregar os links em `site:pre_render` e Eleventy na configuração. Ambos oferecem os filtros `caminus_url` e `caminus_codigo` por ID e tipo, com domínio opcional para URL. Astro oferece `linksAstro` antes do build e nos componentes. A API Node expõe `url` e `codigo` com os mesmos argumentos. Toda nova integração DEVE reutilizar esta camada antes da renderização e preservar o inventário sem configuração. [cd1f26a]
 
 ## Sincronização e recuperação
 

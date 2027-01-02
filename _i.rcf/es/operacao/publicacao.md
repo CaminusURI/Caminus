@@ -54,15 +54,15 @@ La preparación y publicación de versiones del repositorio principal deben ser 
 
 ## Versiones por integración
 
-Desde la última versión estable confirmada, Caminus DEBE seguir [SemVer 2.0.0](https://semver.org/) para la API pública, incluidos formatos, rutas e integraciones. Usar `MAJOR.MINOR.PATCH` y etiqueta `vX.Y.Z` sin ceros iniciales. Incluso en la serie cero, un cambio incompatible incrementa el primer componente, una función compatible el segundo y una corrección compatible el tercero. Aplicar el mayor impacto una vez y poner a cero los componentes a su derecha. [PENDENTE-CODIGO]
+Desde la última versión estable confirmada, Caminus DEBE seguir [SemVer 2.0.0](https://semver.org/) para la API pública, incluidos formatos, rutas e integraciones. Usar `MAJOR.MINOR.PATCH` y etiqueta `vX.Y.Z` sin ceros iniciales. Incluso en la serie cero, un cambio incompatible incrementa el primer componente, una función compatible el segundo y una corrección compatible el tercero. Aplicar el mayor impacto una vez y poner a cero los componentes a su derecha. [cd1f26a]
 
-Cada nueva integración que cumpla los [criterios de conformidad](integracoes.md#conformidad) DEBE generar su propia versión de funcionalidad. Conservar los paquetes aceptados e incluir la nueva integración y ambos ZIP obligatorios de la misma revisión. Excluir adaptadores en desarrollo. Los commits intermedios, ensayos y reintentos no generan incrementos. [PENDENTE-CODIGO]
+Cada nueva integración que cumpla los [criterios de conformidad](integracoes.md#conformidad) DEBE generar su propia versión de funcionalidad. Conservar los paquetes aceptados e incluir la nueva integración y ambos ZIP obligatorios de la misma revisión. Excluir adaptadores en desarrollo. Los commits intermedios, ensayos y reintentos no generan incrementos. [cd1f26a]
 
 Cada versión DEBE ir acompañada de la publicación del sitio del producto y el portal documental. Confirmar en el dominio institucional el acceso a la versión y a la documentación vigente procedente de su ZIP. Registrar versión, revisión y resultado de cada publicación. Si la versión ya es pública y falla una publicación, reanudar la etapa pendiente para esa versión conservando etiqueta y artefactos publicados. [PENDENTE-CODIGO]
 
 Un parche de seguridad expresamente autorizado sin nueva integración DEBE incrementar solo el componente final, conservar exactamente las integraciones publicadas e identificar la corrección y migración en las notas. La v0.2.2 aplica la issue #4 sobre la v0.2.1. [94a8616]
 
-La aceptación final, sin número reservado, DEBE exigir que todas las Issues del alcance y las integraciones estén implementadas, operativas y probadas tras la última entrega individual. Revalidar el funcionamiento nativo, la compatibilidad de las integraciones, los paquetes, el sitio y el portal. [PENDENTE-CODIGO]
+La aceptación final, sin número reservado, DEBE exigir que todas las Issues del alcance y las integraciones estén implementadas, operativas y probadas tras la última entrega individual. Revalidar el funcionamiento nativo, la compatibilidad de las integraciones, los paquetes, el sitio y el portal. [cd1f26a]
 
 ## Artefactos y publicación en Pages
 
