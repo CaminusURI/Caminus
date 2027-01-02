@@ -1,0 +1,2 @@
+FT-015|tipo=release documental|depende=FT-014|status=planejada|origem=.ia.rules/state/requests/FT-014/request.md|contexto=.ia.rules/state/contexts/FT-014/plano.md
+Preparar a correção SemVer v0.3.1 sem disponibilizar Eleventy. Validar os pacotes, o release e o portal.

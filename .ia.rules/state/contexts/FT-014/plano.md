@@ -1,0 +1,6 @@
+# Guia do Eleventy e publicação documental
+
+Solicitação do titular em 02/01/2027 no chat, [texto original](../../requests/FT-014/request.md), SHA-256 UTF-8 LF 9701d7be90c10f789bf99ec125f5f083fe4a67424c45166b1c7243853323e239. Sem recusas anteriores. Base v0.3.0 em 2ae9c60 e main 584dc58. Isolar da marca local. Aplicar _i.rcf/operacao/integracoes.md (Conformidade) e publicacao.md (Versões por integração, Artefatos e publicação no Pages). Contratos preservados.
+
+1. FT-014. Corrigir _i.caminus/docs/uso/eleventy.md, distinguir pacote de ensaio e distribuição, comparar organização, modelos, credenciais, configuração, inventário e retorno. Conferir exemplos contra a implementação, sem ativar gestão externa nem alterar o produto.
+2. FT-015. A guarda de patch documental da ferramenta de release ignora os guias Markdown distribuídos. Incluir só documentação elegível, manter a proteção das fontes, atualizar versão e notas. Verificar builds, idiomas, testes e diferenças dos ZIPs contra v0.3.0. O comando compartilhado acusa HARDLINK_NAO_AUTORIZADO e falta .github/workflows/release.yml. A exceção anterior expirou. Aguardar decisão de rota para a entrega. Confirmar latest, tag, hashes, seletor do portal, guia novo, exemplos, âncoras e versão histórica.
